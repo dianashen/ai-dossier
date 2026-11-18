@@ -899,3 +899,21 @@ test('examples/large-dossier.json: loads, large, and exercises the graph rules',
   assert.ok(g.edges.some((e) => e.kind === 'inference' && e.count > 1));
   assert.ok(A.drawnEdges(g.edges, new Set(), false).filter((e) => e.kind === 'inference').length <= 8);
 });
+
+test('no element.append() call passes a bare null/undefined at top level (DOM would print "null")', () => {
+  const src = fs.readFileSync(path.join(root, 'aidossier/web/app.js'), 'utf8');
+  const bad = [];
+  const re = /(\w[\w.]*)\.append\(/g;
+  let m;
+  while ((m = re.exec(src))) {
+    let i = m.index + m[0].length, depth = 1, top = '';
+    for (; i < src.length && depth; i++) {
+      const ch = src[i];
+      if ('([{'.includes(ch)) depth++;
+      else if (')]}'.includes(ch)) depth--;
+      else if (depth === 1) top += ch;
+    }
+    if (/:\s*(null|undefined)\b/.test(top)) bad.push(src.slice(0, m.index).split('\n').length);
+  }
+  assert.deepEqual(bad, [], 'use appendKids() for optional children; lines: ' + bad.join(', '));
+});

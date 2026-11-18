@@ -1349,7 +1349,7 @@ function creepyCard(plan) {
   function paint() {
     const row = plan[idx], c = row.claim;
     wrap.textContent = '';
-    wrap.append(
+    appendKids(wrap,
       h('p', { class: 'eyebrow' }, (row.flagged ? 'YOU FLAGGED THIS · ' : '') + 'CREEPINESS ' + Math.round(row.score * 100) + ' / 100'),
       h('h2', { class: 'card__h' }, 'The creepiest guess'),
       h('div', { class: 'creepy' }, redact(c.statement, { tap: true })),
@@ -2256,7 +2256,7 @@ function viewReview() {
   function paintMeter() {
     const acc = accuracy(all);
     meter.textContent = '';
-    meter.append(
+    appendKids(meter,
       h('span', { class: 'kicker' }, 'REVIEW · ' + acc.reviewed + ' of ' + all.length + ' reviewed'),
       h('span', { class: 'meter', role: 'img', 'aria-label': acc.reviewed + ' of ' + all.length + ' reviewed' }, h('i', { style: 'width:' + Math.round(acc.reviewed / (all.length || 1) * 100) + '%' })),
       acc.score !== null ? h('span', { class: 'review__acc' }, 'Accuracy ', h('b', null, pct(acc.score))) : null);
