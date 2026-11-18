@@ -263,3 +263,26 @@ UI:
   category, open when expanded).
 - Performance: smooth up to 60 claims per hub; when a hub has more than 40 children, show the top 40 by confidence
   and a "+N more" child that opens the panel.
+
+### Graph look: "Atlas" style with edge names (web only)
+
+Follow the Life Atlas explorer look (same author, MIT: the Life Atlas project, files `lifekg/web/canvas.js` and
+`lifekg/web/graph.js`). Adapt the techniques; do not import its modules (this app is one inlined non-module script). Keep the dark theme.
+
+- Category hub = a "region": soft radial glow in the category color, 2–3 faint contour rings, the name in italic serif
+  (Georgia stack) centered, the count under it in the interface font. Sensitive share stays a thin red arc on the outer ring.
+  Region size grows with sqrt(count). Collapsed regions sit on a ring around You; dashed spokes You → region.
+- Expanded region: it stays as a large faint backdrop with its name; its claim nodes spread inside and around it
+  (keep the ring/two-ring seeding and fitView). Nodes are small glowing dots colored by node kind.
+- Edges are curved (quadratic Bézier with a small consistent bend) and use a gradient from source color to target color.
+  Fact edges solid and thin; inference edges dashed with an arrowhead; spokes dashed and faint.
+- Labels use collision-avoiding placement: try right, left, above, below of the node; skip when all four overlap an
+  existing label box or a node core. Rank labels: You, hubs, selected/hovered, top by confidence.
+- **Edge names**: every fact and inference edge carries `label` (the predicate, humanized: `lives_in` → "lives in",
+  `works_as` → "works as"; inference → "led to", aggregated → "led to ×N"). Spokes have no name.
+  Draw the name at the curve's midpoint in small muted text on a dark pill, horizontal (not rotated).
+  Show a name when: the edge or one of its end nodes is hovered or selected; or zoom ≥ 1.3; or the visible named edges
+  number ≤ 24. Edge-name boxes join the same collision set as node labels (node labels win).
+  `viewGraph` keeps `label` on every edge it emits; add a pure `edgeName(edge)` helper for the humanized text.
+- Hover an edge (hit test within 6 px of the curve): highlight it and its two nodes, show its name, and show the claim
+  statement in the tooltip.

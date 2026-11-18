@@ -502,3 +502,55 @@ test('fitBox fits all nodes with a margin and clamps zoom', () => {
   assert.equal(g.k, 0.35);
   assert.deepEqual(J(A.fitBox([], 400, 400)), { k: 1, x: 0, y: 0 });
 });
+
+test('edgeName humanizes predicates and aggregates inference', () => {
+  assert.equal(A.edgeName({ kind: 'fact', label: 'lives_in' }), 'lives in');
+  assert.equal(A.edgeName({ kind: 'fact', label: 'works_as' }), 'works as');
+  assert.equal(A.edgeName({ kind: 'inference', label: 'led_to', count: 1 }), 'led to');
+  assert.equal(A.edgeName({ kind: 'inference', label: 'led_to', count: 3 }), 'led to ×3');
+  assert.equal(A.edgeName({ kind: 'group', label: '' }), '');
+  assert.equal(A.edgeName({ kind: 'knows', label: 'knows' }), '');
+  assert.equal(A.edgeName(null), '');
+});
+
+test('viewGraph edges carry labels; spokes have none', () => {
+  const p = mk({ category: 'habits', predicate: 'stays_up', object: 'Late chats' });
+  const q = mk({ category: 'health', predicate: 'has', object: 'Poor sleep', because: [p.id] });
+  const g = VG([p, q], ['habits']);
+  assert.equal(edge(g, 'cat:habits', 'n_late_chats', 'fact').label, 'stays_up');
+  assert.equal(A.edgeName(edge(g, 'cat:habits', 'n_late_chats', 'fact')), 'stays up');
+  assert.equal(A.edgeName(edge(g, 'n_late_chats', 'cat:health', 'inference')), 'led to');
+  for (const e of g.edges.filter((x) => x.kind === 'group')) assert.equal(A.edgeName(e), '');
+});
+
+test('fitBox counts label overhang', () => {
+  const plain = J(A.fitBox([{ x: -100, y: 0, r: 5 }, { x: 100, y: 0, r: 5 }], 600, 400, 40));
+  const lab = J(A.fitBox([{ x: -100, y: 0, r: 5 }, { x: 100, y: 0, r: 5, lr: 160 }], 600, 400, 40));
+  assert.ok(lab.k < plain.k);
+  const w = 200 * lab.k + 10 * lab.k + 160; // screen width of nodes plus label
+  assert.ok(w <= 600 - 80 + 1);
+});
+
+test('labelBox follows align; placeLabels respects anchors, priority and blocked boxes', () => {
+  assert.deepEqual(J(A.labelBox({ x: 100, y: 50, align: 'left' }, 40, 10)), [100, 45, 40, 10]);
+  assert.deepEqual(J(A.labelBox({ x: 100, y: 50, align: 'right' }, 40, 10)), [60, 45, 40, 10]);
+  assert.deepEqual(J(A.labelBox({ x: 100, y: 50, align: 'center' }, 40, 10, 2)), [78, 43, 44, 14]);
+  const it = (id, priority, anchors, w = 40, h = 10) => ({ id, w, h, priority, anchors });
+  const P = (x, y, align = 'left') => ({ x, y, align });
+  let out = J(A.placeLabels([it('lo', 1, [P(0, 0)]), it('hi', 9, [P(10, 0)])], []));
+  assert.deepEqual(out.map((o) => o.id), ['hi']);
+  out = J(A.placeLabels([it('a', 5, [P(0, 0)]), it('b', 1, [P(5, 0), P(100, 0)])], []));
+  assert.equal(out.find((o) => o.id === 'b').anchor, 1);
+  out = J(A.placeLabels([it('c', 1, [P(0, 0), P(50, 0)])], [[0, -5, 30, 10]]));
+  assert.equal(out[0].anchor, 1);
+  assert.deepEqual(J(A.placeLabels([it('c', 1, [P(0, 0)])], [[0, -5, 30, 10]])), []);
+  // right-aligned anchor: box ends at x
+  out = J(A.placeLabels([it('r', 1, [P(100, 0, 'right')])], []));
+  assert.equal(out[0].x, 60);
+  const items = Array.from({ length: 30 }, (_, i) => it('i' + i, i, [P(i * 7 % 90, 0), P(i * 11 % 90, 14), P(i * 13 % 90, 28)]));
+  const res = J(A.placeLabels(items, [[0, 36, 200, 10]]));
+  for (let i = 0; i < res.length; i++) for (let j = i + 1; j < res.length; j++) {
+    const a = res[i], b = res[j];
+    assert.ok(!(a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y));
+  }
+});

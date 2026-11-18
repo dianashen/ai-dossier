@@ -430,17 +430,61 @@ function applyGraphFilters(claims, f) {
   return out;
 }
 
-// Zoom/pan that fits every node (plus a screen-pixel margin) into a W x H canvas. Zoom clamped 0.35-2.
+// Zoom/pan that fits every node into a W x H canvas, including label allowances in screen pixels
+// (p.ll/p.lr/p.lu/p.ld: label overhang left/right/up/down) and a margin. Zoom clamped 0.35-2.
 function fitBox(pts, W, H, margin) {
   if (!pts.length) return { k: 1, x: 0, y: 0 };
   margin = margin === undefined ? 40 : margin;
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const p of pts) {
-    const r = p.r || 0;
-    x0 = Math.min(x0, p.x - r); x1 = Math.max(x1, p.x + r); y0 = Math.min(y0, p.y - r); y1 = Math.max(y1, p.y + r);
+  const ext = (k) => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of pts) {
+      const r = (p.r || 0) * k;
+      x0 = Math.min(x0, p.x * k - r - (p.ll || 0)); x1 = Math.max(x1, p.x * k + r + (p.lr || 0));
+      y0 = Math.min(y0, p.y * k - r - (p.lu || 0)); y1 = Math.max(y1, p.y * k + r + (p.ld || 0));
+    }
+    return { x0, x1, y0, y1 };
+  };
+  let k = 1;
+  for (let i = 0; i < 8; i++) {
+    const e = ext(k);
+    k = Math.min(2, Math.max(0.35, k * Math.min((W - margin * 2) / Math.max(40, e.x1 - e.x0), (H - margin * 2) / Math.max(40, e.y1 - e.y0))));
   }
-  const k = Math.min(2, Math.max(0.35, Math.min((W - margin * 2) / Math.max(40, x1 - x0), (H - margin * 2) / Math.max(40, y1 - y0))));
-  return { k, x: -((x0 + x1) / 2) * k, y: -((y0 + y1) / 2) * k };
+  const e = ext(k);
+  return { k, x: -(e.x0 + e.x1) / 2, y: -(e.y0 + e.y1) / 2 };
+}
+
+// Box [x, y, w, h] of a label of size w x h drawn at anchor point {x, y, align} with textBaseline "middle":
+// left -> [x, x+w], right -> [x-w, x], center -> [x-w/2, x+w/2]; vertically centered on y. margin grows every side.
+function labelBox(a, w, h, margin) {
+  const m = margin || 0, x0 = a.align === 'right' ? a.x - w : a.align === 'center' ? a.x - w / 2 : a.x;
+  return [x0 - m, a.y - h / 2 - m, w + 2 * m, h + 2 * m];
+}
+
+// Collision-free label placement. items: [{id, w, h, priority, anchors: [{x, y, align}]}]; blocked: [[x, y, w, h]].
+// Higher priority first (stable); the first anchor whose box (plus a 2px margin) overlaps nothing wins; items with
+// no free anchor are omitted. Returns [{id, x, y, w, h, tx, ty, align, anchor}] (x,y,w,h = the box, tx,ty = anchor point).
+function placeLabels(items, blocked) {
+  const taken = (blocked || []).slice(), out = [];
+  const hit = (b, o) => b[0] < o[0] + o[2] && b[0] + b[2] > o[0] && b[1] < o[1] + o[3] && b[1] + b[3] > o[1];
+  items.map((it, i) => [it, i]).sort((a, b) => (b[0].priority || 0) - (a[0].priority || 0) || a[1] - b[1]).forEach(([it]) => {
+    for (let i = 0; i < it.anchors.length; i++) {
+      const a = it.anchors[i], pad = labelBox(a, it.w, it.h, 2);
+      if (taken.some((o) => hit(pad, o))) continue;
+      taken.push(pad);
+      const bx = labelBox(a, it.w, it.h, 0);
+      out.push({ id: it.id, x: bx[0], y: bx[1], w: it.w, h: it.h, tx: a.x, ty: a.y, align: a.align || 'left', anchor: i });
+      break;
+    }
+  });
+  return out;
+}
+
+// Humanized edge name: "lives_in" -> "lives in"; inference -> "led to" / "led to xN". Spokes have none.
+function edgeName(e) {
+  if (!e) return '';
+  if (e.kind === 'inference') return (e.count || 1) > 1 ? 'led to \u00d7' + e.count : 'led to';
+  if (e.kind !== 'fact') return '';
+  return String(e.label || '').replace(/_/g, ' ').trim();
 }
 
 function viewGraph(claims, sources, expanded, filters) {
@@ -452,7 +496,7 @@ function viewGraph(claims, sources, expanded, filters) {
   const addEdge = (source, target, kind, extra) => {
     const key = source + '|' + target + '|' + kind;
     if (edges.has(key)) return edges.get(key);
-    const e = Object.assign({ source, target, label: kind === 'group' ? 'has' : kind, claim: null, weight: 1, kind }, extra);
+    const e = Object.assign({ source, target, label: kind === 'group' ? '' : kind, claim: null, weight: 1, kind }, extra);
     edges.set(key, e);
     return e;
   };
@@ -692,7 +736,7 @@ function guessCardPlan(claims, sources) {
 const API = {
   isOwnGuess, guessCardPlan,
   normalize, claimKey, claimId, finalizeClaim, parsePromptReply, parseInput, mergeClaims, findContradictions,
-  buildGraph, viewGraph, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant,
+  buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant,
 };
 globalThis.AIDossier = API;
 
@@ -1282,7 +1326,7 @@ function viewWrapped() {
 
 // ---------------------------------------------------------------- graph
 
-const HUB_TEXT = '#0c0b09';
+const KIND_COLOR = { self: '#f1ead4', person: '#e8b04b', place: '#52b8a8', organization: '#8296e8', topic: '#e07a68', trait: '#b992e0' };
 const SENS_RED = '#e0412f';
 const catColor = (cat) => CATEGORY_COLOR[cat] || CATEGORY_COLOR.other;
 function catDot(cat) { return h('i', { class: 'cdot', style: 'background:' + catColor(cat), title: cat, 'aria-hidden': 'true' }); }
@@ -1304,7 +1348,8 @@ function viewGraphTab() {
   const canvas = h('canvas', { class: 'graph__canvas', role: 'img', 'aria-label': 'Interactive graph of claims about you, grouped by category. Use the node list below for keyboard access.' });
   const panel = h('aside', { class: 'graph__panel', 'aria-live': 'polite' });
   const legendHost = h('ul', { class: 'graph__legend', 'aria-label': 'Categories' });
-  const stageEl = h('div', { class: 'graph__stage' }, canvas,
+  const tip = h('div', { class: 'graph__tip', role: 'tooltip', hidden: true });
+  const stageEl = h('div', { class: 'graph__stage' }, canvas, tip,
     h('div', { class: 'graph__zoom' },
       h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Zoom in', onclick: () => zoomBy(1.3) }, '+'),
       h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Zoom out', onclick: () => zoomBy(1 / 1.3) }, '−'),
@@ -1340,7 +1385,7 @@ function viewGraphTab() {
   const ctx = canvas.getContext('2d');
   let nodes = [], edges = [], byId = new Map(), alpha = 0, raf = 0, W = 300, H = 300, dpr = 1;
   const view = { x: 0, y: 0, k: 1 };
-  let userView = false, selected = null, hover = null, dragging = null, alive = true, fitTick = 0;
+  let userView = false, selected = null, hover = null, hoverEdge = null, dragging = null, alive = true, fitTick = 0;
 
   const pinned = (n) => n.kind === 'self' || n.kind === 'category';
 
@@ -1355,7 +1400,7 @@ function viewGraphTab() {
       const n1 = m > 24 ? Math.round(m * 0.6) : m, r1 = Math.max(110, (n1 * 28) / (2 * Math.PI));
       return { n1, r1, r2: m > 24 ? Math.max(r1 + 60, ((m - n1) * 28) / (2 * Math.PI)) : 0 };
     };
-    const rout = (m) => { if (m <= 12) return Math.max(80, 26 * Math.sqrt(m)); const q = plan(m); return (q.r2 || q.r1) + 14; };
+    const rout = (m) => { if (m <= 12) return Math.max(120, 26 * Math.sqrt(m)); const q = plan(m); return (q.r2 || q.r1) + 14; };
     let maxOut = 0;
     for (const hb of hubs) { hb.rout = hb.expanded ? rout((kids.get(hb.id) || []).length) : 0; maxOut = Math.max(maxOut, hb.rout); }
     const R = Math.max(150, hubs.length * 21) + maxOut * 0.5;
@@ -1376,7 +1421,7 @@ function viewGraphTab() {
         });
         continue;
       }
-      const m = arr.length, rad = deep ? 36 : Math.max(80, 26 * Math.sqrt(m));
+      const m = arr.length, rad = deep ? 36 : Math.max(120, 26 * Math.sqrt(m));
       const cap = deep ? 6 : 12;
       let k = 0, ring = 0;
       while (k < arr.length) {
@@ -1411,7 +1456,7 @@ function viewGraphTab() {
       const p = n.parent && byId.get(n.parent);
       n.x = (p ? p.x : 0) + (n.off ? n.off.x * 0.02 : 0); n.y = (p ? p.y : 0) + (n.off ? n.off.y * 0.02 : 0);
     }
-    edges = g.edges.map((e) => ({ s: byId.get(e.source), t: byId.get(e.target), w: e.weight, label: e.label, kind: e.kind, count: e.count || 1, thin: !!e.thin })).filter((e) => e.s && e.t);
+    edges = g.edges.map((e) => ({ s: byId.get(e.source), t: byId.get(e.target), w: e.weight, label: e.label, kind: e.kind, count: e.count || 1, thin: !!e.thin, claim: e.claim, name: edgeName(e) })).filter((e) => e.s && e.t);
     edges.forEach((e) => { e.s.deg++; e.t.deg++; });
     const cmap = new Map(state.claims.map((c) => [c.id, c.confidence]));
     const byCat = new Map();
@@ -1423,8 +1468,9 @@ function viewGraphTab() {
     }
     for (const arr of byCat.values()) { arr.sort((a, b) => b.conf - a.conf); arr.forEach((n, i) => { n.top = i < 8; n.nkids = arr.length; }); }
     nodes.forEach((n) => {
-      n.r = n.kind === 'self' ? 13 : n.kind === 'category' ? 15 + Math.min(9, Math.sqrt(n.count) * 2.2)
-        : n.kind === 'more' ? 10 : 4.5 + Math.min(6, n.claims.length * 0.7);
+      n.r = n.kind === 'self' ? 9 : n.kind === 'category' ? 20 + Math.min(14, Math.sqrt(n.count) * 2.6)
+        : n.kind === 'more' ? 9 : 3.5 + Math.min(4, n.claims.length * 0.6);
+      if (n.kind === 'category') n.rg = n.expanded ? (n.rout || 100) + 36 : n.r * 1.9;
     });
     if (selected && !byId.has(selected)) selected = null;
     userView = false;
@@ -1465,7 +1511,7 @@ function viewGraphTab() {
       if (pinned(p) || p.fixed) continue;
       for (const q of nodes) {
         if (q.kind !== 'category' || q.id === p.parent) continue;
-        const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1, lim = q.r + 24;
+        const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1, lim = (q.expanded ? q.rg * 0.85 : q.rg) + 10;
         if (d < lim) { p.vx += (dx / d) * (lim - d) * 0.3; p.vy += (dy / d) * (lim - d) * 0.3; }
       }
     }
@@ -1480,7 +1526,12 @@ function viewGraphTab() {
     alpha *= 0.975;
   }
 
-  function bounds() { return fitBox(nodes, W, H, 40); }
+  function bounds() {
+    return fitBox(nodes.map((n) => {
+      const lab = n.kind !== 'self' && n.kind !== 'category' && (n.kind === 'more' || n.nkids <= 15 || n.top) ? Math.min(22, String(n.label).length) * 7.2 + 16 : 0;
+      return { x: n.x, y: n.y, r: n.rg || n.r, ll: lab, lr: lab, lu: lab ? 18 : 0, ld: lab ? 18 : 0 };
+    }), W, H, 40);
+  }
   function fitNow() { if (!nodes.length) return; const b = bounds(); view.k = b.k; view.x = b.x; view.y = b.y; }
   function fitEase() {
     if (userView || !nodes.length) return;
@@ -1506,93 +1557,200 @@ function viewGraphTab() {
     return s;
   }
 
+  const DEBUG_LABELS = /debugLabels/.test((typeof location !== 'undefined' && location.search) || '');
+  const FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  const SERIF = 'Georgia, "Times New Roman", serif';
+  const rgba = (hex, a) => 'rgba(' + [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
+  const colorOf = (n) => (n.kind === 'self' ? KIND_COLOR.self : n.kind === 'category' || n.kind === 'more' ? catColor(n.category) : (KIND_COLOR[n.kind] || catColor(n.category)));
+  const sprites = new Map();
+  function sprite(color) {
+    let c = sprites.get(color);
+    if (!c) {
+      c = document.createElement('canvas'); c.width = c.height = 64;
+      const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, rgba(color, 0.9)); gr.addColorStop(0.25, rgba(color, 0.35)); gr.addColorStop(1, rgba(color, 0));
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      sprites.set(color, c);
+    }
+    return c;
+  }
+  // curve control point: a small consistent bend to the left of source -> target
+  function ctrl(e) {
+    const dx = e.t.x - e.s.x, dy = e.t.y - e.s.y, len = Math.hypot(dx, dy) || 1, b = Math.min(len * 0.12, 36);
+    return { x: (e.s.x + e.t.x) / 2 - (dy / len) * b, y: (e.s.y + e.t.y) / 2 + (dx / len) * b };
+  }
+  const bez = (e, c, t) => { const u = 1 - t; return { x: u * u * e.s.x + 2 * u * t * c.x + t * t * e.t.x, y: u * u * e.s.y + 2 * u * t * c.y + t * t * e.t.y }; };
+  const isNamed = (e) => !!e.name && (e.kind === 'fact' || e.kind === 'inference');
+  function hitEdge(px, py) {
+    const w = toWorld(px, py), tol = 6 / view.k;
+    let best = null, bd = tol;
+    for (const e of edges) {
+      if (!isNamed(e)) continue;
+      const c = ctrl(e);
+      let prev = e.s;
+      for (let i = 1; i <= 14; i++) {
+        const q = bez(e, c, i / 14), vx = q.x - prev.x, vy = q.y - prev.y, l2 = vx * vx + vy * vy || 1;
+        const u = Math.max(0, Math.min(1, ((w.x - prev.x) * vx + (w.y - prev.y) * vy) / l2));
+        const d = Math.hypot(w.x - (prev.x + vx * u), w.y - (prev.y + vy * u));
+        if (d < bd) { bd = d; best = e; }
+        prev = q;
+      }
+    }
+    return best;
+  }
+
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    const k = view.k, ox = W / 2 + view.x, oy = H / 2 + view.y;
+    const sx = (x) => x * k + ox, sy = (y) => y * k + oy;
     ctx.save();
-    ctx.translate(W / 2 + view.x, H / 2 + view.y);
-    ctx.scale(view.k, view.k);
-    const focus = hover ? hover.id : selected;
-    const near = focus ? neighbors(focus) : null;
+    ctx.translate(ox, oy);
+    ctx.scale(k, k);
+    const focus = hoverEdge ? null : (hover ? hover.id : selected);
+    const near = hoverEdge ? new Set([hoverEdge.s.id, hoverEdge.t.id]) : focus ? neighbors(focus) : null;
+    const isFocus = (e) => e === hoverEdge || (!!focus && (e.s.id === focus || e.t.id === focus));
     ctx.lineCap = 'round';
-    const isFocus = (e) => !!near && (e.s.id === focus || e.t.id === focus);
-    ctx.strokeStyle = 'rgba(233,227,207,0.17)';
-    ctx.lineWidth = 1 / view.k;
-    ctx.beginPath();
-    for (const e of edges) { if (e.kind === 'inference' || e.thin || isFocus(e)) continue; ctx.moveTo(e.s.x, e.s.y); ctx.lineTo(e.t.x, e.t.y); }
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(233,227,207,0.09)';
-    ctx.beginPath();
-    for (const e of edges) { if (!e.thin || isFocus(e)) continue; ctx.moveTo(e.s.x, e.s.y); ctx.lineTo(e.t.x, e.t.y); }
-    ctx.stroke();
-    if (near) {
-      ctx.strokeStyle = 'rgba(232,176,75,0.85)'; ctx.lineWidth = 1.8 / view.k; ctx.beginPath();
-      for (const e of edges) if (e.kind !== 'inference' && isFocus(e)) { ctx.moveTo(e.s.x, e.s.y); ctx.lineTo(e.t.x, e.t.y); }
-      ctx.stroke();
-    }
-    // inference edges: dashed, arrowheads, thicker with more claims behind them
-    ctx.font = (10 / view.k) + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (const e of edges) {
-      if (e.kind !== 'inference') continue;
-      const hot = isFocus(e);
-      const col = hot ? 'rgba(232,176,75,0.95)' : 'rgba(224,65,47,0.75)';
-      const dx = e.t.x - e.s.x, dy = e.t.y - e.s.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
-      const ex = e.t.x - ux * (e.t.r + 3 / view.k), ey = e.t.y - uy * (e.t.r + 3 / view.k);
-      const lw = (1.3 + Math.min(3.2, Math.log2(e.count + 1) * 1.1) + (hot ? 0.6 : 0)) / view.k;
-      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
-      ctx.setLineDash([6 / view.k, 4 / view.k]);
-      ctx.beginPath(); ctx.moveTo(e.s.x + ux * e.s.r, e.s.y + uy * e.s.r); ctx.lineTo(ex, ey); ctx.stroke();
-      ctx.setLineDash([]);
-      const al = 9 / view.k + lw, aw = 4.5 / view.k + lw * 0.5;
-      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - ux * al - uy * aw, ey - uy * al + ux * aw); ctx.lineTo(ex - ux * al + uy * aw, ey - uy * al - ux * aw); ctx.closePath(); ctx.fill();
-      if (e.count > 1) {
-        const mx = (e.s.x + e.t.x) / 2, my = (e.s.y + e.t.y) / 2, txt = '×' + e.count, tw = ctx.measureText(txt).width + 6 / view.k;
-        ctx.fillStyle = 'rgba(12,11,9,0.9)'; ctx.fillRect(mx - tw / 2, my - 7 / view.k, tw, 14 / view.k);
-        ctx.fillStyle = '#f5b3a8'; ctx.fillText(txt, mx, my);
-      }
-    }
+    // regions: glow, contour rings, sensitive arc
     for (const p of nodes) {
-      ctx.globalAlpha = near && !near.has(p.id) ? 0.28 : 1;
-      if (p.kind === 'self') {
-        ctx.fillStyle = '#f1ead4'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
-      } else if (p.kind === 'category') {
-        ctx.fillStyle = catColor(p.category);
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
-        if (p.expanded) { ctx.strokeStyle = '#f1ead4'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 1.2, 0, 6.2832); ctx.stroke(); }
-        if (p.sensitive) {
-          const rr = p.r + 4.5;
-          ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(224,65,47,0.25)'; ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, 6.2832); ctx.stroke();
-          ctx.strokeStyle = SENS_RED; ctx.beginPath(); ctx.arc(p.x, p.y, rr, -Math.PI / 2, -Math.PI / 2 + 6.2832 * Math.min(1, p.sensitive / p.count)); ctx.stroke();
-        }
-        ctx.fillStyle = HUB_TEXT; ctx.font = '800 ' + Math.round(p.r * 0.95) + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(p.count), p.x, p.y + 0.5);
-      } else if (p.kind === 'more') {
-        ctx.strokeStyle = catColor(p.category); ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
-      } else {
-        ctx.fillStyle = catColor(p.category);
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+      if (p.kind !== 'category') continue;
+      ctx.globalAlpha = near && !near.has(p.id) ? 0.35 : 1;
+      const col = catColor(p.category), R = p.rg;
+      const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
+      gr.addColorStop(0, rgba(col, p.expanded ? 0.2 : 0.34)); gr.addColorStop(0.55, rgba(col, p.expanded ? 0.07 : 0.12)); gr.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = rgba(col, 0.2); ctx.lineWidth = 1 / k;
+      for (const f of [0.5, 0.72, 0.94]) { ctx.beginPath(); ctx.arc(p.x, p.y, R * f, 0, 6.2832); ctx.stroke(); }
+      if (p.sensitive) {
+        ctx.lineWidth = 2.5 / k; ctx.strokeStyle = SENS_RED; ctx.beginPath();
+        ctx.arc(p.x, p.y, R * 0.94, -Math.PI / 2, -Math.PI / 2 + 6.2832 * Math.min(1, p.sensitive / p.count)); ctx.stroke();
       }
-      if (p.id === selected) { ctx.strokeStyle = '#e0412f'; ctx.lineWidth = 2.2 / view.k; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + (p.kind === 'category' ? 9 : 4) / view.k, 0, 6.2832); ctx.stroke(); }
+      if (p.id === selected) { ctx.strokeStyle = '#f1ead4'; ctx.lineWidth = 1.5 / k; ctx.setLineDash([4 / k, 4 / k]); ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]); }
     }
     ctx.globalAlpha = 1;
-    ctx.font = (11 / view.k) + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.lineJoin = 'round'; ctx.lineWidth = 3.5 / view.k; ctx.strokeStyle = 'rgba(12,11,9,0.92)';
-    for (const p of nodes) {
-      const show = p.kind === 'self' || p.kind === 'category' || p.kind === 'more' || p.id === focus || (near && focus && !String(focus).startsWith('cat:') && near.has(p.id)) || p.nkids <= 15 || p.top || view.k >= 1.4;
-      if (!show || (near && !near.has(p.id))) continue;
-      const label = clip(p.label, 22);
-      let x = p.x, y = p.y + p.r + (p.kind === 'category' && p.sensitive ? 8 : 2) / view.k;
-      if (p.seedA !== undefined && p.parent && p.parent.startsWith('cat:')) {
-        const c = Math.cos(p.seedA), sn = Math.sin(p.seedA), g = (p.r + 3) / view.k;
-        if (Math.abs(c) > 0.3) { ctx.textAlign = c > 0 ? 'left' : 'right'; ctx.textBaseline = 'middle'; x = p.x + Math.sign(c) * g; y = p.y; }
-        else { ctx.textAlign = 'center'; ctx.textBaseline = sn > 0 ? 'top' : 'bottom'; y = p.y + Math.sign(sn) * g; }
-      } else { ctx.textAlign = 'center'; ctx.textBaseline = 'top'; }
-      ctx.strokeText(label, x, y); ctx.fillStyle = '#e9e3cf'; ctx.fillText(label, x, y);
+    // edges: curved, gradient from source colour to target colour
+    for (const e of edges) {
+      const c = ctrl(e), hot = isFocus(e), inf = e.kind === 'inference', spoke = !isNamed(e);
+      const a = hot ? 0.95 : spoke ? 0.2 : inf ? 0.75 : 0.34;
+      const gr = ctx.createLinearGradient(e.s.x, e.s.y, e.t.x, e.t.y);
+      if (inf && !hot) { gr.addColorStop(0, 'rgba(224,65,47,' + a + ')'); gr.addColorStop(1, 'rgba(245,160,140,' + a + ')'); }
+      else { gr.addColorStop(0, rgba(colorOf(e.s), a)); gr.addColorStop(1, rgba(colorOf(e.t), a)); }
+      ctx.strokeStyle = gr; ctx.fillStyle = hot ? '#e8b04b' : 'rgba(245,160,140,0.9)';
+      const lw = inf ? 1.3 + Math.min(3, Math.log2(e.count + 1) * 1.0) : hot ? 1.8 : spoke ? 1 : 1.1;
+      ctx.lineWidth = (lw + (hot ? 0.5 : 0)) / k;
+      ctx.setLineDash(inf ? [6 / k, 4 / k] : spoke ? [3 / k, 5 / k] : []);
+      let ex = e.t.x, ey = e.t.y, ux = 0, uy = 0;
+      if (inf) {
+        ux = e.t.x - c.x; uy = e.t.y - c.y; const d = Math.hypot(ux, uy) || 1; ux /= d; uy /= d;
+        ex -= ux * ((e.t.kind === 'category' ? e.t.r : e.t.r) + 3 / k); ey -= uy * ((e.t.kind === 'category' ? e.t.r : e.t.r) + 3 / k);
+      }
+      ctx.beginPath(); ctx.moveTo(e.s.x, e.s.y); ctx.quadraticCurveTo(c.x, c.y, ex, ey); ctx.stroke();
+      ctx.setLineDash([]);
+      if (inf) {
+        const al = 9 / k + lw / k, aw = 4.5 / k + lw / k * 0.5;
+        ctx.fillStyle = hot ? '#e8b04b' : 'rgba(240,120,100,0.95)';
+        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - ux * al - uy * aw, ey - uy * al + ux * aw); ctx.lineTo(ex - ux * al + uy * aw, ey - uy * al - ux * aw); ctx.closePath(); ctx.fill();
+      }
     }
+    // nodes: glow sprite plus a small core
+    for (const p of nodes) {
+      if (p.kind === 'category') continue;
+      ctx.globalAlpha = near && !near.has(p.id) ? 0.28 : 1;
+      const col = colorOf(p);
+      if (p.kind === 'more') {
+        ctx.strokeStyle = col; ctx.lineWidth = 1.5 / k; ctx.setLineDash([3 / k, 3 / k]); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
+      } else {
+        const g = p.r * 3.4; ctx.drawImage(sprite(col), p.x - g, p.y - g, g * 2, g * 2);
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+      }
+      if (p.id === selected || (hoverEdge && near && near.has(p.id))) { ctx.strokeStyle = '#e0412f'; ctx.lineWidth = 2 / k; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4 / k, 0, 6.2832); ctx.stroke(); }
+    }
+    ctx.globalAlpha = 1;
     ctx.restore();
+
+    // ---- labels in screen space, with collision avoidance
+    const boxes = [];
+    const hits = (b) => boxes.some((o) => b[0] < o[0] + o[2] && b[0] + b[2] > o[0] && b[1] < o[1] + o[3] && b[1] + b[3] > o[1]);
+    for (const p of nodes) { if (p.kind === 'category') continue; const r = p.r * k + 2; boxes.push([sx(p.x) - r, sy(p.y) - r, r * 2, r * 2]); }
+    ctx.lineJoin = 'round'; ctx.textBaseline = 'middle';
+    const z = Math.min(1.6, Math.max(0.75, Math.sqrt(k)));
+    // region names: name, count, and a separate red line for sensitive
+    for (const p of nodes) {
+      if (p.kind !== 'category') continue;
+      ctx.globalAlpha = near && !near.has(p.id) ? 0.5 : 1;
+      const x = sx(p.x), y = sy(p.y), fs = Math.round((p.count >= 10 ? 18 : 15) * Math.max(1, z)), cs = Math.round(12 * Math.max(1, z));
+      ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(12,11,9,0.9)';
+      const lines = [['italic ' + fs + 'px ' + SERIF, p.label, '#f6f0da', y - (p.sensitive ? cs * 0.9 : cs * 0.5)],
+        [cs + 'px ' + FONT, String(p.count), '#d6cfb6', y + (p.sensitive ? cs * 0.35 : fs * 0.65)]];
+      if (p.sensitive) lines.push([cs + 'px ' + FONT, p.sensitive + ' sensitive', '#ff9a88', y + cs * 1.6]);
+      let wmax = 0;
+      for (const [f, t, c, yy] of lines) { ctx.font = f; ctx.strokeText(t, x, yy); ctx.fillStyle = c; ctx.fillText(t, x, yy); wmax = Math.max(wmax, ctx.measureText(t).width); }
+      boxes.push([x - wmax / 2, y - fs, wmax, fs * 2 + (p.sensitive ? cs * 2 : cs)]);
+    }
+    ctx.globalAlpha = 1;
+    const you = byId.get('you');
+    const lit = (p) => p.id === focus || p.id === selected || (hoverEdge && near && near.has(p.id));
+    const items = [], forced = new Map();
+    const nodeItem = (p, prio, force) => {
+      const text = lit(p) ? p.label : clip(p.label, 22);
+      ctx.font = (p.kind === 'self' ? '600 13px ' : '12px ') + FONT;
+      const bw = ctx.measureText(text).width, bh = 15, x = sx(p.x), y = sy(p.y), off = p.r * k + (p.kind === 'self' ? 9 : 6);
+      const anchors = [{ x: x + off, y, align: 'left' }, { x: x - off, y, align: 'right' },
+        { x, y: y - off - bh / 2, align: 'center' }, { x, y: y + off + bh / 2, align: 'center' }];
+      items.push({ id: 'n:' + p.id, w: bw, h: bh, priority: prio, anchors, text, font: ctx.font, kind: 'node' });
+      if (force) forced.set('n:' + p.id, anchors[0]);
+    };
+    if (you) nodeItem(you, 1000, true);
+    nodes.filter((p) => p.kind !== 'self' && p.kind !== 'category').forEach((p) => {
+      if (lit(p)) nodeItem(p, 900, true);
+      else if (p.kind === 'more' || p.nkids <= 15 || p.top || k >= 1.4) nodeItem(p, 100 + (p.conf || 0), false);
+    });
+    // edge names: pills at t = 0.65, 0.8, 0.5, 0.35 along the curve; they rank below every node label
+    const named = edges.filter(isNamed);
+    const showAll = named.length <= 24 || k >= 1.3;
+    const plain = (n) => n.kind !== 'category' && n.kind !== 'self';
+    const edgeLit = (e) => e === hoverEdge || (plain(e.s) && (e.s.id === focus || e.s.id === selected)) || (plain(e.t) && (e.t.id === focus || e.t.id === selected));
+    ctx.font = '11px ' + FONT;
+    named.forEach((e, i) => {
+      const hot = edgeLit(e);
+      if (!hot && !showAll) return;
+      const tw = ctx.measureText(e.name).width + 12, c = ctrl(e);
+      const anchors = [0.65, 0.8, 0.5, 0.35].map((t) => { const m = bez(e, c, t); return { x: sx(m.x), y: sy(m.y), align: 'center' }; });
+      items.push({ id: 'e:' + i, w: tw, h: 18, priority: 10 + (hot ? 5 : 0) + (e.w || 0), anchors, e, hot, kind: 'pill' });
+      if (hot) forced.set('e:' + i, anchors[0]);
+    });
+    const placed = new Map(placeLabels(items, boxes).map((r) => [r.id, r]));
+    const draws = [];
+    for (const it of items) {
+      let r = placed.get(it.id), over = false;
+      if (!r) { const f = forced.get(it.id); if (!f) continue; const bx = labelBox(f, it.w, it.h, 0); r = { x: bx[0], y: bx[1], w: it.w, h: it.h, tx: f.x, ty: f.y, align: f.align }; over = true; }
+      draws.push({ it, r, over });
+    }
+    if (DEBUG_LABELS) {
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,60,60,0.8)'; boxes.forEach((b) => ctx.strokeRect(b[0], b[1], b[2], b[3]));
+      ctx.strokeStyle = 'rgba(60,255,120,0.8)'; draws.forEach(({ r }) => ctx.strokeRect(r.x, r.y, r.w, r.h));
+    }
+    ctx.lineJoin = 'round'; ctx.textBaseline = 'middle';
+    draws.sort((a, b) => (a.over ? 1 : 0) - (b.over ? 1 : 0));
+    for (const { it, r, over } of draws) {
+      if (it.kind === 'node') {
+        ctx.font = it.font; ctx.textAlign = r.align; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(12,11,9,0.92)';
+        ctx.strokeText(it.text, r.tx, r.ty); ctx.fillStyle = '#e9e3cf'; ctx.fillText(it.text, r.tx, r.ty);
+      } else {
+        const hov = it.e === hoverEdge;
+        ctx.fillStyle = over || it.hot ? 'rgba(12,11,9,0.97)' : 'rgba(12,11,9,0.88)'; ctx.fillRect(r.x, r.y, r.w, r.h);
+        ctx.strokeStyle = hov ? '#e8b04b' : over || it.hot ? 'rgba(233,227,207,0.5)' : 'rgba(233,227,207,0.22)'; ctx.lineWidth = 1; ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+        ctx.font = '11px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = hov || it.hot ? '#f1ead4' : '#b4ae98'; ctx.fillText(it.e.name, r.x + r.w / 2, r.y + r.h / 2 + 0.5);
+      }
+    }
+  }
+
+  function showTip(e, x, y) {
+    if (!e) { tip.hidden = true; return; }
+    const c = state.claims.find((q) => q.id === e.claim);
+    tip.textContent = (c ? (c.sensitive ? 'A sensitive claim: ' + e.name : c.statement) : e.name) + (e.kind === 'inference' && e.count > 1 ? ' (' + e.count + ' guesses)' : '');
+    tip.hidden = false;
+    tip.style.left = Math.max(4, Math.min(W - 190, x + 12)) + 'px'; tip.style.top = Math.max(4, Math.min(H - 50, y + 14)) + 'px';
   }
 
   function resize() {
@@ -1647,8 +1805,9 @@ function viewGraphTab() {
       if (Math.abs(dx) + Math.abs(dy) > 2) moved++;
       view.x = panFrom.vx + dx; view.y = panFrom.vy + dy; userView = true; redraw();
     } else {
-      const p = hit(x, y);
-      if (p !== hover) { hover = p; canvas.style.cursor = p ? 'pointer' : 'grab'; redraw(); }
+      const p = hit(x, y), he = p ? null : hitEdge(x, y);
+      if (p !== hover || he !== hoverEdge) { hover = p; hoverEdge = he; canvas.style.cursor = p ? 'pointer' : he ? 'help' : 'grab'; redraw(); }
+      showTip(he, x, y);
     }
   });
   const up = (e) => {
@@ -1663,7 +1822,7 @@ function viewGraphTab() {
   };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('pointerleave', () => { if (hover && !dragging) { hover = null; redraw(); } });
+  canvas.addEventListener('pointerleave', () => { if ((hover || hoverEdge) && !dragging) { hover = null; hoverEdge = null; showTip(null); redraw(); } });
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = local(e); zoomAt(x, y, e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
 
   // ---- expand / collapse
