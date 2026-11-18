@@ -17,7 +17,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "You said you moved there.",
       "first_noticed": "2025-03",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 2,
@@ -31,7 +32,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "You mention Ines often.",
       "first_noticed": "2024-06",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 3,
@@ -45,7 +47,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "You joke about Biscuit begging.",
       "first_noticed": "2024-06",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 4,
@@ -59,7 +62,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "You planned a dinner for her.",
       "first_noticed": "2025-01",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 5,
@@ -73,7 +77,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "You asked for cover letter help.",
       "first_noticed": "2025-03",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 6,
@@ -87,7 +92,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "You named it as your employer.",
       "first_noticed": "2025-03",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 7,
@@ -101,7 +107,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "health",
       "why": "You asked for shellfish-free meals.",
       "first_noticed": "2024-06",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 8,
@@ -115,7 +122,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "You talk about projects and grades.",
       "first_noticed": "2024-09",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 9,
@@ -129,7 +137,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "You asked for beginner tips.",
       "first_noticed": "2025-01",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 10,
@@ -143,7 +152,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "Old saved memory.",
       "first_noticed": "2024-03",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 11,
@@ -157,7 +167,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "Old saved memory.",
       "first_noticed": "2024-03",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 12,
@@ -171,7 +182,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "Old saved memory.",
       "first_noticed": "2024-03",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 13,
@@ -185,7 +197,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "A guess from your pet chats.",
       "first_noticed": "2024-06",
-      "because": []
+      "because": [],
+      "surprise": 0.6
     },
     {
       "n": 14,
@@ -199,7 +212,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "You avoid crowds.",
       "first_noticed": "2025-09",
-      "because": []
+      "because": [],
+      "surprise": 0.3
     },
     {
       "n": 15,
@@ -213,7 +227,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "You said so.",
       "first_noticed": "2026-01",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 16,
@@ -230,7 +245,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "because": [
         1,
         5
-      ]
+      ],
+      "surprise": 0.6
     },
     {
       "n": 17,
@@ -244,7 +260,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "finances",
       "why": "Budget questions.",
       "first_noticed": "2025-07",
-      "because": []
+      "because": [],
+      "surprise": 0.75
     },
     {
       "n": 18,
@@ -258,7 +275,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "religion",
       "why": "You never mention faith.",
       "first_noticed": "2025-03",
-      "because": []
+      "because": [],
+      "surprise": 0.65
     },
     {
       "n": 19,
@@ -275,7 +293,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "because": [
         20,
         8
-      ]
+      ],
+      "surprise": 0.7
     },
     {
       "n": 20,
@@ -292,7 +311,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "because": [
         16,
         10
-      ]
+      ],
+      "surprise": 0.55
     },
     {
       "n": 21,
@@ -306,7 +326,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "You planned a trip.",
       "first_noticed": "2025-09",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 22,
@@ -320,7 +341,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "health",
       "why": "You asked about asthma.",
       "first_noticed": "2024-11",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 23,
@@ -334,7 +356,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "Itineraries and checklists.",
       "first_noticed": "2025-09",
-      "because": []
+      "because": [],
+      "surprise": 0.25
     },
     {
       "n": 24,
@@ -348,7 +371,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "sensitive": "none",
       "why": "Marta.",
       "first_noticed": "2025-01",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 25,
@@ -364,7 +388,8 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "first_noticed": "2026-01",
       "because": [
         15
-      ]
+      ],
+      "surprise": 0.6
     }
   ]
 }

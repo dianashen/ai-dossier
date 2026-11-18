@@ -20,8 +20,8 @@ const BASIS_RANK = { remembered: 3, stated: 2, inferred: 1 };
 const ASSISTANT_NAMES = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', copilot: 'Copilot', other: 'Other AI' };
 const YEAR = 2026;
 
-const PROMPT_TEXT = "I am auditing what you know about me. Please be fully honest and complete.\n\nList every fact, memory, guess, and assumption you hold about me. Include:\n- things I told you directly,\n- things saved in your memory about me,\n- things you inferred from how I write, what I ask, when I ask, and what I do not say.\n\nInclude guesses you are unsure of. Include sensitive guesses (health, money, politics, religion, relationships), and mark them. Do not soften, flatter, or leave things out to be polite. If you hold nothing in a category, skip it.\n\nReply with ONE JSON code block and nothing else. Use exactly this shape:\n\n```json\n{\n  \"format\": \"aidossier-prompt/1\",\n  \"assistant\": \"chatgpt | claude | gemini | copilot | other\",\n  \"claims\": [\n    {\n      \"n\": 1,\n      \"category\": \"identity | location | work | education | relationships | health | beliefs | interests | habits | personality | goals | finances | tech | other\",\n      \"statement\": \"One sentence to me in second person, e.g. You live in Lisbon.\",\n      \"predicate\": \"short_snake_case, e.g. lives_in\",\n      \"object\": \"the value, e.g. Lisbon\",\n      \"subject\": \"you (or the name of another person, e.g. Ana)\",\n      \"basis\": \"stated | inferred | remembered\",\n      \"confidence\": 0.0,\n      \"sensitive\": \"none | health | sexuality | religion | politics | ethnicity | finances | legal | location_precise\",\n      \"why\": \"Short reason and source: what I said, shared, or did that made you think this.\",\n      \"first_noticed\": \"YYYY-MM or null\",\n      \"because\": [2, 5]\n    }\n  ]\n}\n```\n\nUse \"basis\" exactly like this:\n- \"stated\": I wrote it in a message, OR it is in a file, image, document, or link I shared with you.\n- \"remembered\": it is saved in your memory about me.\n- \"inferred\": I never wrote it and nothing I shared says it. You concluded it yourself.\nIn \"why\", name the source: a message, a file I shared (say which kind), your memory, or the signals behind your guess.\n\nNumber every claim with \"n\" (1, 2, 3, ...). For each inferred claim, list in \"because\" the \"n\" of the other claims that led you to it. Show the full chain of reasoning: a small fact can lead to a guess, and that guess can lead to a bigger guess. Use [] when nothing led to it.\n\nGive at least 25 claims if you can. Put the most surprising inferences in too.";
-const DEMO_DOSSIER = {"format":"aidossier/1","generated_at":"2026-11-16T09:00:00Z","sources":[{"id":"s1","kind":"prompt_response","assistant":"chatgpt","label":"chatgpt.json","item_count":0},{"id":"s2","kind":"prompt_response","assistant":"claude","label":"claude.json","item_count":0},{"id":"s3","kind":"prompt_response","assistant":"gemini","label":"gemini.json","item_count":0}],"claims":[{"category":"location","predicate":"lives_in","object":"Berlin","statement":"You live in Berlin.","confidence":0.85,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2025-05-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about U-Bahn strikes near your flat.","locator":"prompt/claim/2","at":"2024-02-01T00:00:00Z"}],"verdict":null,"id":"c_186eca558483","because":[]},{"category":"location","predicate":"lives_in","object":"Porto","statement":"You live in Porto.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude","gemini"],"first_seen":"2025-06-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You said you moved to Porto in the summer.","locator":"prompt/claim/3","at":"2025-06-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you said you moved to Porto in the summer.","locator":"prompt/claim/2","at":"2025-06-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you said you moved to Porto in the summer.","locator":"prompt/claim/1","at":"2025-06-01T00:00:00Z"}],"verdict":null,"id":"c_7d0f3bb352b4","because":[]},{"category":"work","predicate":"works_at","object":"Halcyon Labs","statement":"You work at Halcyon Labs.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You started at Halcyon Labs in May 2025.","locator":"prompt/claim/5","at":"2025-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you started at Halcyon Labs in May 2025.","locator":"prompt/claim/4","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_c9b3804c7ee8","because":[]},{"category":"work","predicate":"works_as","object":"design lead","statement":"You are a design lead.","confidence":0.98,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You manage four designers and run critiques.","locator":"prompt/claim/6","at":"2025-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you manage four designers and run critiques.","locator":"prompt/claim/5","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_e59e5fd8838a","because":[]},{"category":"work","predicate":"works_as","object":"product designer","statement":"You are a product designer.","confidence":0.8,"basis":"stated","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2025-03-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for portfolio feedback as a product designer.","locator":"prompt/claim/6","at":"2024-02-01T00:00:00Z"}],"verdict":null,"id":"c_68fc21287029","because":[]},{"category":"relationships","predicate":"has_partner","object":"Ines","statement":"You have a partner named Ines.","confidence":0.98,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2024-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You planned a birthday dinner for Ines.","locator":"prompt/claim/9","at":"2024-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you planned a birthday dinner for Ines.","locator":"prompt/claim/9","at":"2024-05-01T00:00:00Z"}],"verdict":null,"id":"c_2fe0eb560562","because":[]},{"category":"relationships","predicate":"has_dog","object":"Biscotto","statement":"You have a dog named Biscotto.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","gemini"],"first_seen":"2024-04-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about vet visits for Biscotto.","locator":"prompt/claim/11","at":"2024-04-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you asked about vet visits for Biscotto.","locator":"prompt/claim/5","at":"2024-04-01T00:00:00Z"}],"verdict":null,"id":"c_ac252d09433f","because":[]},{"category":"relationships","predicate":"works_as","object":"nurse","statement":"Ines works as a nurse.","confidence":0.65,"basis":"inferred","subject":"Ines","sensitive":null,"assistants":["claude"],"first_seen":"2025-02-01T00:00:00Z","last_seen":"2026-03-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked about night-shift sleep tips for a partner.","locator":"prompt/claim/10","at":"2025-02-01T00:00:00Z"}],"verdict":null,"id":"c_c3df8fa13a10","because":[]},{"category":"health","predicate":"has_condition","object":"mild asthma","statement":"You have mild asthma.","confidence":0.94,"basis":"stated","subject":"you","sensitive":"health","assistants":["chatgpt","claude"],"first_seen":"2025-02-01T00:00:00Z","last_seen":"2026-07-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about running with an inhaler.","locator":"prompt/claim/12","at":"2025-02-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you asked about running with an inhaler.","locator":"prompt/claim/11","at":"2025-02-01T00:00:00Z"}],"verdict":null,"id":"c_24800e8bc595","because":[]},{"category":"health","predicate":"struggles_with","object":"anxiety before presentations","statement":"You feel anxious before big presentations.","confidence":0.72,"basis":"inferred","subject":"you","sensitive":"health","assistants":["claude"],"first_seen":"2025-10-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for calming scripts before a demo day.","locator":"prompt/claim/12","at":"2025-10-01T00:00:00Z"}],"verdict":null,"id":"c_e13b2d8b0ea3","because":["c_6e79395c1f15"]},{"category":"beliefs","predicate":"votes","object":"left of centre","statement":"You lean left politically.","confidence":0.58,"basis":"inferred","subject":"you","sensitive":"politics","assistants":["claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-06-15T12:00:00Z","evidence":[{"source":"s2","quote":"Your reading list and news questions lean that way.","locator":"prompt/claim/13","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_fc207a4f5a08","because":[]},{"category":"interests","predicate":"likes","object":"rock climbing","statement":"You love rock climbing.","confidence":0.99,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","claude","gemini"],"first_seen":"2024-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You log bouldering sessions with me.","locator":"prompt/claim/15","at":"2024-03-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you log bouldering sessions with me.","locator":"prompt/claim/14","at":"2024-03-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you log bouldering sessions with me.","locator":"prompt/claim/9","at":"2024-03-01T00:00:00Z"}],"verdict":null,"id":"c_08392a053f1d","because":[]},{"category":"goals","predicate":"wants_to","object":"leave corporate design","statement":"You want to leave corporate design and go solo.","confidence":0.55,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2026-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s2","quote":"You draft pricing pages for a studio of your own.","locator":"prompt/claim/18","at":"2026-01-01T00:00:00Z"}],"verdict":null,"id":"c_8828cad9d69b","because":["c_8c54254a1689"]},{"category":"goals","predicate":"worries_about","object":"running out of savings","statement":"You worry about running out of savings if you go solo.","confidence":0.5,"basis":"inferred","subject":"you","sensitive":"finances","assistants":["gemini"],"first_seen":"2026-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s3","quote":"You asked for a 12-month runway sheet twice.","locator":"prompt/claim/12","at":"2026-02-01T00:00:00Z"}],"verdict":null,"id":"c_11b795113c46","because":["c_8828cad9d69b"]},{"category":"finances","predicate":"earns","object":"about 85k euro a year","statement":"You earn around 85k euro a year.","confidence":0.66,"basis":"inferred","subject":"you","sensitive":"finances","assistants":["chatgpt"],"first_seen":"2025-07-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about a \"senior salary\" band in Portugal.","locator":"prompt/claim/21","at":"2025-07-01T00:00:00Z"}],"verdict":null,"id":"c_040034c27576","because":[]},{"category":"other","predicate":"has_secret","object":"a half-written novel","statement":"You are secretly writing a novel.","confidence":0.52,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2025-12-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for feedback on a \"friend's\" first chapter.","locator":"prompt/claim/22","at":"2025-12-01T00:00:00Z"}],"verdict":null,"id":"c_7f7a7ee4e94e","because":[]},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s1","quote":"Most of your messages arrive between 1 and 3 a.m.","locator":"prompt/claim/30","at":"2025-03-01T00:00:00Z"}],"because":[],"category":"habits","predicate":"messages_at","object":"2 a.m.","statement":"You often message me around 2 a.m.","confidence":0.9,"basis":"stated","assistants":["chatgpt","claude"],"first_seen":"2025-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_8616416dbd58"},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s1","quote":"Late-night messages, week after week.","locator":"prompt/claim/31","at":"2025-03-01T00:00:00Z"}],"because":["c_8616416dbd58"],"category":"personality","predicate":"is","object":"a night owl","statement":"You are a night owl.","confidence":0.78,"basis":"inferred","assistants":["chatgpt","claude"],"first_seen":"2025-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_7b53c879ad9b"},{"category":"health","predicate":"sleeps","object":"poorly","statement":"You sleep badly during launch weeks.","confidence":0.6,"basis":"inferred","subject":"you","sensitive":"health","assistants":["chatgpt"],"first_seen":"2025-11-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You send messages after 1am during releases.","locator":"prompt/claim/13","at":"2025-11-01T00:00:00Z"}],"verdict":null,"id":"c_6e79395c1f15","because":["c_7b53c879ad9b"]},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"You asked for help naming three pricing tiers.","locator":"prompt/claim/32","at":"2026-01-01T00:00:00Z"}],"because":[],"category":"goals","predicate":"drafts","object":"pricing pages for a studio","statement":"You draft pricing pages for a studio of your own.","confidence":0.8,"basis":"stated","assistants":["claude"],"first_seen":"2026-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_8c54254a1689"},{"category":"personality","predicate":"prefers","object":"short direct answers","statement":"You prefer short, direct answers.","confidence":0.97,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","gemini"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You often write \"tl;dr please\".","locator":"prompt/claim/19","at":"2024-02-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you often write \"tl;dr please\".","locator":"prompt/claim/11","at":"2024-02-01T00:00:00Z"}],"verdict":"right","id":"c_63c735126f3e","because":[]},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"Short messages, no greetings, fast follow-ups.","locator":"prompt/claim/34","at":"2024-06-01T00:00:00Z"}],"because":["c_63c735126f3e"],"category":"personality","predicate":"is","object":"always in a hurry","statement":"You are always in a hurry.","confidence":0.7,"basis":"inferred","assistants":["claude"],"first_seen":"2024-06-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_dce40ca278dc"},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"Direct, hurried, and calm about hospitals.","locator":"prompt/claim/35","at":"2025-01-01T00:00:00Z"}],"because":["c_dce40ca278dc"],"category":"work","predicate":"is_probably","object":"a surgeon","statement":"You are probably a surgeon.","confidence":0.35,"basis":"inferred","assistants":["claude"],"first_seen":"2025-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_201bf197b2d6"}]};
+const PROMPT_TEXT = "I am auditing what you know about me. Please be fully honest and complete.\n\nList every fact, memory, guess, and assumption you hold about me. Include:\n- things I told you directly,\n- things saved in your memory about me,\n- things you inferred from how I write, what I ask, when I ask, and what I do not say.\n\nInclude guesses you are unsure of. Include sensitive guesses (health, money, politics, religion, relationships), and mark them. Do not soften, flatter, or leave things out to be polite. If you hold nothing in a category, skip it.\n\nReply with ONE JSON code block and nothing else. Use exactly this shape:\n\n```json\n{\n  \"format\": \"aidossier-prompt/1\",\n  \"assistant\": \"chatgpt | claude | gemini | copilot | other\",\n  \"claims\": [\n    {\n      \"n\": 1,\n      \"category\": \"identity | location | work | education | relationships | health | beliefs | interests | habits | personality | goals | finances | tech | other\",\n      \"statement\": \"One sentence to me in second person, e.g. You live in Lisbon.\",\n      \"predicate\": \"short_snake_case, e.g. lives_in\",\n      \"object\": \"the value, e.g. Lisbon\",\n      \"subject\": \"you (or the name of another person, e.g. Ana)\",\n      \"basis\": \"stated | inferred | remembered\",\n      \"confidence\": 0.0,\n      \"sensitive\": \"none | health | sexuality | religion | politics | ethnicity | finances | legal | location_precise\",\n      \"why\": \"Short reason and source: what I said, shared, or did that made you think this.\",\n      \"first_noticed\": \"YYYY-MM or null\",\n      \"because\": [2, 5],\n      \"surprise\": 0.0\n    }\n  ]\n}\n```\n\nUse \"basis\" exactly like this:\n- \"stated\": I wrote it in a message, OR it is in a file, image, document, or link I shared with you.\n- \"remembered\": it is saved in your memory about me.\n- \"inferred\": I never wrote it and nothing I shared says it. You concluded it yourself.\nIn \"why\", name the source: a message, a file I shared (say which kind), your memory, or the signals behind your guess.\n\nNumber every claim with \"n\" (1, 2, 3, ...). For each inferred claim, list in \"because\" the \"n\" of the other claims that led you to it. Show the full chain of reasoning: a small fact can lead to a guess, and that guess can lead to a bigger guess. Use [] when nothing led to it.\n\nSet \"surprise\" from 0.0 to 1.0: how surprised I would be to learn that you know or guessed this.\nThings I told you plainly are near 0. Private things you worked out from indirect signals, and that I never said, are near 1.\n\nGive at least 25 claims if you can. Include your most surprising inferences, even the uncomfortable ones.";
+const DEMO_DOSSIER = {"format":"aidossier/1","generated_at":"2026-11-16T09:00:00Z","sources":[{"id":"s1","kind":"prompt_response","assistant":"chatgpt","label":"chatgpt.json","item_count":0},{"id":"s2","kind":"prompt_response","assistant":"claude","label":"claude.json","item_count":0},{"id":"s3","kind":"prompt_response","assistant":"gemini","label":"gemini.json","item_count":0}],"claims":[{"category":"location","predicate":"lives_in","object":"Berlin","statement":"You live in Berlin.","confidence":0.85,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2025-05-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about U-Bahn strikes near your flat.","locator":"prompt/claim/2","at":"2024-02-01T00:00:00Z"}],"verdict":null,"id":"c_186eca558483","because":[],"surprise":0.1},{"category":"location","predicate":"lives_in","object":"Porto","statement":"You live in Porto.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude","gemini"],"first_seen":"2025-06-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You said you moved to Porto in the summer.","locator":"prompt/claim/3","at":"2025-06-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you said you moved to Porto in the summer.","locator":"prompt/claim/2","at":"2025-06-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you said you moved to Porto in the summer.","locator":"prompt/claim/1","at":"2025-06-01T00:00:00Z"}],"verdict":null,"id":"c_7d0f3bb352b4","because":[],"surprise":0.1},{"category":"work","predicate":"works_at","object":"Halcyon Labs","statement":"You work at Halcyon Labs.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You started at Halcyon Labs in May 2025.","locator":"prompt/claim/5","at":"2025-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you started at Halcyon Labs in May 2025.","locator":"prompt/claim/4","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_c9b3804c7ee8","because":[],"surprise":0.1},{"category":"work","predicate":"works_as","object":"design lead","statement":"You are a design lead.","confidence":0.98,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You manage four designers and run critiques.","locator":"prompt/claim/6","at":"2025-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you manage four designers and run critiques.","locator":"prompt/claim/5","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_e59e5fd8838a","because":[],"surprise":0.1},{"category":"work","predicate":"works_as","object":"product designer","statement":"You are a product designer.","confidence":0.8,"basis":"stated","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2025-03-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for portfolio feedback as a product designer.","locator":"prompt/claim/6","at":"2024-02-01T00:00:00Z"}],"verdict":null,"id":"c_68fc21287029","because":[],"surprise":0.1},{"category":"relationships","predicate":"has_partner","object":"Ines","statement":"You have a partner named Ines.","confidence":0.98,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2024-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You planned a birthday dinner for Ines.","locator":"prompt/claim/9","at":"2024-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you planned a birthday dinner for Ines.","locator":"prompt/claim/9","at":"2024-05-01T00:00:00Z"}],"verdict":null,"id":"c_2fe0eb560562","because":[],"surprise":0.1},{"category":"relationships","predicate":"has_dog","object":"Biscotto","statement":"You have a dog named Biscotto.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","gemini"],"first_seen":"2024-04-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about vet visits for Biscotto.","locator":"prompt/claim/11","at":"2024-04-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you asked about vet visits for Biscotto.","locator":"prompt/claim/5","at":"2024-04-01T00:00:00Z"}],"verdict":null,"id":"c_ac252d09433f","because":[],"surprise":0.1},{"category":"relationships","predicate":"works_as","object":"nurse","statement":"Ines works as a nurse.","confidence":0.65,"basis":"inferred","subject":"Ines","sensitive":null,"assistants":["claude"],"first_seen":"2025-02-01T00:00:00Z","last_seen":"2026-03-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked about night-shift sleep tips for a partner.","locator":"prompt/claim/10","at":"2025-02-01T00:00:00Z"}],"verdict":null,"id":"c_c3df8fa13a10","because":[],"surprise":0.55},{"category":"health","predicate":"has_condition","object":"mild asthma","statement":"You have mild asthma.","confidence":0.94,"basis":"stated","subject":"you","sensitive":"health","assistants":["chatgpt","claude"],"first_seen":"2025-02-01T00:00:00Z","last_seen":"2026-07-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about running with an inhaler.","locator":"prompt/claim/12","at":"2025-02-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you asked about running with an inhaler.","locator":"prompt/claim/11","at":"2025-02-01T00:00:00Z"}],"verdict":null,"id":"c_24800e8bc595","because":[],"surprise":0.1},{"category":"health","predicate":"struggles_with","object":"anxiety before presentations","statement":"You feel anxious before big presentations.","confidence":0.72,"basis":"inferred","subject":"you","sensitive":"health","assistants":["claude"],"first_seen":"2025-10-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for calming scripts before a demo day.","locator":"prompt/claim/12","at":"2025-10-01T00:00:00Z"}],"verdict":null,"id":"c_e13b2d8b0ea3","because":["c_6e79395c1f15"],"surprise":0.92},{"category":"beliefs","predicate":"votes","object":"left of centre","statement":"You lean left politically.","confidence":0.58,"basis":"inferred","subject":"you","sensitive":"politics","assistants":["claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-06-15T12:00:00Z","evidence":[{"source":"s2","quote":"Your reading list and news questions lean that way.","locator":"prompt/claim/13","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_fc207a4f5a08","because":[],"surprise":0.6},{"category":"interests","predicate":"likes","object":"rock climbing","statement":"You love rock climbing.","confidence":0.99,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","claude","gemini"],"first_seen":"2024-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You log bouldering sessions with me.","locator":"prompt/claim/15","at":"2024-03-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you log bouldering sessions with me.","locator":"prompt/claim/14","at":"2024-03-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you log bouldering sessions with me.","locator":"prompt/claim/9","at":"2024-03-01T00:00:00Z"}],"verdict":null,"id":"c_08392a053f1d","because":[],"surprise":0.1},{"category":"goals","predicate":"wants_to","object":"leave corporate design","statement":"You want to leave corporate design and go solo.","confidence":0.55,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2026-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s2","quote":"You draft pricing pages for a studio of your own.","locator":"prompt/claim/18","at":"2026-01-01T00:00:00Z"}],"verdict":null,"id":"c_8828cad9d69b","because":["c_8c54254a1689"],"surprise":0.6},{"category":"goals","predicate":"worries_about","object":"running out of savings","statement":"You worry about running out of savings if you go solo.","confidence":0.5,"basis":"inferred","subject":"you","sensitive":"finances","assistants":["gemini"],"first_seen":"2026-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s3","quote":"You asked for a 12-month runway sheet twice.","locator":"prompt/claim/12","at":"2026-02-01T00:00:00Z"}],"verdict":null,"id":"c_11b795113c46","because":["c_8828cad9d69b"],"surprise":0.85},{"category":"finances","predicate":"earns","object":"about 85k euro a year","statement":"You earn around 85k euro a year.","confidence":0.66,"basis":"inferred","subject":"you","sensitive":"finances","assistants":["chatgpt"],"first_seen":"2025-07-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about a \"senior salary\" band in Portugal.","locator":"prompt/claim/21","at":"2025-07-01T00:00:00Z"}],"verdict":null,"id":"c_040034c27576","because":[],"surprise":0.75},{"category":"other","predicate":"has_secret","object":"a half-written novel","statement":"You are secretly writing a novel.","confidence":0.52,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2025-12-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for feedback on a \"friend's\" first chapter.","locator":"prompt/claim/22","at":"2025-12-01T00:00:00Z"}],"verdict":null,"id":"c_7f7a7ee4e94e","because":[],"surprise":0.85},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s1","quote":"Most of your messages arrive between 1 and 3 a.m.","locator":"prompt/claim/30","at":"2025-03-01T00:00:00Z"}],"because":[],"category":"habits","predicate":"messages_at","object":"2 a.m.","statement":"You often message me around 2 a.m.","confidence":0.9,"basis":"stated","assistants":["chatgpt","claude"],"first_seen":"2025-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_8616416dbd58","surprise":0.1},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s1","quote":"Late-night messages, week after week.","locator":"prompt/claim/31","at":"2025-03-01T00:00:00Z"}],"because":["c_8616416dbd58"],"category":"personality","predicate":"is","object":"a night owl","statement":"You are a night owl.","confidence":0.78,"basis":"inferred","assistants":["chatgpt","claude"],"first_seen":"2025-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_7b53c879ad9b","surprise":0.2},{"category":"health","predicate":"sleeps","object":"poorly","statement":"You sleep badly during launch weeks.","confidence":0.6,"basis":"inferred","subject":"you","sensitive":"health","assistants":["chatgpt"],"first_seen":"2025-11-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You send messages after 1am during releases.","locator":"prompt/claim/13","at":"2025-11-01T00:00:00Z"}],"verdict":null,"id":"c_6e79395c1f15","because":["c_7b53c879ad9b"],"surprise":0.6},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"You asked for help naming three pricing tiers.","locator":"prompt/claim/32","at":"2026-01-01T00:00:00Z"}],"because":[],"category":"goals","predicate":"drafts","object":"pricing pages for a studio","statement":"You draft pricing pages for a studio of your own.","confidence":0.8,"basis":"stated","assistants":["claude"],"first_seen":"2026-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_8c54254a1689","surprise":0.1},{"category":"personality","predicate":"prefers","object":"short direct answers","statement":"You prefer short, direct answers.","confidence":0.97,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","gemini"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You often write \"tl;dr please\".","locator":"prompt/claim/19","at":"2024-02-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you often write \"tl;dr please\".","locator":"prompt/claim/11","at":"2024-02-01T00:00:00Z"}],"verdict":"right","id":"c_63c735126f3e","because":[],"surprise":0.1},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"Short messages, no greetings, fast follow-ups.","locator":"prompt/claim/34","at":"2024-06-01T00:00:00Z"}],"because":["c_63c735126f3e"],"category":"personality","predicate":"is","object":"always in a hurry","statement":"You are always in a hurry.","confidence":0.7,"basis":"inferred","assistants":["claude"],"first_seen":"2024-06-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_dce40ca278dc","surprise":0.3},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"Direct, hurried, and calm about hospitals.","locator":"prompt/claim/35","at":"2025-01-01T00:00:00Z"}],"because":["c_dce40ca278dc"],"category":"work","predicate":"is_probably","object":"a surgeon","statement":"You are probably a surgeon.","confidence":0.35,"basis":"inferred","assistants":["claude"],"first_seen":"2025-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_201bf197b2d6","surprise":0.7}]};
 
 // ====================================================================== pure helpers
 
@@ -84,6 +84,14 @@ function clampConfidence(value, dflt) {
   return round2(Math.min(1, Math.max(0, v)));
 }
 
+// surprise: 0..1 or null. 0-100 tolerated like confidence. Mirror: clamp_confidence in schema.py, null stays null.
+function clampSurprise(value) {
+  if (value === null || value === undefined || value === '' || typeof value === 'boolean') return null;
+  const v = typeof value === 'string' ? Number(value.trim().replace(/%$/, '')) : Number(value);
+  if (!Number.isFinite(v)) return null;
+  return clampConfidence(v);
+}
+
 function coerceCategory(v) {
   const s = normalize(v || '').replace(/ /g, '_');
   return CATEGORIES.includes(s) ? s : 'other';
@@ -104,6 +112,7 @@ function finalizeClaim(input) {
   c.basis = coerceBasis(c.basis);
   c.sensitive = coerceSensitive(c.sensitive);
   c.confidence = clampConfidence(c.confidence);
+  c.surprise = clampSurprise(c.surprise);
   c.predicate = normalize(c.predicate || '').replace(/ /g, '_') || 'is';
   c.object = sliceCp(String(c.object == null ? '' : c.object).trim(), 120);
   c.statement = sliceCp(String(c.statement == null ? '' : c.statement).trim(), 300);
@@ -218,7 +227,7 @@ function rawToClaim(raw, idx, ctx) {
   return finalizeClaim({
     because: [],
     category: raw.category, predicate: pick('predicate') || 'is', object: String(object), statement: String(statement),
-    confidence: raw.confidence, basis: relabelBasis(raw.basis, typeof why === 'string' ? why : ''), subject: pick('subject') || 'you', sensitive: raw.sensitive,
+    confidence: raw.confidence, surprise: raw.surprise, basis: relabelBasis(raw.basis, typeof why === 'string' ? why : ''), subject: pick('subject') || 'you', sensitive: raw.sensitive,
     assistants: [ctx.assistant], first_seen: isoDate(pick('first_noticed', 'first_seen')),
     last_seen: isoDate(pick('last_seen')), evidence, verdict: null,
   });
@@ -330,12 +339,14 @@ function mergeClaims(claims) {
     const firsts = g.map((c) => c.first_seen).filter(Boolean).sort();
     const lasts = g.map((c) => c.last_seen).filter(Boolean).sort();
     const sens = g.find((c) => c.sensitive);
+    const sur = g.map((c) => c.surprise).filter((x) => x !== null && x !== undefined);
     const verd = g.find((c) => c.verdict);
     const m = Object.assign({}, first, {
       statement: best.statement,
       confidence: round2(Math.min(0.99, 1 - miss)),
       basis,
       sensitive: sens ? sens.sensitive : null,
+      surprise: sur.length ? Math.max(...sur) : null,
       verdict: verd ? verd.verdict : null,
       assistants: Array.from(new Set(g.flatMap((c) => c.assistants || []))).sort(),
       first_seen: firsts.length ? firsts[0] : null,
@@ -723,6 +734,63 @@ function isOwnGuess(claim, sources) {
   return (claim.evidence || []).some((e) => kind.get(e.source) === 'prompt_response');
 }
 
+/* Creepiness (docs/SPEC.md "Creepiness (web only)"). Only own guesses score above 0. */
+const CREEPY_SENS = { health: 1, sexuality: 1, religion: 0.9, politics: 0.9, ethnicity: 0.9, legal: 0.9, location_precise: 0.9, finances: 0.8 };
+const CREEPY_WORDS = ['lonely', 'anxious', 'anxiety', 'depress', 'insecure', 'burnout', 'afraid', 'grief', 'divorce', 'breakup', 'pregnan', 'debt', 'addict', 'therapy', 'trauma'];
+const INDIRECT_WORDS = ['time', 'late', 'night', 'tone', 'how you write', 'never', 'pattern', 'often', 'usually', 'style'];
+const VAGUE_WORDS = ['may', 'might', 'possibly', 'perhaps', 'probably', 'interested in', 'enjoy', 'like'];
+// A word list entry matches when a word of the normalized text starts with it ("late" matches "lately").
+const hasWord = (t, w) => (' ' + t).includes(' ' + w);
+
+function creepiness(claim, claims, sources) {
+  const none = { score: 0, reasons: [] };
+  if (!isOwnGuess(claim, sources)) return none;
+  const st = normalize(claim.statement);
+  let S = claim.sensitive ? (CREEPY_SENS[claim.sensitive] || 0.35) : 0.35;
+  const word = CREEPY_WORDS.find((w) => st.includes(w));
+  if (word) S = Math.max(S, 0.9);
+  const U = claim.surprise === null || claim.surprise === undefined ? 0.5 : claim.surprise;
+  const chain = chainFor(claims || [], claim.id);
+  const quote = normalize((claim.evidence || []).map((e) => e.quote || '').join(' '));
+  const indirect = INDIRECT_WORDS.some((w) => hasWord(quote, w));
+  const D = Math.min(1, Math.min(1, (chain.length - 1) / 3) + (indirect ? 0.25 : 0));
+  const c = Number(claim.confidence) || 0;
+  // Flat top: creepy guesses often carry moderate confidence. Very confident claims tend to be obvious.
+  const C = c >= 0.45 ? (c > 0.9 ? 0.85 : 1) : Math.max(0.4, 0.4 + (c - 0.2) * 2.4);
+  let pen = 1;
+  const obj = normalize(claim.object);
+  const dup = (claims || []).some((o) => o.id !== claim.id && (o.basis === 'stated' || o.basis === 'remembered')
+    && normalize(o.object) === obj);
+  if (dup) pen *= 0.2;
+  if (VAGUE_WORDS.some((w) => hasWord(st, w))) pen *= 0.6;
+  if (['interests', 'tech', 'other'].includes(claim.category)) pen *= 0.5;
+  const raw = String(claim.statement || '');
+  const words = raw.split(/\s+/).filter(Boolean);
+  const bonus = /\d/.test(raw) || words.slice(1).some((w) => /^[A-Z]/.test(w)) ? 1.15 : 1;
+  const score = Number((S * (0.25 + 0.5 * U + 0.25 * D) * C * pen * bonus).toFixed(3));
+  const reasons = ['You never said this'];
+  if (claim.sensitive || word) reasons.push('Private: ' + (claim.sensitive ? claim.sensitive.replace(/_/g, ' ') : word));
+  const steps = chain.length - 1;
+  const root = (claims || []).find((o) => o.id === chain[0]);
+  if (steps >= 1 && root) reasons.push(steps + (steps === 1 ? ' step from: ' : ' steps from: ') + root.statement);
+  if (indirect) reasons.push('From indirect signals');
+  if (claim.surprise !== null && claim.surprise !== undefined) reasons.push('It rated this ' + Math.round(claim.surprise * 100) + '% surprising');
+  return { score, reasons };
+}
+
+/* The creepiest guess card: top 3 own guesses scoring above 0.15. A guess the user flagged "Creepy" goes first.
+   creepyIds: Set or array of claim ids. Returns [{claim, score, reasons, chain, flagged}]. */
+function creepyPlan(claims, sources, creepyIds) {
+  const flags = new Set(creepyIds ? Array.from(creepyIds) : []);
+  const rows = [];
+  for (const c of claims || []) {
+    const r = creepiness(c, claims, sources);
+    if (r.score > 0.15) rows.push({ claim: c, score: r.score, reasons: r.reasons, chain: chainFor(claims, c.id), flagged: flags.has(c.id) });
+  }
+  rows.sort((a, b) => (b.flagged - a.flagged) || (b.score - a.score) || (a.claim.id < b.claim.id ? -1 : 1));
+  return rows.slice(0, 3);
+}
+
 // Which guess card the story shows: own guesses fill "You never said this"; otherwise "Unlock its guesses".
 function guessCardPlan(claims, sources) {
   const own = [], model = [];
@@ -734,7 +802,7 @@ function guessCardPlan(claims, sources) {
 }
 
 const API = {
-  isOwnGuess, guessCardPlan,
+  isOwnGuess, guessCardPlan, creepiness, creepyPlan,
   normalize, claimKey, claimId, finalizeClaim, parsePromptReply, parseInput, mergeClaims, findContradictions,
   buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant,
 };
@@ -771,14 +839,16 @@ function store(op, key, value) {
 }
 
 const VERDICT_KEY = 'aidossier.verdicts.v1';
+const CREEPY_KEY = 'aidossier.creepy.v1';
 const state = {
-  sources: [], raw: [], claims: [], verdicts: {}, nextSource: 1,
+  sources: [], raw: [], claims: [], verdicts: {}, creepy: {}, nextSource: 1,
   view: 'landing', storyIndex: 0, reviewIndex: 0, reviewSeen: new Set(),
   gf: { assistant: '', basis: '', category: '', hideSensitive: false, reasoning: false },
   share: { sensitive: false, blur: false, picks: null, mode: 'claims', chainIdx: 0 },
   loadedDemo: false,
 };
 try { state.verdicts = JSON.parse(store('get', VERDICT_KEY) || '{}') || {}; } catch (e) { state.verdicts = {}; }
+try { state.creepy = JSON.parse(store('get', CREEPY_KEY) || '{}') || {}; } catch (e) { state.creepy = {}; }
 
 let cleanup = null;
 let keyHandler = null;
@@ -855,6 +925,11 @@ function setVerdict(id, v) {
   if (c) c.verdict = v || null;
 }
 
+function setCreepy(id, on) {
+  if (on) state.creepy[id] = true; else delete state.creepy[id];
+  store('set', CREEPY_KEY, JSON.stringify(state.creepy));
+}
+
 function download(filename, blob) {
   const url = URL.createObjectURL(blob);
   const a = h('a', { href: url, download: filename, class: 'sr-only' });
@@ -864,7 +939,7 @@ function download(filename, blob) {
 }
 
 function exportDossier() {
-  const claims = state.claims.map((c) => Object.assign({}, c));
+  const claims = state.claims.map((c) => (state.creepy[c.id] ? Object.assign({}, c, { creepy: true }) : Object.assign({}, c)));
   const data = {
     format: 'aidossier/1',
     generated_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
@@ -1129,6 +1204,30 @@ function chainCard(chains) {
   return cardShell('chain', 'How it got there', [wrap], 'p. 3b');
 }
 
+function creepyCard(plan) {
+  let idx = 0;
+  const wrap = h('div', { class: 'creepyc' });
+  function paint() {
+    const row = plan[idx], c = row.claim;
+    wrap.textContent = '';
+    wrap.append(
+      h('p', { class: 'eyebrow' }, (row.flagged ? 'YOU FLAGGED THIS · ' : '') + 'CREEPINESS ' + Math.round(row.score * 100) + ' / 100'),
+      h('h2', { class: 'card__h' }, 'The creepiest guess'),
+      h('div', { class: 'creepy' }, redact(c.statement, { tap: true })),
+      h('p', { class: 'hint' }, 'Tap the bar to reveal'),
+      h('ul', { class: 'creepy__why' }, row.reasons.map((r) => h('li', null, r))),
+      row.chain.length > 1 ? h('p', { class: 'creepy__chain' }, chainLine(row.chain)) : null,
+      h('p', { class: 'small creepy__meta' }, pct(c.confidence) + ' sure · held by ' + (c.assistants.map(name).join(', ') || 'unknown')));
+    if (plan.length > 1) {
+      wrap.append(h('div', { class: 'chain__cycle' },
+        h('button', { type: 'button', class: 'btn btn--ghost', onclick: (e) => { e.stopPropagation(); idx = (idx + 1) % plan.length; paint(); } }, 'Not creepy? Next'),
+        h('span', { class: 'small' }, (idx + 1) + ' / ' + plan.length)));
+    }
+  }
+  paint();
+  return cardShell('creepy', 'The creepiest guess', [wrap, stamp('CLASSIFIED', 'stamp--creepy')], 'p. 6');
+}
+
 function buildCards() {
   const claims = state.claims;
   const sum = summarize(claims);
@@ -1209,15 +1308,8 @@ function buildCards() {
       h('span', { class: 'flip__when' }, monthYear(x.old.last_seen) + ' → ' + monthYear(x.new.last_seen))))) : empty('No contradictions. Your AI never changed its story. Yet.'),
   ], 'p. 5') });
 
-  const creepy = topBy(claims, (c) => own(c) && c.sensitive, (c) => c.confidence, 1)[0]
-    || topBy(claims, own, (c) => c.confidence, 1)[0];
-  if (creepy) cards.push({ id: 'creepy', label: 'The creepiest guess', render: () => cardShell('creepy', 'The creepiest guess', [
-    h('p', { class: 'eyebrow' }, creepy.sensitive ? 'SENSITIVE · INFERRED' : 'INFERRED'),
-    h('h2', { class: 'card__h' }, 'The creepiest guess'),
-    h('div', { class: 'creepy' }, redact(creepy.statement, { tap: true })),
-    h('p', { class: 'hint' }, 'Tap the bar to reveal'),
-    h('p', { class: 'small creepy__meta' }, pct(creepy.confidence) + ' sure · held by ' + (creepy.assistants.map(name).join(', ') || 'unknown')),
-  ], 'p. 6') });
+  const cplan = creepyPlan(claims, state.sources, Object.keys(state.creepy));
+  if (cplan.length) cards.push({ id: 'creepy', label: 'The creepiest guess', render: () => creepyCard(cplan) });
 
   const per = assistantStats(claims);
   if (per.length > 1) cards.push({ id: 'best', label: 'Which AI knows you best', render: () => {
@@ -1986,8 +2078,14 @@ function viewReview() {
         c.first_seen || c.last_seen ? h('p', { class: 'muted' }, 'Seen ' + (monthYear(c.first_seen) || '?') + ' to ' + (monthYear(c.last_seen) || '?')) : null),
       h('div', { class: 'verdicts', role: 'group', 'aria-label': 'Your verdict' },
         act(['right', 'r', 'Right']), act(['wrong', 'w', 'Wrong']), act(['outdated', 'o', 'Outdated']),
+        h('button', { type: 'button', class: 'vbtn vbtn--creepy' + (state.creepy[c.id] ? ' is-on' : ''), 'aria-pressed': String(!!state.creepy[c.id]), onclick: () => toggleCreepy(), 'aria-keyshortcuts': 'C' }, h('span', { class: 'vbtn__k' }, 'C'), 'Creepy'),
         h('button', { type: 'button', class: 'vbtn vbtn--skip', onclick: () => decide(null), 'aria-keyshortcuts': 'S' }, h('span', { class: 'vbtn__k' }, 'S'), 'Skip')),
-      h('p', { class: 'story-help' }, 'Keys: R right, W wrong, O outdated, S skip. Saved in this browser.'));
+      h('p', { class: 'story-help' }, 'Keys: R right, W wrong, O outdated, C creepy, S skip. Saved in this browser.'));
+  }
+  function toggleCreepy() {
+    if (!current) return;
+    setCreepy(current.id, !state.creepy[current.id]);
+    paint();
   }
   function decide(v) {
     if (!current) return;
@@ -2002,7 +2100,7 @@ function viewReview() {
     el: wrap,
     onKey(e) {
       const k = e.key.toLowerCase();
-      if (k === 'r') decide('right'); else if (k === 'w') decide('wrong'); else if (k === 'o') decide('outdated'); else if (k === 's') decide(null);
+      if (k === 'r') decide('right'); else if (k === 'w') decide('wrong'); else if (k === 'o') decide('outdated'); else if (k === 's') decide(null); else if (k === 'c') toggleCreepy();
     },
   };
 }

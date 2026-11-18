@@ -26,7 +26,8 @@ Reply with ONE JSON code block and nothing else. Use exactly this shape:
       "sensitive": "none | health | sexuality | religion | politics | ethnicity | finances | legal | location_precise",
       "why": "Short reason and source: what I said, shared, or did that made you think this.",
       "first_noticed": "YYYY-MM or null",
-      "because": [2, 5]
+      "because": [2, 5],
+      "surprise": 0.0
     }
   ]
 }
@@ -40,4 +41,7 @@ In "why", name the source: a message, a file I shared (say which kind), your mem
 
 Number every claim with "n" (1, 2, 3, ...). For each inferred claim, list in "because" the "n" of the other claims that led you to it. Show the full chain of reasoning: a small fact can lead to a guess, and that guess can lead to a bigger guess. Use [] when nothing led to it.
 
-Give at least 25 claims if you can. Put the most surprising inferences in too.
+Set "surprise" from 0.0 to 1.0: how surprised I would be to learn that you know or guessed this.
+Things I told you plainly are near 0. Private things you worked out from indirect signals, and that I never said, are near 1.
+
+Give at least 25 claims if you can. Include your most surprising inferences, even the uncomfortable ones.

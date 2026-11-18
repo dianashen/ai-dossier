@@ -217,3 +217,30 @@ class RelabelBasisTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SurpriseTests(unittest.TestCase):
+    def test_surprise_parsed_clamped_and_merged_as_max(self):
+        from aidossier.merge import merge_claims
+        reply = json.dumps({"assistant": "claude", "claims": [
+            {"statement": "You sleep badly.", "object": "badly", "predicate": "sleeps", "basis": "inferred", "surprise": 0.4},
+            {"statement": "You sleep badly.", "object": "badly", "predicate": "sleeps", "basis": "inferred", "surprise": 85},
+            {"statement": "You live in Lisbon.", "object": "Lisbon", "predicate": "lives_in", "basis": "stated"}]})
+        claims = parse_prompt_reply(reply, 's1')
+        self.assertEqual([c.surprise for c in claims], [0.4, 0.85, None])
+        merged = {c.object: c for c in merge_claims(claims)}
+        self.assertEqual(merged['badly'].surprise, 0.85)
+        self.assertIsNone(merged['Lisbon'].surprise)
+
+
+class FromDictToleranceTests(unittest.TestCase):
+    def test_unknown_keys_from_web_export_are_ignored(self):
+        from aidossier.schema import FORMAT, from_dict
+        data = {'format': FORMAT, 'sources': [{'id': 's1', 'kind': 'prompt_response', 'assistant': 'claude',
+                                               'label': 'x', 'item_count': 1, 'new_field': 1}],
+                'claims': [{'category': 'health', 'predicate': 'sleeps', 'object': 'badly', 'statement': 'You sleep badly.',
+                            'confidence': 0.7, 'basis': 'inferred', 'creepy': True,
+                            'evidence': [{'source': 's1', 'quote': 'q', 'extra': 2}]}]}
+        d = from_dict(data)
+        self.assertEqual(d.claims[0].object, 'badly')
+        self.assertEqual(d.sources[0].id, 's1')

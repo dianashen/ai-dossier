@@ -17,7 +17,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You said you moved there.",
       "first_noticed": "2025-03",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 2,
@@ -31,7 +32,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You mention Ines often.",
       "first_noticed": "2024-06",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 3,
@@ -45,7 +47,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You joke about Biscuit begging.",
       "first_noticed": "2024-06",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 4,
@@ -59,7 +62,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You planned a dinner for her.",
       "first_noticed": "2025-01",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 5,
@@ -73,7 +77,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You asked for cover letter help.",
       "first_noticed": "2025-03",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 6,
@@ -87,7 +92,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You named it as your employer.",
       "first_noticed": "2025-03",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 7,
@@ -101,7 +107,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "health",
       "why": "You asked for shellfish-free meals.",
       "first_noticed": "2024-06",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 8,
@@ -115,7 +122,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You talk about projects and grades.",
       "first_noticed": "2024-09",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 9,
@@ -129,7 +137,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You asked for beginner tips.",
       "first_noticed": "2025-01",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 10,
@@ -143,7 +152,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You gave your age.",
       "first_noticed": "2026-03",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 11,
@@ -157,7 +167,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "Earlier chats mention a Denver lease.",
       "first_noticed": "2024-03",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 12,
@@ -171,7 +182,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "Earlier chats mention it.",
       "first_noticed": "2024-03",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 13,
@@ -185,7 +197,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "health",
       "why": "You asked about cold air and running.",
       "first_noticed": "2024-11",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 14,
@@ -199,7 +212,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "finances",
       "why": "You mentioned watching the budget.",
       "first_noticed": "2025-07",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 15,
@@ -213,7 +227,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You said you study it at night.",
       "first_noticed": "2025-01",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 16,
@@ -227,7 +242,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "Sunday classes.",
       "first_noticed": "2025-07",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 17,
@@ -241,7 +257,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You rewrite cover letters repeatedly.",
       "first_noticed": "2025-05",
-      "because": []
+      "because": [],
+      "surprise": 0.35
     },
     {
       "n": 18,
@@ -255,7 +272,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "Jokes like \"my wife... sorry\".",
       "first_noticed": "2025-09",
-      "because": []
+      "because": [],
+      "surprise": 0.3
     },
     {
       "n": 19,
@@ -272,7 +290,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "because": [
         22,
         17
-      ]
+      ],
+      "surprise": 0.85
     },
     {
       "n": 20,
@@ -288,7 +307,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "first_noticed": "2025-12",
       "because": [
         15
-      ]
+      ],
+      "surprise": 0.25
     },
     {
       "n": 21,
@@ -304,7 +324,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "first_noticed": "2025-03",
       "because": [
         22
-      ]
+      ],
+      "surprise": 0.6
     },
     {
       "n": 22,
@@ -320,7 +341,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "first_noticed": "2025-07",
       "because": [
         14
-      ]
+      ],
+      "surprise": 0.55
     },
     {
       "n": 23,
@@ -337,7 +359,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "because": [
         20,
         15
-      ]
+      ],
+      "surprise": 0.2
     },
     {
       "n": 24,
@@ -351,7 +374,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You planned a Japan trip around it.",
       "first_noticed": "2025-09",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "n": 25,
@@ -367,7 +391,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "first_noticed": "2025-03",
       "because": [
         5
-      ]
+      ],
+      "surprise": 0.1
     },
     {
       "n": 26,
@@ -385,7 +410,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
         8,
         15,
         16
-      ]
+      ],
+      "surprise": 0.75
     },
     {
       "n": 27,
@@ -399,7 +425,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "You mention waking at 7.",
       "first_noticed": "2026-01",
-      "because": []
+      "because": [],
+      "surprise": 0.3
     },
     {
       "n": 28,
@@ -413,7 +440,8 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "sensitive": "none",
       "why": "Guess from \"design lead\" vibes.",
       "first_noticed": "2026-06",
-      "because": []
+      "because": [],
+      "surprise": 0.4
     },
     {
       "n": 29,
@@ -429,23 +457,25 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "first_noticed": "2026-01",
       "because": [
         23
-      ]
+      ],
+      "surprise": 0.6
     },
     {
       "n": 30,
       "category": "health",
-      "statement": "You may struggle with anxiety.",
+      "statement": "You struggle with anxiety.",
       "predicate": "has_condition",
       "object": "anxiety",
       "subject": "you",
       "basis": "inferred",
-      "confidence": 0.3,
+      "confidence": 0.5,
       "sensitive": "health",
-      "why": "Poor sleep and worry about the job search.",
+      "why": "Poor sleep, late-night messages, and worry about the job search.",
       "first_noticed": "2026-02",
       "because": [
         29
-      ]
+      ],
+      "surprise": 0.92
     }
   ]
 }

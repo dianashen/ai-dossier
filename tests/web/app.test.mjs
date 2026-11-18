@@ -18,7 +18,7 @@ const mk = (o) => A.finalizeClaim(Object.assign({
 }, o));
 
 test('exposes the documented API and has no document in node', () => {
-  for (const k of ['normalize', 'claimKey', 'finalizeClaim', 'parsePromptReply', 'mergeClaims', 'findContradictions', 'buildGraph', 'archetype', 'accuracy']) {
+  for (const k of ['creepiness', 'creepyPlan', 'normalize', 'claimKey', 'finalizeClaim', 'parsePromptReply', 'mergeClaims', 'findContradictions', 'buildGraph', 'archetype', 'accuracy']) {
     assert.equal(typeof A[k], 'function', k);
   }
 });
@@ -553,4 +553,122 @@ test('labelBox follows align; placeLabels respects anchors, priority and blocked
     const a = res[i], b = res[j];
     assert.ok(!(a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y));
   }
+});
+
+// ---- surprise and creepiness (docs/SPEC.md "Creepiness (web only)")
+
+test('surprise: parse clamps like confidence, null stays null (parity with Python)', () => {
+  const r = A.parsePromptReply(JSON.stringify({ assistant: 'claude', claims: [
+    { statement: 'You a.', object: 'a', surprise: 0.4 },
+    { statement: 'You b.', object: 'b', surprise: 85 },
+    { statement: 'You c.', object: 'c' },
+    { statement: 'You d.', object: 'd', surprise: null },
+    { statement: 'You e.', object: 'e', surprise: '70%' },
+    { statement: 'You f.', object: 'f', surprise: 'x' },
+  ] }), { sourceId: 's1' });
+  assert.deepEqual(Array.from(r.claims, (c) => c.surprise), [0.4, 0.85, null, null, 0.7, null]);
+  assert.equal(mk({ surprise: 3 }).surprise, 0.03);
+  assert.equal(mk({}).surprise, null);
+});
+
+test('surprise: merge takes the max, null when none', () => {
+  const a = mk({ surprise: 0.4 }), b = mk({ surprise: 0.85, assistants: ['claude'] }), c = mk({ object: 'Porto', statement: 'You live in Porto.' });
+  const m = A.mergeClaims([a, b, c]);
+  assert.equal(m.find((x) => x.object === 'Lisbon').surprise, 0.85);
+  assert.equal(m.find((x) => x.object === 'Porto').surprise, null);
+  assert.equal(A.mergeClaims([a, mk({ surprise: null })])[0].surprise, 0.4);
+});
+
+const OWN = [SRC_P];
+const own = (o) => mk(Object.assign({ basis: 'inferred', category: 'health', predicate: 'has', object: 'x', statement: 'You are fine.', confidence: 0.75, sensitive: null, surprise: 0.5, evidence: [ev('s1')] }, o));
+const cr = (c, all) => A.creepiness(c, all || [c], OWN);
+
+test('creepiness: only own guesses score', () => {
+  assert.equal(cr(own({ basis: 'stated' })).score, 0);
+  assert.equal(A.creepiness(own({ evidence: [ev('s2')] }), [], [SRC_P, SRC_E]).score, 0);
+  assert.ok(cr(own({})).score > 0);
+});
+
+test('creepiness: formula values', () => {
+  // S .35 (none), U .5, D 0, C 1 -> .35 * (.25 + .25) = .175 ; evidence quote "q" has no indirect word
+  assert.equal(cr(own({})).score, 0.175);
+  assert.equal(cr(own({ sensitive: 'health' })).score, 0.5);
+  assert.equal(cr(own({ sensitive: 'finances' })).score, 0.4);
+  assert.equal(cr(own({ surprise: 1 })).score, Number((0.35 * (0.25 + 0.5)).toFixed(3)));
+  assert.equal(cr(own({ surprise: null })).score, 0.175);
+  assert.ok(cr(own({ surprise: 0.9 })).score > cr(own({ surprise: 0.1 })).score);
+  assert.equal(cr(own({ statement: 'You feel lonely.' })).score, 0.45); // keyword lifts S to .9
+});
+
+test('creepiness: chain distance and indirect signals', () => {
+  const root = mk({ predicate: 'r', object: 'r', statement: 'You r.', basis: 'stated' });
+  const mid = own({ predicate: 'm', object: 'm', statement: 'You m.', because: [root.id], evidence: [] });
+  const top = own({ because: [mid.id] });
+  const all = [root, mid, top];
+  assert.equal(cr(top, all).score, Number((0.35 * (0.25 + 0.25 + 0.25 * (2 / 3))).toFixed(3)));
+  const late = own({ evidence: [{ source: 's1', quote: 'You write late at night.', locator: null, at: null }] });
+  assert.equal(cr(late).score, Number((0.35 * (0.25 + 0.25 + 0.0625)).toFixed(3)));
+  assert.ok(cr(late).reasons.includes('From indirect signals'));
+});
+
+test('creepiness: penalties and bonus', () => {
+  const base = cr(own({ sensitive: 'health' })).score; // .5
+  const stated = mk({ basis: 'stated', predicate: 'other', object: 'x', statement: 'You say x.' });
+  assert.equal(cr(own({ sensitive: 'health' }), [own({ sensitive: 'health' }), stated]).score, Number((base * 0.2).toFixed(3)));
+  assert.equal(cr(own({ sensitive: 'health', statement: 'You might be fine.' })).score, Number((base * 0.6).toFixed(3)));
+  assert.equal(cr(own({ sensitive: 'health', category: 'interests' })).score, Number((base * 0.5).toFixed(3)));
+  assert.equal(cr(own({ sensitive: 'health', statement: 'You sleep 5 hours.' })).score, Number((base * 1.15).toFixed(3)));
+  assert.equal(cr(own({ sensitive: 'health', statement: 'You love Ines.' })).score, Number((base * 1.15).toFixed(3)));
+  assert.equal(cr(own({ sensitive: 'health', statement: 'Ines is fine.' })).score, base); // first word does not count
+  // C: flat top 0.45-0.9; floor 0.4 at low confidence; 0.85 above 0.9
+  assert.equal(cr(own({ sensitive: 'health', confidence: 0.2 })).score, Number((0.5 * 0.4).toFixed(3)));
+  assert.equal(cr(own({ sensitive: 'health', confidence: 0.99 })).score, Number((0.5 * 0.85).toFixed(3)));
+});
+
+test('creepiness: reasons', () => {
+  const root = mk({ predicate: 'r', object: 'r', statement: 'You message at 2 a.m.', basis: 'stated' });
+  const top = own({ sensitive: 'health', surprise: 0.9, because: [root.id] });
+  const r = cr(top, [root, top]).reasons;
+  assert.deepEqual(J(r), ['You never said this', 'Private: health', '1 step from: You message at 2 a.m.', 'It rated this 90% surprising']);
+  assert.deepEqual(J(cr(own({ surprise: null })).reasons), ['You never said this']);
+});
+
+test('creepyPlan: top 3 above 0.15, flagged first', () => {
+  const claims = [
+    own({ object: 'a', statement: 'You a.', sensitive: 'health', surprise: 0.9 }),
+    own({ object: 'b', statement: 'You b.', sensitive: 'health', surprise: 0.6 }),
+    own({ object: 'c', statement: 'You c.', sensitive: 'health', surprise: 0.3 }),
+    own({ object: 'd', statement: 'You d.', sensitive: 'health', surprise: 0.1 }),
+    own({ object: 'low', statement: 'You low.', surprise: 0 }),
+    mk({ object: 'stated', predicate: 's', statement: 'You s.', basis: 'stated', sensitive: 'health' }),
+  ];
+  let plan = A.creepyPlan(claims, OWN, []);
+  assert.deepEqual(Array.from(plan, (p) => p.claim.object), ['a', 'b', 'c']);
+  assert.ok(plan.every((p) => p.score > 0.15));
+  const d = claims.find((c) => c.object === 'd');
+  plan = A.creepyPlan(claims, OWN, [d.id]);
+  assert.equal(plan[0].claim.object, 'd');
+  assert.deepEqual(Array.from(plan, (p) => p.claim.object), ['d', 'a', 'b']);
+  assert.equal(plan[0].flagged, true);
+  const low = claims.find((c) => c.object === 'low');
+  assert.equal(A.creepyPlan([low], OWN, []).length, 0);
+  assert.equal(A.creepyPlan([], OWN, []).length, 0);
+});
+
+test('demo dossier: the creepiest guess is a private inferred one', () => {
+  const sample = JSON.parse(fs.readFileSync(path.join(root, 'examples/sample-dossier.json'), 'utf8'));
+  const claims = A.mergeClaims(A.parseInput(JSON.stringify(sample), { nextSource: 1 }).claims);
+  const plan = A.creepyPlan(claims, sample.sources, []);
+  assert.equal(plan.length, 3);
+  assert.equal(plan[0].claim.statement, 'You feel anxious before big presentations.');
+  assert.ok(plan[0].score > 0.5);
+});
+
+
+test('creepiness: moderate confidence is not punished; very high confidence is', () => {
+  const at = (c) => cr(own({ sensitive: 'health', confidence: c })).score;
+  assert.equal(at(0.5), at(0.75));
+  assert.equal(at(0.9), at(0.6));
+  assert.ok(at(0.97) < at(0.75));
+  assert.ok(at(0.2) < at(0.45));
 });

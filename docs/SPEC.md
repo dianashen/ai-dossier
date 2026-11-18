@@ -286,3 +286,35 @@ Follow the Life Atlas explorer look (same author, MIT: the Life Atlas project, f
   `viewGraph` keeps `label` on every edge it emits; add a pure `edgeName(edge)` helper for the humanized text.
 - Hover an edge (hit test within 6 px of the curve): highlight it and its two nodes, show its name, and show the claim
   statement in the tooltip.
+
+## Creepiness (web only): "The creepiest guess"
+
+Confidence is the wrong signal: the most confident guesses sit closest to what the user said. A creepy guess is
+private, surprising, reached through indirect steps, and never said. Claims carry an optional `surprise` (0–1, the AI's
+own estimate; schema.py). Merge: max. Old files without it work.
+
+Pure `creepiness(claim, claims, sources) -> {score, reasons[]}` (export on AIDossier). Only own guesses
+(`isOwnGuess`) score above 0; everything else scores 0.
+
+- S, privacy: health, sexuality 1.0; religion, politics, ethnicity, legal, location_precise 0.9; finances 0.8; none 0.35.
+  If the statement (normalized) contains one of: lonely, anxious, anxiety, depress, insecure, burnout, afraid, grief,
+  divorce, breakup, pregnan, debt, addict, therapy, trauma, then S = max(S, 0.9).
+- U, surprise: `claim.surprise` if set, else 0.5.
+- D, distance: `min(1, (chainFor(id).length - 1) / 3)`; plus 0.25 when the evidence quote (normalized) mentions an
+  indirect signal: time, late, night, tone, how you write, never, pattern, often, usually, style. Cap 1.
+- C, confidence shape: flat top. `0.45 ≤ c ≤ 0.9 → 1`; `c > 0.9 → 0.85` (very confident claims tend to be obvious);
+  `c < 0.45 → max(0.4, 0.4 + (c − 0.2) × 2.4)`.
+- Penalties (multiply): ×0.2 when a stated or remembered claim has the same normalized object, or the same predicate
+  and object; ×0.6 when the statement contains may, might, possibly, perhaps, probably, interested in, enjoy, like;
+  ×0.5 for categories interests, tech, other.
+- Bonus: ×1.15 when the statement has a number or a capitalized word that is not its first word.
+- score = round(S × (0.25 + 0.5·U + 0.25·D) × C × penalties × bonus, 3).
+- reasons (short, shown on the card): "You never said this", "Private: <sensitive>", "<n> steps from: <root statement>",
+  "From indirect signals", "It rated this <pct>% surprising". Include only those that apply.
+
+Card "The creepiest guess": top 3 own guesses by score (score > 0.15). Show #1 behind the existing tap-to-reveal bar,
+its reasons as small lines, its chain as one line when it has one, and a "Not creepy? Next" button that cycles the top 3.
+If the user marked a claim "Creepy" in Review, that claim is shown first. Skip the card when no own guess scores > 0.15.
+
+Review: a "Creepy" toggle button (key C) per claim, saved in localStorage by claim id (try/catch), exported in
+dossier.json as `creepy: true` on the claim. Python `from_dict` ignores keys it does not define, so this is safe.

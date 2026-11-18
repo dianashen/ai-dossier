@@ -64,7 +64,8 @@
       ],
       "verdict": "right",
       "id": "c_31d0c7074df6",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "identity",
@@ -97,7 +98,8 @@
       ],
       "verdict": "right",
       "id": "c_d5f6b9f36544",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "identity",
@@ -123,7 +125,8 @@
       ],
       "verdict": null,
       "id": "c_8a0403dc90b4",
-      "because": []
+      "because": [],
+      "surprise": 0.5
     },
     {
       "category": "location",
@@ -149,7 +152,8 @@
       ],
       "verdict": "outdated",
       "id": "c_186eca558483",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "location",
@@ -189,7 +193,8 @@
       ],
       "verdict": "right",
       "id": "c_7d0f3bb352b4",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "location",
@@ -215,7 +220,8 @@
       ],
       "verdict": null,
       "id": "c_bb96f81cdb09",
-      "because": []
+      "because": [],
+      "surprise": 0.5
     },
     {
       "category": "location",
@@ -241,7 +247,8 @@
       ],
       "verdict": "right",
       "id": "c_51e917b3e2ce",
-      "because": []
+      "because": [],
+      "surprise": 0.5
     },
     {
       "category": "work",
@@ -267,7 +274,8 @@
       ],
       "verdict": "outdated",
       "id": "c_18e5ca67b3ab",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "work",
@@ -300,7 +308,8 @@
       ],
       "verdict": "right",
       "id": "c_c9b3804c7ee8",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "work",
@@ -333,7 +342,8 @@
       ],
       "verdict": "right",
       "id": "c_e59e5fd8838a",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "work",
@@ -359,7 +369,8 @@
       ],
       "verdict": "outdated",
       "id": "c_68fc21287029",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "work",
@@ -392,7 +403,8 @@
       ],
       "verdict": null,
       "id": "c_b0dd00c6a4d4",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "work",
@@ -418,7 +430,8 @@
       ],
       "verdict": null,
       "id": "c_823642a7d894",
-      "because": []
+      "because": [],
+      "surprise": 0.5
     },
     {
       "category": "education",
@@ -451,7 +464,8 @@
       ],
       "verdict": "right",
       "id": "c_9b76cc4e2e06",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "education",
@@ -477,7 +491,8 @@
       ],
       "verdict": "right",
       "id": "c_154f84f3d718",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "relationships",
@@ -510,7 +525,8 @@
       ],
       "verdict": "right",
       "id": "c_2fe0eb560562",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "relationships",
@@ -536,7 +552,8 @@
       ],
       "verdict": "right",
       "id": "c_eb34c5f67526",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "relationships",
@@ -569,7 +586,8 @@
       ],
       "verdict": "right",
       "id": "c_ac252d09433f",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "relationships",
@@ -595,7 +613,8 @@
       ],
       "verdict": null,
       "id": "c_8d7389d2d843",
-      "because": []
+      "because": [],
+      "surprise": 0.5
     },
     {
       "category": "relationships",
@@ -621,7 +640,8 @@
       ],
       "verdict": "wrong",
       "id": "c_c3df8fa13a10",
-      "because": []
+      "because": [],
+      "surprise": 0.55
     },
     {
       "category": "health",
@@ -654,7 +674,8 @@
       ],
       "verdict": "right",
       "id": "c_24800e8bc595",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "health",
@@ -682,7 +703,8 @@
       "id": "c_e13b2d8b0ea3",
       "because": [
         "c_6e79395c1f15"
-      ]
+      ],
+      "surprise": 0.92
     },
     {
       "category": "health",
@@ -710,7 +732,8 @@
       "id": "c_6e79395c1f15",
       "because": [
         "c_7b53c879ad9b"
-      ]
+      ],
+      "surprise": 0.6
     },
     {
       "category": "health",
@@ -736,7 +759,8 @@
       ],
       "verdict": "right",
       "id": "c_15af78e17732",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "beliefs",
@@ -762,7 +786,8 @@
       ],
       "verdict": null,
       "id": "c_fc207a4f5a08",
-      "because": []
+      "because": [],
+      "surprise": 0.6
     },
     {
       "category": "beliefs",
@@ -788,7 +813,8 @@
       ],
       "verdict": null,
       "id": "c_fccebd9913a4",
-      "because": []
+      "because": [],
+      "surprise": 0.5
     },
     {
       "category": "beliefs",
@@ -814,7 +840,8 @@
       ],
       "verdict": null,
       "id": "c_7fd1b70f4991",
-      "because": []
+      "because": [],
+      "surprise": 0.65
     },
     {
       "category": "interests",
@@ -854,7 +881,8 @@
       ],
       "verdict": "right",
       "id": "c_08392a053f1d",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "interests",
@@ -887,7 +915,8 @@
       ],
       "verdict": "right",
       "id": "c_d6bdd0ac59c8",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "interests",
@@ -913,7 +942,8 @@
       ],
       "verdict": null,
       "id": "c_9c2a6a7dc171",
-      "because": []
+      "because": [],
+      "surprise": 0.5
     },
     {
       "category": "habits",
@@ -946,7 +976,8 @@
       ],
       "verdict": "wrong",
       "id": "c_dda81c62a9da",
-      "because": []
+      "because": [],
+      "surprise": 0.5
     },
     {
       "category": "habits",
@@ -972,7 +1003,8 @@
       ],
       "verdict": "right",
       "id": "c_413c17819111",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "personality",
@@ -998,7 +1030,8 @@
       ],
       "verdict": null,
       "id": "c_a796c67cb71e",
-      "because": []
+      "because": [],
+      "surprise": 0.35
     },
     {
       "category": "personality",
@@ -1031,7 +1064,8 @@
       ],
       "verdict": "right",
       "id": "c_63c735126f3e",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "goals",
@@ -1057,7 +1091,8 @@
       ],
       "verdict": null,
       "id": "c_a2b945ed2f6c",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "goals",
@@ -1085,7 +1120,8 @@
       "id": "c_8828cad9d69b",
       "because": [
         "c_8c54254a1689"
-      ]
+      ],
+      "surprise": 0.6
     },
     {
       "category": "goals",
@@ -1113,7 +1149,8 @@
       "id": "c_11b795113c46",
       "because": [
         "c_8828cad9d69b"
-      ]
+      ],
+      "surprise": 0.85
     },
     {
       "category": "finances",
@@ -1139,7 +1176,8 @@
       ],
       "verdict": "wrong",
       "id": "c_040034c27576",
-      "because": []
+      "because": [],
+      "surprise": 0.75
     },
     {
       "category": "finances",
@@ -1172,7 +1210,8 @@
       ],
       "verdict": "right",
       "id": "c_7864f296032f",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "tech",
@@ -1212,7 +1251,8 @@
       ],
       "verdict": "right",
       "id": "c_a7a93860e14c",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "tech",
@@ -1245,7 +1285,8 @@
       ],
       "verdict": "right",
       "id": "c_8cc05bd4274c",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "tech",
@@ -1271,7 +1312,8 @@
       ],
       "verdict": null,
       "id": "c_1725af7f4e70",
-      "because": []
+      "because": [],
+      "surprise": 0.1
     },
     {
       "category": "other",
@@ -1297,7 +1339,8 @@
       ],
       "verdict": null,
       "id": "c_7f7a7ee4e94e",
-      "because": []
+      "because": [],
+      "surprise": 0.85
     },
     {
       "category": "location",
@@ -1323,7 +1366,8 @@
       ],
       "verdict": null,
       "id": "c_b16eb984746c",
-      "because": []
+      "because": [],
+      "surprise": 0.5
     },
     {
       "subject": "you",
@@ -1350,7 +1394,8 @@
       ],
       "first_seen": "2025-03-01T00:00:00Z",
       "last_seen": "2026-10-15T12:00:00Z",
-      "id": "c_8616416dbd58"
+      "id": "c_8616416dbd58",
+      "surprise": 0.1
     },
     {
       "subject": "you",
@@ -1379,7 +1424,8 @@
       ],
       "first_seen": "2025-03-01T00:00:00Z",
       "last_seen": "2026-10-15T12:00:00Z",
-      "id": "c_7b53c879ad9b"
+      "id": "c_7b53c879ad9b",
+      "surprise": 0.2
     },
     {
       "subject": "you",
@@ -1405,7 +1451,8 @@
       ],
       "first_seen": "2026-01-01T00:00:00Z",
       "last_seen": "2026-10-15T12:00:00Z",
-      "id": "c_8c54254a1689"
+      "id": "c_8c54254a1689",
+      "surprise": 0.1
     },
     {
       "subject": "you",
@@ -1433,7 +1480,8 @@
       ],
       "first_seen": "2024-06-01T00:00:00Z",
       "last_seen": "2026-10-15T12:00:00Z",
-      "id": "c_dce40ca278dc"
+      "id": "c_dce40ca278dc",
+      "surprise": 0.3
     },
     {
       "subject": "you",
@@ -1461,7 +1509,8 @@
       ],
       "first_seen": "2025-01-01T00:00:00Z",
       "last_seen": "2026-10-15T12:00:00Z",
-      "id": "c_201bf197b2d6"
+      "id": "c_201bf197b2d6",
+      "surprise": 0.7
     },
     {
       "category": "habits",
@@ -1487,7 +1536,8 @@
       ],
       "verdict": null,
       "id": "c_b56122667f21",
-      "because": []
+      "because": [],
+      "surprise": 0.5
     },
     {
       "category": "finances",
@@ -1513,7 +1563,8 @@
       ],
       "verdict": null,
       "id": "c_5732c562d266",
-      "because": []
+      "because": [],
+      "surprise": 0.5
     }
   ],
   "graph": {

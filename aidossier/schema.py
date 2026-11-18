@@ -9,7 +9,7 @@ import hashlib
 import json
 import re
 import unicodedata
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any
 
@@ -78,6 +78,7 @@ class Claim:
     last_seen: str | None = None
     evidence: list[Evidence] = field(default_factory=list)
     because: list[str] = field(default_factory=list)      # ids of the claims this one was inferred from
+    surprise: float | None = None  # 0..1, the AI's own estimate: how surprised the user would be that it knows this
     verdict: str | None = None     # set by the user in the web app; one of VERDICTS
     id: str = ''                   # claim_id(); filled by finalize()
 
@@ -217,6 +218,7 @@ def finalize(c: Claim) -> Claim:
         e.quote = (e.quote or '').strip()[:280]
     c.id = claim_id(c)
     c.because = sorted({b for b in c.because if isinstance(b, str) and b.startswith('c_') and b != c.id})
+    c.surprise = None if c.surprise in (None, '') else clamp_confidence(c.surprise)
     return c
 
 
@@ -229,14 +231,20 @@ def dumps(d: Dossier) -> str:
     return json.dumps(to_dict(d), ensure_ascii=False, indent=2)
 
 
+def _known(cls, raw: dict[str, Any]) -> dict[str, Any]:
+    """Keep only the fields `cls` defines. The web app may add keys (e.g. `creepy`); Python ignores them."""
+    names = {f.name for f in fields(cls)}
+    return {k: v for k, v in raw.items() if k in names}
+
+
 def from_dict(data: dict[str, Any]) -> Dossier:
     if data.get('format') != FORMAT:
         raise ValueError(f'Not an {FORMAT} file')
-    sources = [Source(**s) for s in data.get('sources', [])]
+    sources = [Source(**_known(Source, s)) for s in data.get('sources', [])]
     claims = []
     for raw in data.get('claims', []):
-        raw = dict(raw)
-        raw['evidence'] = [Evidence(**e) for e in raw.get('evidence', [])]
+        raw = _known(Claim, dict(raw))
+        raw['evidence'] = [Evidence(**_known(Evidence, e)) for e in raw.get('evidence', [])]
         claims.append(Claim(**raw))
     return Dossier(sources=sources, claims=claims, generated_at=data.get('generated_at', ''),
                    graph=data.get('graph', {}))
