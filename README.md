@@ -14,18 +14,52 @@ AI Dossier builds a knowledge graph of every claim your AI assistants hold about
 
 ## Try it in 2 minutes
 
-This path needs no install. Your browser does all the work.
+You need a web browser and Python 3.11 or later. You do not need to install packages or create an account.
+Your data stays in your browser.
 
-1. Copy the prompt from [`aidossier/prompt.md`](aidossier/prompt.md). Or run `python3 -m aidossier prompt --copy`.
-2. Paste the prompt into ChatGPT, Claude, or Gemini. Use a normal chat with memory on, not a temporary chat.
-   On the web page, the "Open in ChatGPT" and "Open in Claude" buttons open a new chat with the prompt filled in.
-3. Save the JSON reply as a file. Example: `chatgpt.json`.
-4. Open the page: <https://dianashen.github.io/ai-dossier/> (live at launch). Or open `aidossier/web/index.html` from your disk.
-5. Drop the file on the page. Or use "Paste reply".
+### 1. Get AI Dossier
 
-Do steps 2 and 3 for more than one AI. Drop all the files together. Then see "Which AI knows you best".
+Use one of these methods:
+
+- **Download:** on this page, click **Code → Download ZIP**. Unzip the file.
+- **Git:**
+
+  ```bash
+  git clone https://github.com/dianashen/ai-dossier
+  ```
+
+### 2. Start the app
+
+Open a terminal in the `ai-dossier` folder. Then run:
+
+```bash
+python3 -m aidossier serve --open
+```
+
+Your browser opens the app at `http://127.0.0.1:8777/`. Only your computer can open this address.
+If port 8777 is busy, the command uses the next free port and prints the address.
+To stop the app, press **Ctrl+C** in the terminal.
+
+To see an example first, click **Try the demo** on the page. The demo uses a fictional person.
+
+### 3. Ask your AI
+
+1. On the page, click **Open in ChatGPT** or **Open in Claude**. A new chat opens with the prompt filled in.
+   For Gemini, click **Open in Gemini** and paste the prompt (the button copies it).
+2. Send the prompt. Use a normal chat with memory on, not a temporary chat.
+3. Copy the whole reply.
+
+### 4. Add the reply
+
+1. On the page, go to **Drop or paste the reply here**. For the second and later replies, click **+ Add reply** at the top.
+2. Paste the reply and click **Add pasted reply**. You can also save the reply as a file (example: `chatgpt.json`) and drop the file on the page.
+3. Read your Wrapped cards. Then open **Review** and mark each claim right, wrong, or outdated.
+
+Do step 3 and step 4 for more than one AI. Then see "Which AI knows you best".
 
 The page accepts the JSON in a Markdown code fence, with text before or after it. It also accepts a bare list of claims.
+
+> At launch, the same app will also be online at <https://dianashen.github.io/ai-dossier/>. It runs fully in your browser, the same as the local app.
 
 ## Full audit
 

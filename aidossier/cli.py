@@ -248,10 +248,30 @@ def cmd_demo(args) -> int:
     return 0
 
 
+def _bind_server(handler, port: int, tries: int = 10):
+    """Bind 127.0.0.1 on `port`, or the next free port. Returns (server, port)."""
+    last_error = None
+    for p in range(port, port + tries):
+        try:
+            return http.server.ThreadingHTTPServer(('127.0.0.1', p), handler), p
+        except OSError as error:  # port in use
+            last_error = error
+    raise OSError(f'No free port in {port}-{port + tries - 1}: {last_error}')
+
+
 def cmd_serve(args) -> int:
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(PACKAGE_DIR / 'web'))
-    with http.server.ThreadingHTTPServer(('127.0.0.1', args.port), handler) as server:
-        print(f'Serving on http://127.0.0.1:{args.port}/ (Ctrl+C to stop)')
+    try:
+        server, port = _bind_server(handler, args.port)
+    except OSError as error:
+        print(f'Error: {error}. Try --port with another number.', file=sys.stderr)
+        return 2
+    url = f'http://127.0.0.1:{port}/'
+    with server:
+        print(f'AI Dossier is running at {url}', flush=True)
+        print('Only this computer can open it. Press Ctrl+C to stop.', flush=True)
+        if args.open:
+            webbrowser.open(url)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
@@ -291,8 +311,9 @@ def make_parser() -> argparse.ArgumentParser:
     s.add_argument('-o', '--output', default='demo.html')
     s.add_argument('--open', action='store_true')
     s.set_defaults(func=cmd_demo)
-    s = sub.add_parser('serve', help='serve the web app on 127.0.0.1')
-    s.add_argument('--port', type=int, default=8777)
+    s = sub.add_parser('serve', help='run the web app on 127.0.0.1 (no data needed)')
+    s.add_argument('--port', type=int, default=8777, help='first port to try; the next free one is used if busy')
+    s.add_argument('--open', action='store_true', help='open the app in your browser')
     s.set_defaults(func=cmd_serve)
     return p
 

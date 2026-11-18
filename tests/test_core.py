@@ -436,3 +436,21 @@ class EndToEndTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ServeTests(unittest.TestCase):
+    def test_busy_port_falls_back_to_next(self):
+        import functools, http.server, socket
+        from aidossier import cli
+        blocker = socket.socket()
+        blocker.bind(('127.0.0.1', 0))
+        blocker.listen(1)
+        busy = blocker.getsockname()[1]
+        try:
+            handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory='.')
+            server, port = cli._bind_server(handler, busy)
+            server.server_close()
+            self.assertNotEqual(port, busy)
+            self.assertGreater(port, busy)
+        finally:
+            blocker.close()
