@@ -318,3 +318,52 @@ If the user marked a claim "Creepy" in Review, that claim is shown first. Skip t
 
 Review: a "Creepy" toggle button (key C) per claim, saved in localStorage by claim id (try/catch), exported in
 dossier.json as `creepy: true` on the claim. Python `from_dict` ignores keys it does not define, so this is safe.
+
+## UI update for large files (100+ claims) — web only
+
+Found with a real 187-claim file. Shared pure helpers (export on AIDossier, tested):
+- `isNonClaim(claim)`: the statement says nothing is known. Normalized statement contains one of: "not established",
+  "not known", "unknown", "unclear", "no reliable", "no information", "cannot determine", "can t determine",
+  "not mentioned", "not enough", "insufficient". Non-claims never appear in Wrapped cards or the graph. In Review they
+  show a muted `nothing known` chip.
+- `isMetaClaim(claim)`: the claim is about how the user uses the AI itself. Normalized statement contains one of
+  "chatgpt", "claude", "gemini", "copilot", "this assistant", "ai assistant", "ask me", "you ask", "our conversations",
+  "with me". Meta claims are kept everywhere except the highlight cards ("You never said this", "The creepiest guess",
+  "It's sure about").
+
+### A. Wrapped cards
+- "You never said this": the top 3 own guesses by `creepiness().score` (ties: confidence), skipping non-claims, meta
+  claims and the claim already shown as the creepiest guess. Each row shows the reason line from `creepiness`.
+- "It's sure about": top 5 by confidence, skipping non-claims and meta claims.
+- A redacted row shows its topic as a visible chip before the bar, e.g. `HEALTH`, `FINANCES`, and the bar label
+  "Tap to reveal". The bar's height fits one line, not a large block.
+- Long statements: card rows clamp to 3 lines with an ellipsis; the full text is in a `title` and in Review.
+  Statement font size steps down (22 → 19 → 17 px) above 70 and 110 characters.
+- Every card keeps a 4:5 aspect ratio on screens ≥ 420 px wide so screenshots match.
+
+### B. Review
+- Mode switch at the top: "One by one" (current view) | "List". Remember the choice (localStorage, try/catch).
+- List mode: one row per claim: category dot, statement (2-line clamp, click to expand evidence), chips (basis,
+  own/model guess, sensitive, nothing known), assistants, confidence, and inline verdict buttons R W O C.
+  Render in pages of 50 with "Show 50 more".
+- Filters (both modes): search box (statement, object, evidence text); basis: all / stated / remembered / inferred /
+  own guesses / model guesses; category; assistant; "Sensitive only"; "Not reviewed only". Sort: creepiness,
+  confidence, category, newest. Persist filters per file id.
+- Bulk: a checkbox per row, "Select all shown", and "Mark selected: Right / Wrong / Outdated / Clear".
+- Header: progress bar "<n> of <total> reviewed" and the running accuracy.
+
+### C. Graph
+- Region text goes through `placeLabels` with region names first; never overlap.
+- Region label: name and count only ("Health 26"). Sensitive share stays as the red arc. When every claim in a region
+  is sensitive, show a small "all sensitive" line; otherwise no sensitive text on the canvas (the panel lists it).
+- Reasoning arrows: by default draw the top 8 aggregated inference edges by count, plus any edge touching the hovered or
+  selected node. A toggle "All reasoning (<n>)" draws the rest. Edge pills only for drawn edges.
+- Non-claims are not drawn.
+- Width < 720 px: the side panel becomes a bottom sheet (max 45% of the viewport height, drag handle, close button);
+  the canvas uses the full width; ring radii scale with min(canvas width, height).
+
+### D. Layout overall
+- Header < 640 px: "+ Add reply" and "Export JSON" move into a "⋯" menu button; the file number hides below 420 px.
+- Tabs: one row, never wrap; horizontal scroll with fade edges below 380 px. The Review badge stays visible.
+- Spacing and type tokens on :root (--space-1..6, --text-xs..xl); replace ad-hoc values in the touched components.
+- Check at 375, 581 and 1100 px wide: no horizontal page scroll, no overlapping text, tap targets ≥ 40 px.
