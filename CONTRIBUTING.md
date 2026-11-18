@@ -17,7 +17,7 @@ A pull request that breaks a rule will not merge.
 ## Set up
 
 ```bash
-git clone https://github.com/OWNER/ai-dossier
+git clone https://github.com/dianashen/ai-dossier
 cd ai-dossier
 python3 -m aidossier demo
 ```

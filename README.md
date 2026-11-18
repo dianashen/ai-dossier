@@ -20,7 +20,7 @@ This path needs no install. Your browser does all the work.
 2. Paste the prompt into ChatGPT, Claude, or Gemini. Use a normal chat with memory on, not a temporary chat.
    On the web page, the "Open in ChatGPT" and "Open in Claude" buttons open a new chat with the prompt filled in.
 3. Save the JSON reply as a file. Example: `chatgpt.json`.
-4. Open the page: <https://OWNER.github.io/ai-dossier/> (placeholder link). Or open `aidossier/web/index.html` from your disk.
+4. Open the page: <https://dianashen.github.io/ai-dossier/> (live at launch). Or open `aidossier/web/index.html` from your disk.
 5. Drop the file on the page. Or use "Paste reply".
 
 Do steps 2 and 3 for more than one AI. Drop all the files together. Then see "Which AI knows you best".
