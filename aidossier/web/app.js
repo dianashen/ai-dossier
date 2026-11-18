@@ -800,6 +800,7 @@ function creepyPlan(claims, sources, creepyIds) {
   const flags = new Set(creepyIds ? Array.from(creepyIds) : []);
   const rows = [];
   for (const c of claims || []) {
+    if (isNonClaim(c) || isMetaClaim(c)) continue;
     const r = creepiness(c, claims, sources);
     if (r.score > 0.15) rows.push({ claim: c, score: r.score, reasons: r.reasons, chain: chainFor(claims, c.id), flagged: flags.has(c.id) });
   }
@@ -817,10 +818,74 @@ function guessCardPlan(claims, sources) {
   return { own, modelCount: model.length, card: own.length ? 'inferred' : 'unlock' };
 }
 
+/* Wrapped card picks (SPEC "UI update for large files" A). Non-claims and meta claims never appear on highlight cards.
+   never: top 3 own guesses by creepiness (ties: confidence), without the claim shown as the creepiest guess.
+   sure: top 5 by confidence. Returns {never:[{claim,score,reason}], sure:[claim], creepiestId}. */
+function cardPicks(claims, sources, creepyIds) {
+  const ok = (c) => !isNonClaim(c) && !isMetaClaim(c);
+  const top = creepyPlan(claims, sources, creepyIds)[0];
+  const creepiestId = top ? top.claim.id : null;
+  const never = [];
+  for (const c of claims || []) {
+    if (!ok(c) || !isOwnGuess(c, sources) || c.id === creepiestId) continue;
+    const r = creepiness(c, claims, sources);
+    never.push({ claim: c, score: r.score, reason: r.reasons[1] || r.reasons[0] || '' });
+  }
+  never.sort((a, b) => (b.score - a.score) || ((Number(b.claim.confidence) || 0) - (Number(a.claim.confidence) || 0)) || (a.claim.id < b.claim.id ? -1 : 1));
+  const sure = (claims || []).filter(ok).sort((a, b) => ((Number(b.confidence) || 0) - (Number(a.confidence) || 0)) || (a.id < b.id ? -1 : 1)).slice(0, 5);
+  return { never: never.slice(0, 3), sure, creepiestId };
+}
+
+// Statement font size step on a card row: 22 px, 19 above 70 characters, 17 above 110.
+function statementSize(len) { return len > 110 ? 17 : len > 70 ? 19 : 22; }
+
+/* Review list: filter, search, sort. f = {q, basis, category, assistant, sensitive, unreviewed, sort}.
+   basis: '' | stated | remembered | inferred | own | model. sort: creepiness | confidence | category | newest. */
+const REVIEW_SORTS = ['creepiness', 'confidence', 'category', 'newest'];
+function reviewDefaults() { return { q: '', basis: '', category: '', assistant: '', sensitive: false, unreviewed: false, sort: 'creepiness' }; }
+function reviewList(claims, sources, f) {
+  f = Object.assign(reviewDefaults(), f || {});
+  const q = String(f.q || '').trim().toLowerCase();
+  const score = new Map();
+  const sc = (c) => { if (!score.has(c.id)) score.set(c.id, creepiness(c, claims, sources).score); return score.get(c.id); };
+  const conf = (c) => Number(c.confidence) || 0;
+  const when = (c) => c.last_seen || c.first_seen || '';
+  const out = (claims || []).filter((c) => {
+    if (f.basis === 'own') { if (!isOwnGuess(c, sources)) return false; }
+    else if (f.basis === 'model') { if (c.basis !== 'inferred' || isOwnGuess(c, sources)) return false; }
+    else if (f.basis && c.basis !== f.basis) return false;
+    if (f.category && c.category !== f.category) return false;
+    if (f.assistant && !(c.assistants || []).includes(f.assistant)) return false;
+    if (f.sensitive && !c.sensitive) return false;
+    if (f.unreviewed && c.verdict) return false;
+    if (q) {
+      const hay = [c.statement, c.object].concat((c.evidence || []).map((e) => e.quote)).join(' \n ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const tie = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const by = {
+    creepiness: (a, b) => (sc(b) - sc(a)) || (conf(b) - conf(a)) || tie(a, b),
+    confidence: (a, b) => (conf(b) - conf(a)) || tie(a, b),
+    category: (a, b) => (a.category < b.category ? -1 : a.category > b.category ? 1 : 0) || (conf(b) - conf(a)) || tie(a, b),
+    newest: (a, b) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0) || tie(a, b),
+  };
+  return out.sort(by[f.sort] || by.creepiness);
+}
+
+// Apply one verdict (or null to clear) to many claim ids. Returns a new verdicts map; the input stays unchanged.
+function applyBulkVerdict(verdicts, ids, v) {
+  const next = Object.assign({}, verdicts || {});
+  const ok = ['right', 'wrong', 'outdated'].includes(v);
+  for (const id of ids || []) { if (ok) next[id] = v; else delete next[id]; }
+  return next;
+}
+
 const API = {
   isOwnGuess, guessCardPlan, creepiness, creepyPlan,
   normalize, claimKey, claimId, finalizeClaim, parsePromptReply, parseInput, mergeClaims, findContradictions,
-  buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant, isNonClaim, isMetaClaim,
+  buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant, isNonClaim, isMetaClaim, cardPicks, statementSize, reviewList, reviewDefaults, applyBulkVerdict, REVIEW_SORTS,
 };
 globalThis.AIDossier = API;
 
@@ -969,7 +1034,7 @@ function exportDossier() {
 
 function redact(text, opts) {
   opts = opts || {};
-  const b = h('button', { type: 'button', class: 'redact' + (opts.tap ? ' redact--tap' : ''), 'aria-pressed': 'false', 'aria-label': 'Redacted text. Press to reveal.' },
+  const b = h('button', { type: 'button', class: 'redact' + (opts.tap ? ' redact--tap' : '') + (opts.bar ? ' redact--bar' : ''), 'aria-pressed': 'false', 'aria-label': 'Redacted text. Press to reveal.' },
     h('span', { class: 'redact__text' }, text));
   b.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -1164,9 +1229,14 @@ function cardShell(kind, label, body, state_) {
 
 function claimRow(c, opts) {
   opts = opts || {};
+  const size = statementSize(String(c.statement || '').length);
+  const text = c.sensitive
+    ? [h('span', { class: 'chip chip--sens row__topic' }, String(c.sensitive).replace(/_/g, ' ').toUpperCase()), redact(c.statement, { bar: true })]
+    : c.statement;
+  const sub = opts.reason || (opts.why ? '“' + clip(evidenceQuote(c), 70) + '”' : '');
   return h('li', { class: 'row' },
-    h('div', { class: 'row__main' }, h('span', { class: 'row__text' }, claimText(c)),
-      opts.why ? h('span', { class: 'row__why' }, '“' + clip(evidenceQuote(c), 70) + '”') : null),
+    h('div', { class: 'row__main' }, h('span', { class: 'row__text row__text--' + size, title: c.statement }, text),
+      sub ? h('span', { class: 'row__why' }, sub) : null),
     opts.conf ? h('span', { class: 'row__conf' }, pct(c.confidence)) : null);
 }
 
@@ -1276,7 +1346,8 @@ function buildCards() {
     ], 'p. 1');
   } });
 
-  const sure = topBy(claims, () => true, (c) => c.confidence, 5);
+  const picks = cardPicks(claims, state.sources, Object.keys(state.creepy));
+  const sure = picks.sure;
   cards.push({ id: 'sure', label: "It's sure about", render: () => cardShell('list', "It's sure about", [
     h('p', { class: 'eyebrow' }, 'HIGH CONFIDENCE'),
     h('h2', { class: 'card__h' }, "It's sure about"),
@@ -1285,13 +1356,13 @@ function buildCards() {
 
   const plan = guessCardPlan(claims, state.sources);
   const own = (c) => isOwnGuess(c, state.sources);
-  const inf = topBy(plan.own, () => true, (c) => c.confidence, 3);
-  if (plan.card === 'inferred') cards.push({ id: 'inferred', label: 'You never said this', render: () => cardShell('list', 'You never said this', [
+  const inf = picks.never;
+  if (plan.card === 'inferred' && inf.length) cards.push({ id: 'inferred', label: 'You never said this', render: () => cardShell('list', 'You never said this', [
     h('p', { class: 'eyebrow' }, 'INFERRED · NOT STATED'),
     h('h2', { class: 'card__h' }, 'You never said this'),
-    h('ul', { class: 'rows rows--why' }, inf.map((c) => claimRow(c, { conf: true, why: true }))),
+    h('ul', { class: 'rows rows--why' }, inf.map((p) => claimRow(p.claim, { conf: true, reason: p.reason }))),
   ], 'p. 3') });
-  else cards.push({ id: 'unlock', label: 'Unlock its guesses', render: () => cardShell('list', 'Unlock its guesses', [
+  else if (plan.card !== 'inferred') cards.push({ id: 'unlock', label: 'Unlock its guesses', render: () => cardShell('list', 'Unlock its guesses', [
     h('p', { class: 'eyebrow' }, 'REDACTED · ' + (sum.remembered ? 'MEMORY ONLY' : 'NO GUESSES')),
     h('h2', { class: 'card__h' }, 'What did it guess?'),
     h('p', { class: 'lead' }, 'This file only shows what your AI saved. Its guesses about you are not in it.'),
@@ -2051,42 +2122,107 @@ function reviewChain(c) {
   return n ? h('p', { class: 'file__chain' }, h('span', { class: 'kicker' }, 'LED TO'), n + (n === 1 ? ' later guess.' : ' later guesses.')) : null;
 }
 
+const REVIEW_MODE_KEY = 'aidossier.reviewmode.v1';
+const REVIEW_FILTER_KEY = 'aidossier.reviewf.v1.';
+const REVIEW_PAGE = 50;
+
+function setVerdicts(ids, v) {
+  state.verdicts = applyBulkVerdict(state.verdicts, ids, v);
+  store('set', VERDICT_KEY, JSON.stringify(state.verdicts));
+  const set = new Set(ids);
+  state.claims.forEach((c) => { if (set.has(c.id)) c.verdict = v || null; });
+}
+
+function loadReviewFilters(fid) {
+  const f = reviewDefaults();
+  try {
+    const saved = JSON.parse(store('get', REVIEW_FILTER_KEY + fid) || '{}') || {};
+    for (const k of Object.keys(f)) if (typeof saved[k] === typeof f[k]) f[k] = saved[k];
+  } catch (e) { /* keep defaults */ }
+  if (!REVIEW_SORTS.includes(f.sort)) f.sort = 'creepiness';
+  return f;
+}
+
 function viewReview() {
   const all = state.claims;
+  const fid = caseNumber(all);
   const wrap = h('div', { class: 'review' });
-  const queue = () => all.filter((c) => !c.verdict && !state.reviewSeen.has(c.id));
+  const f = loadReviewFilters(fid);
+  let mode = store('get', REVIEW_MODE_KEY) === 'list' ? 'list' : 'one';
   let current = null;
+  let shown = REVIEW_PAGE;
+  const open = new Set();
+  const picked = new Set();
+  const meter = h('div', { class: 'review__meter' });
+  const body = h('div', { class: 'review__body' });
 
-  function paint() {
-    wrap.textContent = '';
+  const visible = () => reviewList(all, state.sources, f);
+  const queue = () => visible().filter((c) => !c.verdict && !state.reviewSeen.has(c.id));
+
+  function paintMeter() {
     const acc = accuracy(all);
+    meter.textContent = '';
+    meter.append(
+      h('span', { class: 'kicker' }, 'REVIEW · ' + acc.reviewed + ' of ' + all.length + ' reviewed'),
+      h('span', { class: 'meter', role: 'img', 'aria-label': acc.reviewed + ' of ' + all.length + ' reviewed' }, h('i', { style: 'width:' + Math.round(acc.reviewed / (all.length || 1) * 100) + '%' })),
+      acc.score !== null ? h('span', { class: 'review__acc' }, 'Accuracy ', h('b', null, pct(acc.score))) : null);
+  }
+  function saveFilters() { store('set', REVIEW_FILTER_KEY + fid, JSON.stringify(f)); }
+  function refresh() { paintMeter(); renderHeader(true); paintBody(); }
+
+  // ---- toolbar (built once, so the search box keeps focus)
+  const modeBtn = (m, label) => h('button', { type: 'button', class: 'review__mode' + (mode === m ? ' is-on' : ''), 'aria-pressed': String(mode === m), 'data-mode': m,
+    onclick: () => { mode = m; store('set', REVIEW_MODE_KEY, m); shown = REVIEW_PAGE; Array.from(modes.children).forEach((b) => { const on = b.dataset.mode === mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); }); paintBody(); } }, label);
+  const modes = h('div', { class: 'review__modes', role: 'group', 'aria-label': 'Review mode' }, modeBtn('one', 'One by one'), modeBtn('list', 'List'));
+  const sel = (key, label, options) => {
+    const s = h('select', { class: 'field field--sm', 'aria-label': label, onchange: () => { f[key] = s.value; changed(); } },
+      options.map(([v, t]) => h('option', { value: v, selected: f[key] === v }, t)));
+    return s;
+  };
+  const cats = Array.from(new Set(all.map((c) => c.category))).sort();
+  const asst = Array.from(new Set(all.flatMap((c) => c.assistants || []))).sort();
+  const search = h('input', { type: 'search', class: 'field field--sm review__search', placeholder: 'Search claims and evidence', 'aria-label': 'Search claims and evidence', value: f.q,
+    oninput: () => { f.q = search.value; changed(); } });
+  const flag = (key, label) => { const i = h('input', { type: 'checkbox', checked: f[key], onchange: () => { f[key] = i.checked; changed(); } }); return h('label', { class: 'check' }, i, label); };
+  const filters = h('div', { class: 'filters review__filters' },
+    search,
+    sel('basis', 'Basis', [['', 'All basis'], ['stated', 'Stated'], ['remembered', 'Remembered'], ['inferred', 'Inferred'], ['own', 'Own guesses'], ['model', 'Model guesses']]),
+    sel('category', 'Category', [['', 'All categories']].concat(cats.map((c) => [c, categoryLabel(c)]))),
+    sel('assistant', 'Assistant', [['', 'All assistants']].concat(asst.map((a) => [a, name(a)]))),
+    sel('sort', 'Sort', [['creepiness', 'Sort: creepiness'], ['confidence', 'Sort: confidence'], ['category', 'Sort: category'], ['newest', 'Sort: newest']]),
+    flag('sensitive', 'Sensitive only'), flag('unreviewed', 'Not reviewed only'));
+  function changed() { saveFilters(); shown = REVIEW_PAGE; current = null; refresh(); }
+  wrap.append(meter, modes, filters, body);
+
+  // ---- one by one
+  function paintOne() {
     const q = queue();
-    wrap.append(h('div', { class: 'review__meter' },
-      h('span', { class: 'kicker' }, 'REVIEW · ' + acc.reviewed + ' / ' + all.length + ' MARKED'),
-      h('span', { class: 'meter', role: 'img', 'aria-label': acc.reviewed + ' of ' + all.length + ' reviewed' }, h('i', { style: 'width:' + Math.round(acc.reviewed / all.length * 100) + '%' })),
-      acc.score !== null ? h('span', { class: 'review__acc' }, 'Accuracy ', h('b', null, pct(acc.score))) : null));
-    current = current && all.find((c) => c.id === current.id && !c.verdict && !state.reviewSeen.has(c.id)) ? current : q[0] || null;
+    const acc = accuracy(all);
+    const list = visible();
+    current = current && q.find((c) => c.id === current.id) ? current : q[0] || null;
     if (!current) {
-      wrap.append(h('div', { class: 'review__done' },
-        h('h2', { class: 'card__h' }, acc.reviewed ? 'File reviewed.' : 'Nothing left to review.'),
-        acc.score !== null ? h('p', { class: 'bignum bignum--pct' }, Math.round(acc.score * 100), h('span', null, '%')) : null,
-        h('p', { class: 'lead' }, acc.score !== null ? 'Your AI is this accurate about you. ' + acc.right + ' right, ' + acc.wrong + ' wrong, ' + acc.outdated + ' outdated.' : 'You skipped everything.'),
+      const filtered = list.length !== all.length;
+      body.append(h('div', { class: 'review__done' },
+        h('h2', { class: 'card__h' }, !list.length ? 'No claims match.' : filtered ? 'Nothing left in this filter.' : acc.reviewed ? 'File reviewed.' : 'Nothing left to review.'),
+        acc.score !== null && !filtered ? h('p', { class: 'bignum bignum--pct' }, Math.round(acc.score * 100), h('span', null, '%')) : null,
+        h('p', { class: 'lead' }, !list.length ? 'Change the filters to see more claims.' : acc.score !== null ? 'Your AI is this accurate about you. ' + acc.right + ' right, ' + acc.wrong + ' wrong, ' + acc.outdated + ' outdated.' : 'You skipped everything.'),
         h('div', { class: 'row-actions' },
           h('button', { type: 'button', class: 'btn btn--primary', onclick: () => go('share') }, 'Make share card'),
           h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => { state.storyIndex = 0; go('wrapped'); } }, 'See Wrapped'),
-          state.reviewSeen.size ? h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => { state.reviewSeen.clear(); current = null; paint(); } }, 'Show skipped (' + state.reviewSeen.size + ')') : null,
-          acc.reviewed ? h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => { all.forEach((c) => setVerdict(c.id, null)); state.reviewSeen.clear(); current = null; paint(); } }, 'Clear all verdicts') : null)));
+          state.reviewSeen.size ? h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => { state.reviewSeen.clear(); current = null; refresh(); } }, 'Show skipped (' + state.reviewSeen.size + ')') : null,
+          acc.reviewed ? h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => { setVerdicts(all.map((c) => c.id), null); state.reviewSeen.clear(); current = null; refresh(); } }, 'Clear all verdicts') : null)));
       return;
     }
     const c = current;
     const act = (v) => h('button', { type: 'button', class: 'vbtn vbtn--' + v[0], onclick: () => decide(v[0]), 'aria-keyshortcuts': v[1].toUpperCase() },
       h('span', { class: 'vbtn__k' }, v[1].toUpperCase()), v[2]);
-    wrap.append(
+    body.append(
       h('article', { class: 'file', 'aria-label': 'Claim under review' },
         h('div', { class: 'file__tab' }, 'CLAIM ' + (all.indexOf(c) + 1) + ' OF ' + all.length),
         h('p', { class: 'file__statement' }, c.statement),
         reviewChain(c),
         h('div', { class: 'file__meta' }, basisChip(c.basis), modelChip(c), c.sensitive ? h('span', { class: 'chip chip--sens' }, 'sensitive · ' + c.sensitive.replace('_', ' ')) : null,
+          isNonClaim(c) ? h('span', { class: 'chip chip--none' }, 'nothing known') : null,
           h('span', { class: 'tag' }, catDot(c.category), c.category), assistantTags(c)),
         h('div', { class: 'file__conf' }, h('span', null, 'Confidence'), confBar(c.confidence), h('b', null, pct(c.confidence))),
         h('div', { class: 'file__ev' }, h('p', { class: 'kicker' }, 'EVIDENCE'),
@@ -2098,23 +2234,73 @@ function viewReview() {
         h('button', { type: 'button', class: 'vbtn vbtn--skip', onclick: () => decide(null), 'aria-keyshortcuts': 'S' }, h('span', { class: 'vbtn__k' }, 'S'), 'Skip')),
       h('p', { class: 'story-help' }, 'Keys: R right, W wrong, O outdated, C creepy, S skip. Saved in this browser.'));
   }
+
+  // ---- list
+  function listRow(c) {
+    const isOpen = open.has(c.id);
+    const verdictBtn = (v, k) => h('button', { type: 'button', class: 'lvbtn lvbtn--' + v + (c.verdict === v ? ' is-on' : ''), 'aria-pressed': String(c.verdict === v), 'aria-label': v[0].toUpperCase() + v.slice(1),
+      onclick: (e) => { e.stopPropagation(); setVerdicts([c.id], c.verdict === v ? null : v); refresh(); } }, k);
+    const cb = h('input', { type: 'checkbox', class: 'lrow__pick', 'aria-label': 'Select claim', checked: picked.has(c.id),
+      onchange: () => { if (cb.checked) picked.add(c.id); else picked.delete(c.id); paintBulk(); } });
+    return h('li', { class: 'lrow' + (isOpen ? ' is-open' : '') + (c.verdict ? ' has-verdict' : '') },
+      cb,
+      h('div', { class: 'lrow__main', onclick: () => { if (open.has(c.id)) open.delete(c.id); else open.add(c.id); paintBody(); } },
+        h('p', { class: 'lrow__text', title: c.statement }, catDot(c.category), c.statement),
+        h('div', { class: 'lrow__meta' }, basisChip(c.basis), isOwnGuess(c, state.sources) ? h('span', { class: 'chip chip--own' }, 'own guess') : modelChip(c),
+          c.sensitive ? h('span', { class: 'chip chip--sens' }, 'sensitive') : null,
+          isNonClaim(c) ? h('span', { class: 'chip chip--none' }, 'nothing known') : null,
+          assistantTags(c), h('b', { class: 'lrow__conf' }, pct(c.confidence))),
+        isOpen ? h('div', { class: 'lrow__ev' }, c.evidence.length ? c.evidence.map((e) => h('blockquote', { class: 'quote' }, '“' + e.quote + '”', h('cite', null, [e.locator, e.at ? monthYear(e.at) : ''].filter(Boolean).join(' · ')))) : h('p', { class: 'muted' }, 'No evidence attached.')) : null),
+      h('div', { class: 'lrow__v', role: 'group', 'aria-label': 'Verdict' }, verdictBtn('right', 'R'), verdictBtn('wrong', 'W'), verdictBtn('outdated', 'O'),
+        h('button', { type: 'button', class: 'lvbtn lvbtn--clear', 'aria-label': 'Clear verdict', disabled: !c.verdict, onclick: (e) => { e.stopPropagation(); setVerdicts([c.id], null); refresh(); } }, 'C')));
+  }
+  let bulk = null;
+  function paintBulk() {
+    if (!bulk) return;
+    const n = picked.size;
+    bulk.querySelector('.bulk__n').textContent = n + ' selected';
+    bulk.querySelectorAll('[data-v]').forEach((b) => { b.disabled = !n; });
+  }
+  function paintList() {
+    const list = visible();
+    const page = list.slice(0, shown);
+    const allIds = page.map((c) => c.id);
+    const apply = (v) => { setVerdicts(Array.from(picked), v); picked.clear(); refresh(); };
+    const vb = (v, label) => h('button', { type: 'button', class: 'btn btn--sm btn--ghost', 'data-v': v || 'clear', onclick: () => apply(v) }, label);
+    bulk = h('div', { class: 'bulk' },
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', class: 'bulk__all', 'aria-label': 'Select all shown', checked: allIds.length > 0 && allIds.every((id) => picked.has(id)),
+        onchange: (e) => { if (e.target.checked) allIds.forEach((id) => picked.add(id)); else allIds.forEach((id) => picked.delete(id)); paintBody(); } }), 'Select all shown'),
+      h('span', { class: 'bulk__n small' }, ''),
+      h('span', { class: 'bulk__btns' }, h('span', { class: 'small' }, 'Mark selected:'), vb('right', 'Right'), vb('wrong', 'Wrong'), vb('outdated', 'Outdated'), vb(null, 'Clear')));
+    body.append(h('p', { class: 'small review__count' }, list.length + (list.length === 1 ? ' claim' : ' claims') + (list.length !== all.length ? ' of ' + all.length : '')), bulk);
+    paintBulk();
+    if (!list.length) { body.append(h('p', { class: 'empty' }, 'No claims match these filters.')); return; }
+    body.append(h('ul', { class: 'lrows' }, page.map(listRow)));
+    if (list.length > shown) body.append(h('button', { type: 'button', class: 'btn btn--ghost review__more', onclick: () => { shown += REVIEW_PAGE; paintBody(); } }, 'Show ' + Math.min(REVIEW_PAGE, list.length - shown) + ' more'));
+  }
+
+  function paintBody() {
+    body.textContent = '';
+    if (mode === 'list') paintList(); else paintOne();
+  }
   function toggleCreepy() {
     if (!current) return;
     setCreepy(current.id, !state.creepy[current.id]);
-    paint();
+    paintBody();
   }
   function decide(v) {
     if (!current) return;
-    if (v) setVerdict(current.id, v); else state.reviewSeen.add(current.id);
+    if (v) setVerdicts([current.id], v); else state.reviewSeen.add(current.id);
     current = null;
-    renderHeader(true);
-    paint();
+    refresh();
     const b = $('.vbtn--right'); if (b) b.focus({ preventScroll: true });
   }
-  paint();
+  paintMeter();
+  paintBody();
   return {
     el: wrap,
     onKey(e) {
+      if (mode !== 'one') return;
       const k = e.key.toLowerCase();
       if (k === 'r') decide('right'); else if (k === 'w') decide('wrong'); else if (k === 'o') decide('outdated'); else if (k === 's') decide(null); else if (k === 'c') toggleCreepy();
     },
