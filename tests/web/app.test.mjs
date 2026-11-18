@@ -685,3 +685,136 @@ test('isNonClaim and isMetaClaim', () => {
   assert.equal(A.isMetaClaim(st('You sleep poorly.')), false);
   assert.equal(A.isMetaClaim(st('You read Claude Shannon.')), true); // whole-word match; acceptable false positive
 });
+
+// ---------------------------------------------------------------- UI A: wrapped cards + review (large files)
+const CATS_L = ['work', 'health', 'finances', 'interests', 'location', 'personality'];
+const SENS_L = { health: 'health', finances: 'finances' };
+// ~190 fictional claims: stated, remembered, own guesses, model guesses, non-claims, meta claims, long statements.
+function largeFixture() {
+  const claims = [];
+  for (let i = 0; i < 190; i++) {
+    const cat = CATS_L[i % CATS_L.length];
+    const kind = i % 5; // 0 stated, 1 remembered, 2-3 own guess, 4 model guess
+    let statement = 'You enjoy fictional hobby number ' + i + '.';
+    if (i % 17 === 0) statement = 'Whether you own a boat is not established by the available information (' + i + ').';
+    else if (i % 19 === 0) statement = 'You ask me to rewrite fictional memo ' + i + '.';
+    else if (i % 23 === 0) statement = 'You use ChatGPT for fictional task ' + i + '.';
+    else if (i % 29 === 0) statement = 'You keep a very long fictional habit that goes on and on, with many words, to test the clamp. '.repeat(2) + i;
+    const base = {
+      category: cat, predicate: 'p' + i, object: 'object ' + i, statement, confidence: 0.3 + ((i * 7) % 70) / 100,
+      basis: kind === 0 ? 'stated' : kind === 1 ? 'remembered' : 'inferred',
+      assistants: [['chatgpt'], ['claude'], ['gemini'], ['chatgpt', 'claude']][i % 4],
+      sensitive: SENS_L[cat] || null, surprise: ((i * 13) % 100) / 100,
+      evidence: [{ source: kind === 4 ? 's9' : 's1', quote: 'Fictional quote ' + i + (i === 7 ? ' zebra' : ''), locator: 'l' + i, at: '2025-0' + (1 + (i % 9)) + '-01T00:00:00Z' }],
+      last_seen: '2025-0' + (1 + (i % 9)) + '-15T00:00:00Z',
+    };
+    claims.push(A.finalizeClaim(base));
+  }
+  return claims;
+}
+const SRC_L = [{ id: 's1', kind: 'prompt_response', assistant: 'chatgpt', label: 'a' }, { id: 's9', kind: 'export', assistant: 'chatgpt', label: 'b' }];
+
+test('cardPicks: never-said card skips non-claims, meta claims and the creepiest guess; ranked by creepiness', () => {
+  const claims = largeFixture();
+  const p = A.cardPicks(claims, SRC_L, []);
+  const creepiest = A.creepyPlan(claims, SRC_L, [])[0];
+  assert.equal(p.never.length, 3);
+  assert.equal(p.creepiestId, creepiest.claim.id);
+  for (const r of p.never) {
+    assert.ok(!A.isNonClaim(r.claim) && !A.isMetaClaim(r.claim));
+    assert.equal(A.isOwnGuess(r.claim, SRC_L), true);
+    assert.notEqual(r.claim.id, creepiest.claim.id);
+    assert.ok(r.reason.length > 0);
+  }
+  const scores = Array.from(p.never, (r) => r.score);
+  assert.deepEqual(scores, scores.slice().sort((a, b) => b - a));
+  // No other eligible own guess beats the third pick.
+  const ids = new Set(Array.from(p.never, (r) => r.claim.id));
+  for (const c of claims) {
+    if (ids.has(c.id) || c.id === creepiest.claim.id || A.isNonClaim(c) || A.isMetaClaim(c) || !A.isOwnGuess(c, SRC_L)) continue;
+    assert.ok(A.creepiness(c, claims, SRC_L).score <= scores[2]);
+  }
+});
+
+test('cardPicks: sure card is the top 5 by confidence without non-claims or meta claims', () => {
+  const claims = largeFixture();
+  const p = A.cardPicks(claims, SRC_L, []);
+  assert.equal(p.sure.length, 5);
+  assert.ok(p.sure.every((c) => !A.isNonClaim(c) && !A.isMetaClaim(c)));
+  const conf = Array.from(p.sure, (c) => c.confidence);
+  assert.deepEqual(conf, conf.slice().sort((a, b) => b - a));
+  const best = Math.max(...claims.filter((c) => !A.isNonClaim(c) && !A.isMetaClaim(c)).map((c) => c.confidence));
+  assert.equal(conf[0], best);
+  const noisy = [mk({ statement: 'Your age is unknown.', object: 'age', confidence: 1 }), mk({ statement: 'You use Claude daily.', object: 'cl', confidence: 0.99 }), mk({ statement: 'You live in Rome.', object: 'Rome', confidence: 0.5 })];
+  assert.deepEqual(Array.from(A.cardPicks(noisy, [], []).sure, (c) => c.object), ['Rome']);
+  assert.deepEqual(J(A.cardPicks([], [], [])), { never: [], sure: [], creepiestId: null });
+});
+
+test('creepyPlan: non-claims and meta claims never become the creepiest guess', () => {
+  const meta = own({ object: 'm', statement: 'You feel lonely when you ask me for help.', sensitive: 'health', surprise: 1 });
+  const non = own({ object: 'n', statement: 'Your health is not established.', sensitive: 'health', surprise: 1 });
+  const ok = own({ object: 'o', statement: 'You feel lonely at night.', sensitive: 'health', surprise: 0.6 });
+  assert.deepEqual(Array.from(A.creepyPlan([meta, non, ok], OWN, []), (p) => p.claim.object), ['o']);
+});
+
+test('statementSize steps down above 70 and 110 characters', () => {
+  assert.equal(A.statementSize(0), 22);
+  assert.equal(A.statementSize(70), 22);
+  assert.equal(A.statementSize(71), 19);
+  assert.equal(A.statementSize(110), 19);
+  assert.equal(A.statementSize(111), 17);
+});
+
+test('reviewList: every filter, alone and combined', () => {
+  const claims = largeFixture();
+  const all = (f) => A.reviewList(claims, SRC_L, f);
+  assert.equal(all({}).length, 190);
+  for (const b of ['stated', 'remembered']) assert.ok(all({ basis: b }).every((c) => c.basis === b) && all({ basis: b }).length > 0);
+  const ownL = all({ basis: 'own' }), modelL = all({ basis: 'model' }), inf = all({ basis: 'inferred' });
+  assert.ok(ownL.every((c) => A.isOwnGuess(c, SRC_L)) && ownL.length > 0);
+  assert.ok(modelL.every((c) => c.basis === 'inferred' && !A.isOwnGuess(c, SRC_L)) && modelL.length > 0);
+  assert.equal(ownL.length + modelL.length, inf.length);
+  assert.ok(all({ category: 'health' }).every((c) => c.category === 'health'));
+  assert.ok(all({ assistant: 'gemini' }).every((c) => c.assistants.includes('gemini')));
+  assert.ok(all({ sensitive: true }).every((c) => c.sensitive) && all({ sensitive: true }).length < 190);
+  const withV = claims.map((c, i) => (i < 10 ? Object.assign({}, c, { verdict: 'right' }) : c));
+  assert.equal(A.reviewList(withV, SRC_L, { unreviewed: true }).length, 180);
+  const combo = all({ basis: 'own', category: 'health', assistant: 'claude', sensitive: true });
+  assert.ok(combo.every((c) => A.isOwnGuess(c, SRC_L) && c.category === 'health' && c.assistants.includes('claude') && c.sensitive));
+});
+
+test('reviewList: search covers statement, object and evidence, case-insensitive', () => {
+  const claims = largeFixture();
+  const hit = A.reviewList(claims, SRC_L, { q: 'ZEBRA' });
+  assert.equal(hit.length, 1);
+  assert.equal(hit[0].object, 'object 7');
+  assert.equal(A.reviewList(claims, SRC_L, { q: 'object 101' })[0].object, 'object 101');
+  assert.ok(A.reviewList(claims, SRC_L, { q: 'boat' }).every((c) => /boat/.test(c.statement)));
+  assert.equal(A.reviewList(claims, SRC_L, { q: 'no such text anywhere' }).length, 0);
+  assert.equal(A.reviewList(claims, SRC_L, { q: 'zebra', category: 'finances' }).length, 0);
+});
+
+test('reviewList: sort orders', () => {
+  const claims = largeFixture();
+  const by = (sort) => A.reviewList(claims, SRC_L, { sort });
+  const conf = by('confidence').map((c) => c.confidence);
+  assert.deepEqual(conf, conf.slice().sort((a, b) => b - a));
+  const cat = by('category').map((c) => c.category);
+  assert.deepEqual(cat, cat.slice().sort());
+  const when = by('newest').map((c) => c.last_seen);
+  assert.deepEqual(when, when.slice().sort().reverse());
+  const sc = by('creepiness').map((c) => A.creepiness(c, claims, SRC_L).score);
+  assert.deepEqual(sc, sc.slice().sort((a, b) => b - a));
+  assert.equal(by('bogus').length, 190);
+  assert.equal(J(A.reviewDefaults()).sort, 'creepiness');
+});
+
+test('applyBulkVerdict sets, overwrites and clears without mutating the input', () => {
+  const v0 = { a: 'right', b: 'wrong' };
+  const v1 = A.applyBulkVerdict(v0, ['b', 'c'], 'outdated');
+  assert.deepEqual(J(v1), { a: 'right', b: 'outdated', c: 'outdated' });
+  assert.deepEqual(J(v0), { a: 'right', b: 'wrong' });
+  assert.deepEqual(J(A.applyBulkVerdict(v1, ['a', 'c', 'zzz'], null)), { b: 'outdated' });
+  assert.deepEqual(J(A.applyBulkVerdict(v1, ['a'], 'nonsense')), { b: 'outdated', c: 'outdated' });
+  assert.deepEqual(J(A.applyBulkVerdict(undefined, undefined, 'right')), {});
+});
