@@ -781,6 +781,14 @@ function fitScaleFor(overflowAt) {
   }
   return FIT_MIN;
 }
+// The exported dossier.json text. Used by Export JSON and Copy JSON, so both give the same file.
+function dossierJson(sources, claims, creepy, now) {
+  const flagged = creepy || {};
+  const out = (claims || []).map((c) => (flagged[c.id] ? Object.assign({}, c, { creepy: true }) : Object.assign({}, c)));
+  const at = (now || new Date()).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  return JSON.stringify({ format: 'aidossier/1', generated_at: at, sources: sources || [], claims: out, graph: buildGraph(out) }, null, 2);
+}
+
 // A statement that says nothing is known ("not established", "unknown"). See SPEC "UI update for large files".
 const NON_CLAIM_PHRASES = ['not established', 'not known', 'unknown', 'unclear', 'no reliable', 'no information',
   'cannot determine', 'can t determine', 'not mentioned', 'not enough', 'insufficient'];
@@ -924,7 +932,7 @@ function applyBulkVerdict(verdicts, ids, v) {
 const API = {
   isOwnGuess, guessCardPlan, creepiness, creepyPlan,
   normalize, claimKey, claimId, finalizeClaim, parsePromptReply, parseInput, mergeClaims, findContradictions,
-  buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant, isNonClaim, isMetaClaim, fitScaleFor, cardPicks, statementSize, reviewList, reviewDefaults, applyBulkVerdict, REVIEW_SORTS, drawnEdges, regionLabel, headerMode, ringScale,
+  buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant, isNonClaim, isMetaClaim, fitScaleFor, dossierJson, cardPicks, statementSize, reviewList, reviewDefaults, applyBulkVerdict, REVIEW_SORTS, drawnEdges, regionLabel, headerMode, ringScale,
 };
 globalThis.AIDossier = API;
 
@@ -1059,14 +1067,28 @@ function download(filename, blob) {
 }
 
 function exportDossier() {
-  const claims = state.claims.map((c) => (state.creepy[c.id] ? Object.assign({}, c, { creepy: true }) : Object.assign({}, c)));
-  const data = {
-    format: 'aidossier/1',
-    generated_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
-    sources: state.sources, claims, graph: buildGraph(claims),
+  download('dossier.json', new Blob([dossierJson(state.sources, state.claims, state.creepy)], { type: 'application/json' }));
+  toast('Download started: dossier.json. No file? Use Copy JSON instead.');
+}
+
+// Fallback for browsers and app panes that block downloads: put the same JSON on the clipboard.
+function copyDossier() {
+  const text = dossierJson(state.sources, state.claims, state.creepy);
+  const n = state.claims.length;
+  const done = () => toast('Copied ' + n + ' claims as JSON. Paste it into a file named dossier.json.');
+  const fallback = () => {
+    const ta = h('textarea', { class: 'sr-only', 'aria-hidden': 'true' }, text);
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    if (ok) done(); else toast('Copy failed. Your browser blocked the clipboard.', true);
   };
-  download('dossier.json', new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-  toast('dossier.json saved with your verdicts.');
+  try {
+    if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  } catch (e) { fallback(); }
 }
 
 // ---------------------------------------------------------------- shared components
@@ -1138,12 +1160,13 @@ function renderHeader(has) {
   lastHeaderMode = mode.menu + '|' + mode.caseno;
   const addBtn = (cls) => h('button', { type: 'button', class: cls, role: mode.menu ? 'menuitem' : null, onclick: () => { menuOpen = false; go('add'); } }, '+ Add reply');
   const expBtn = (cls) => h('button', { type: 'button', class: cls, role: mode.menu ? 'menuitem' : null, 'aria-label': 'Export dossier.json', onclick: () => { menuOpen = false; exportDossier(); } }, 'Export JSON');
+  const copyBtn = (cls) => h('button', { type: 'button', class: cls, role: mode.menu ? 'menuitem' : null, 'aria-label': 'Copy dossier JSON to the clipboard', onclick: () => { menuOpen = false; copyDossier(); } }, 'Copy JSON');
   let actions = null;
-  if (has && !mode.menu) actions = h('div', { class: 'top__actions' }, addBtn('btn btn--ghost btn--sm'), expBtn('btn btn--ghost btn--sm'));
+  if (has && !mode.menu) actions = h('div', { class: 'top__actions' }, addBtn('btn btn--ghost btn--sm'), expBtn('btn btn--ghost btn--sm'), copyBtn('btn btn--ghost btn--sm'));
   else if (has) {
     const btn = h('button', { type: 'button', class: 'btn btn--ghost btn--sm top__more', 'aria-label': 'More actions', 'aria-haspopup': 'menu', 'aria-expanded': String(menuOpen), onclick: () => { menuOpen = !menuOpen; renderHeader(has); } }, '\u22ef');
     actions = h('div', { class: 'top__actions top__actions--menu' }, btn,
-      menuOpen ? h('div', { class: 'top__menu', role: 'menu' }, addBtn('top__item'), expBtn('top__item')) : null);
+      menuOpen ? h('div', { class: 'top__menu', role: 'menu' }, addBtn('top__item'), expBtn('top__item'), copyBtn('top__item')) : null);
   }
   const nav = has ? h('nav', { class: 'tabs', 'aria-label': 'Views' },
     TABS.map(([id, label]) => h('button', {

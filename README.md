@@ -57,6 +57,19 @@ To see an example first, click **Try the demo** on the page. The demo uses a fic
 
 Do step 3 and step 4 for more than one AI. Then see "Which AI knows you best".
 
+### 5. Save your file
+
+The page keeps nothing after you close it. To keep your claims and your verdicts:
+
+1. Click **Export JSON**. Your browser saves `dossier.json`.
+2. If no file appears (some browsers and app panes block downloads), click **Copy JSON**. Then paste the text into a file named `dossier.json`. On macOS, run this command in a terminal:
+
+   ```bash
+   LANG=en_US.UTF-8 pbpaste > dossier.json
+   ```
+
+To open the file again, drop `dossier.json` on the page, or run `python3 -m aidossier report dossier.json --open`.
+
 The page accepts the JSON in a Markdown code fence, with text before or after it. It also accepts a bare list of claims.
 
 > At launch, the same app will also be online at <https://dianashen.github.io/ai-dossier/>. It runs fully in your browser, the same as the local app.

@@ -924,3 +924,18 @@ test('fitScaleFor: largest 5% step that fits, floor 0.75', () => {
   assert.equal(A.fitScaleFor((s) => s > 0.81), 0.8);
   assert.equal(A.fitScaleFor(() => true), 0.75);
 });
+
+test('dossierJson: valid aidossier/1, creepy flags, graph, and readable back by parseInput', () => {
+  const src = [{ id: 's1', kind: 'prompt_response', assistant: 'claude', label: 'claude.json', item_count: 2 }];
+  const a = A.finalizeClaim({ category: 'location', predicate: 'lives_in', object: 'Lisbon', statement: 'You live in Lisbon.', confidence: 0.9, basis: 'stated', assistants: ['claude'], evidence: [] });
+  const b = A.finalizeClaim({ category: 'health', predicate: 'sleeps', object: 'badly', statement: 'You sleep badly.', confidence: 0.6, basis: 'inferred', sensitive: 'health', assistants: ['claude'], evidence: [] });
+  const text = A.dossierJson(src, [a, b], { [b.id]: true }, new Date('2026-12-01T10:00:00.123Z'));
+  const d = JSON.parse(text);
+  assert.equal(d.format, 'aidossier/1');
+  assert.equal(d.generated_at, '2026-12-01T10:00:00Z');
+  assert.equal(d.claims.length, 2);
+  assert.equal(d.claims.find((c) => c.id === b.id).creepy, true);
+  assert.equal('creepy' in d.claims.find((c) => c.id === a.id), false);
+  assert.ok(d.graph.nodes.length >= 3);
+  assert.equal(a.creepy, undefined); // input claims are not mutated
+});
