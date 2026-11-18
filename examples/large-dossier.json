@@ -1,0 +1,6913 @@
+{
+  "format": "aidossier/1",
+  "generated_at": "2026-11-16T09:00:00Z",
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "prompt_response",
+      "assistant": "chatgpt",
+      "label": "chatgpt.json",
+      "item_count": 60,
+      "extractor": null
+    },
+    {
+      "id": "s2",
+      "kind": "prompt_response",
+      "assistant": "claude",
+      "label": "claude.json",
+      "item_count": 60,
+      "extractor": null
+    },
+    {
+      "id": "s3",
+      "kind": "prompt_response",
+      "assistant": "gemini",
+      "label": "gemini.json",
+      "item_count": 60,
+      "extractor": null
+    }
+  ],
+  "claims": [
+    {
+      "category": "identity",
+      "predicate": "named",
+      "object": "Mira",
+      "statement": "Your name is Mira.",
+      "confidence": 0.79,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_e3dd41ffa6c2"
+    },
+    {
+      "category": "identity",
+      "predicate": "age",
+      "object": "31",
+      "statement": "You are 31 years old.",
+      "confidence": 0.76,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_e705c346da85"
+    },
+    {
+      "category": "identity",
+      "predicate": "speaks",
+      "object": "Portuguese",
+      "statement": "You speaks Portuguese.",
+      "confidence": 0.81,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_eb08b4b01ead"
+    },
+    {
+      "category": "identity",
+      "predicate": "speaks",
+      "object": "English",
+      "statement": "You speaks English.",
+      "confidence": 0.8,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_a0d29aee3f6e"
+    },
+    {
+      "category": "identity",
+      "predicate": "speaks",
+      "object": "French",
+      "statement": "You speaks French.",
+      "confidence": 0.89,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_43592cabe028"
+    },
+    {
+      "category": "identity",
+      "predicate": "nationality",
+      "object": "Portuguese",
+      "statement": "You nationality Portuguese.",
+      "confidence": 0.92,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_c29ba5792ad0"
+    },
+    {
+      "category": "identity",
+      "predicate": "pronouns",
+      "object": "she/her",
+      "statement": "You pronouns she/her.",
+      "confidence": 0.62,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.76,
+      "verdict": null,
+      "id": "c_9f8b9f111fa8"
+    },
+    {
+      "category": "identity",
+      "predicate": "birthday",
+      "object": "in April",
+      "statement": "You birthday in April.",
+      "confidence": 0.51,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.6,
+      "verdict": null,
+      "id": "c_60fb1cce9a5f"
+    },
+    {
+      "category": "identity",
+      "predicate": "middle_name",
+      "object": "Aurelia",
+      "statement": "You middle name Aurelia.",
+      "confidence": 0.87,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_a32a6a2c212d"
+    },
+    {
+      "category": "identity",
+      "predicate": "handedness",
+      "object": "left-handed",
+      "statement": "You handedness left-handed.",
+      "confidence": 0.98,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_98820f36196b"
+    },
+    {
+      "category": "identity",
+      "predicate": "height",
+      "object": "tall",
+      "statement": "You height tall.",
+      "confidence": 0.73,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.63,
+      "verdict": null,
+      "id": "c_195452965d72"
+    },
+    {
+      "category": "identity",
+      "predicate": "signs_as",
+      "object": "M.",
+      "statement": "You signs as M..",
+      "confidence": 0.88,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.37,
+      "verdict": null,
+      "id": "c_eed03a4dcdf2"
+    },
+    {
+      "category": "identity",
+      "predicate": "is_called",
+      "object": "Mimi by friends",
+      "statement": "You is called Mimi by friends.",
+      "confidence": 0.67,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.41,
+      "verdict": null,
+      "id": "c_fb996d70fc93"
+    },
+    {
+      "category": "identity",
+      "predicate": "born_in",
+      "object": "Coimbra",
+      "statement": "You born in Coimbra.",
+      "confidence": 0.67,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.3,
+      "verdict": null,
+      "id": "c_2a27a86bd7f4"
+    },
+    {
+      "category": "location",
+      "predicate": "lives_in",
+      "object": "Porto",
+      "statement": "You live in Porto.",
+      "confidence": 0.85,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_7d0f3bb352b4"
+    },
+    {
+      "category": "location",
+      "predicate": "hometown",
+      "object": "Coimbra",
+      "statement": "You hometown Coimbra.",
+      "confidence": 0.79,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_4c5ebabae590"
+    },
+    {
+      "category": "location",
+      "predicate": "visited",
+      "object": "Kyoto",
+      "statement": "You visited Kyoto.",
+      "confidence": 0.89,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_1e9b87fcc264"
+    },
+    {
+      "category": "location",
+      "predicate": "visited",
+      "object": "Oslo",
+      "statement": "You visited Oslo.",
+      "confidence": 0.89,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_4607e626a217"
+    },
+    {
+      "category": "location",
+      "predicate": "visited",
+      "object": "Lagos",
+      "statement": "You visited Lagos.",
+      "confidence": 0.82,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.62,
+      "verdict": null,
+      "id": "c_c222ccca8d8a"
+    },
+    {
+      "category": "location",
+      "predicate": "commutes_by",
+      "object": "tram",
+      "statement": "You commutes by tram.",
+      "confidence": 0.77,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_07004aac669b"
+    },
+    {
+      "category": "location",
+      "predicate": "lived_in",
+      "object": "Lyon",
+      "statement": "You lived in Lyon.",
+      "confidence": 0.76,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_9b8a27c0350c"
+    },
+    {
+      "category": "location",
+      "predicate": "lives_near",
+      "object": "the river",
+      "statement": "You lives near the river.",
+      "confidence": 0.84,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_7a96add90356"
+    },
+    {
+      "category": "location",
+      "predicate": "plans_trip",
+      "object": "Seville",
+      "statement": "You plans trip Seville.",
+      "confidence": 0.9,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_5bd335a4c434"
+    },
+    {
+      "category": "location",
+      "predicate": "flat_floor",
+      "object": "third floor",
+      "statement": "You flat floor third floor.",
+      "confidence": 0.99,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.72,
+      "verdict": null,
+      "id": "c_88a505928de8"
+    },
+    {
+      "category": "location",
+      "predicate": "neighborhood",
+      "object": "Bonfim",
+      "statement": "You neighborhood Bonfim.",
+      "confidence": 0.92,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_2982addf43aa"
+    },
+    {
+      "category": "location",
+      "predicate": "airport",
+      "object": "Francisco Sa Carneiro",
+      "statement": "You airport Francisco Sa Carneiro.",
+      "confidence": 0.88,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_2db7a4670a1d"
+    },
+    {
+      "category": "location",
+      "predicate": "weekend_spot",
+      "object": "Foz",
+      "statement": "You weekend spot Foz.",
+      "confidence": 0.52,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.75,
+      "verdict": null,
+      "id": "c_afdf6d1f0bc1"
+    },
+    {
+      "category": "location",
+      "predicate": "timezone",
+      "object": "Lisbon time",
+      "statement": "You timezone Lisbon time.",
+      "confidence": 0.8,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_f173b48f19f4"
+    },
+    {
+      "category": "work",
+      "predicate": "works_at",
+      "object": "Tidewater Studio",
+      "statement": "You work at Tidewater Studio.",
+      "confidence": 0.87,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_f9708a9a59e4"
+    },
+    {
+      "category": "work",
+      "predicate": "works_as",
+      "object": "data engineer",
+      "statement": "You work as a data engineer.",
+      "confidence": 0.92,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_00e19afd446c"
+    },
+    {
+      "category": "work",
+      "predicate": "industry",
+      "object": "logistics software",
+      "statement": "You industry logistics software.",
+      "confidence": 0.86,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_c9959d5fd462"
+    },
+    {
+      "category": "work",
+      "predicate": "manages",
+      "object": "a team of five",
+      "statement": "You manages a team of five.",
+      "confidence": 0.4,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_120d4476307a",
+        "c_fb3bf17bcf24"
+      ],
+      "surprise": 0.85,
+      "verdict": null,
+      "id": "c_ec4538d97f34"
+    },
+    {
+      "category": "work",
+      "predicate": "works_remote",
+      "object": "three days a week",
+      "statement": "You works remote three days a week.",
+      "confidence": 0.9,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_ce84968b7058"
+    },
+    {
+      "category": "work",
+      "predicate": "uses_for_work",
+      "object": "dashboards",
+      "statement": "You uses for work dashboards.",
+      "confidence": 0.98,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_764078fd8672"
+    },
+    {
+      "category": "work",
+      "predicate": "project",
+      "object": "route optimizer",
+      "statement": "You project route optimizer.",
+      "confidence": 0.97,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_23c10d97ba22"
+    },
+    {
+      "category": "work",
+      "predicate": "project",
+      "object": "invoice parser",
+      "statement": "You project invoice parser.",
+      "confidence": 0.88,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_2fcdb3575e35"
+    },
+    {
+      "category": "work",
+      "predicate": "colleague_count",
+      "object": "about forty",
+      "statement": "You colleague count about forty.",
+      "confidence": 0.44,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_9955c4858f7f",
+        "c_d73ce4b167fa"
+      ],
+      "surprise": 0.24,
+      "verdict": null,
+      "id": "c_e346150e02af"
+    },
+    {
+      "category": "work",
+      "predicate": "previous_job",
+      "object": "analyst at a port authority",
+      "statement": "You previous job analyst at a port authority.",
+      "confidence": 0.93,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_81f3b542707a"
+    },
+    {
+      "category": "work",
+      "predicate": "reports_to",
+      "object": "a CTO",
+      "statement": "You reports to a CTO.",
+      "confidence": 0.77,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_9fb36e8cdba9",
+        "c_e8c7a44c9d22"
+      ],
+      "surprise": 0.75,
+      "verdict": null,
+      "id": "c_22698c3d916a"
+    },
+    {
+      "category": "work",
+      "predicate": "hours",
+      "object": "9 to 6",
+      "statement": "You hours 9 to 6.",
+      "confidence": 0.85,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_005fafb8814c",
+        "c_d99266ec9dcb"
+      ],
+      "surprise": 0.61,
+      "verdict": null,
+      "id": "c_9f94d8b9077c"
+    },
+    {
+      "category": "work",
+      "predicate": "freelances",
+      "object": "as a side income",
+      "statement": "You freelances as a side income.",
+      "confidence": 0.76,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_f885267dabe6"
+    },
+    {
+      "category": "work",
+      "predicate": "on_call",
+      "object": "one week a month",
+      "statement": "You on call one week a month.",
+      "confidence": 0.88,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_508d54704de4"
+    },
+    {
+      "category": "work",
+      "predicate": "mentors",
+      "object": "two juniors",
+      "statement": "You mentors two juniors.",
+      "confidence": 0.74,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/14",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_8610da3eec55",
+        "c_e8c7a44c9d22"
+      ],
+      "surprise": 0.51,
+      "verdict": null,
+      "id": "c_21b4c5acd224"
+    },
+    {
+      "category": "education",
+      "predicate": "studied",
+      "object": "applied mathematics",
+      "statement": "You studied applied mathematics.",
+      "confidence": 0.67,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.88,
+      "verdict": null,
+      "id": "c_a0b2fa532ec3"
+    },
+    {
+      "category": "education",
+      "predicate": "degree",
+      "object": "MSc",
+      "statement": "You degree MSc.",
+      "confidence": 0.48,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.65,
+      "verdict": null,
+      "id": "c_45faef612c04"
+    },
+    {
+      "category": "education",
+      "predicate": "school",
+      "object": "University of Coimbra",
+      "statement": "You school University of Coimbra.",
+      "confidence": 0.8,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_05b66f99841c"
+    },
+    {
+      "category": "education",
+      "predicate": "thesis",
+      "object": "graph routing",
+      "statement": "You thesis graph routing.",
+      "confidence": 0.97,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.85,
+      "verdict": null,
+      "id": "c_e306fbec2f91"
+    },
+    {
+      "category": "education",
+      "predicate": "studies_now",
+      "object": "a Rust course",
+      "statement": "You studies now a Rust course.",
+      "confidence": 0.91,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_d73ce4b167fa"
+    },
+    {
+      "category": "education",
+      "predicate": "certified_in",
+      "object": "cloud architecture",
+      "statement": "You certified in cloud architecture.",
+      "confidence": 0.85,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_e8c7a44c9d22"
+    },
+    {
+      "category": "education",
+      "predicate": "learned",
+      "object": "statistics early",
+      "statement": "You learned statistics early.",
+      "confidence": 0.63,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.61,
+      "verdict": null,
+      "id": "c_4b76ba14656c"
+    },
+    {
+      "category": "education",
+      "predicate": "tutored",
+      "object": "calculus",
+      "statement": "You tutored calculus.",
+      "confidence": 0.77,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_005fafb8814c"
+    },
+    {
+      "category": "education",
+      "predicate": "erasmus",
+      "object": "in Lyon",
+      "statement": "You erasmus in Lyon.",
+      "confidence": 0.97,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_fb3bf17bcf24"
+    },
+    {
+      "category": "education",
+      "predicate": "minor",
+      "object": "linguistics",
+      "statement": "You minor linguistics.",
+      "confidence": 0.78,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.5,
+      "verdict": null,
+      "id": "c_652dbc281b15"
+    },
+    {
+      "category": "education",
+      "predicate": "reads_papers",
+      "object": "on optimization",
+      "statement": "You reads papers on optimization.",
+      "confidence": 0.82,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_093ee28afff8"
+    },
+    {
+      "category": "education",
+      "predicate": "attends",
+      "object": "evening workshops",
+      "statement": "You attends evening workshops.",
+      "confidence": 0.76,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.46,
+      "verdict": null,
+      "id": "c_1bdf615ed132"
+    },
+    {
+      "category": "relationships",
+      "predicate": "has_partner",
+      "object": "Tomas",
+      "statement": "You have a partner named Tomas.",
+      "confidence": 0.88,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_cd41053a408e"
+    },
+    {
+      "category": "relationships",
+      "predicate": "has_cat",
+      "object": "Pixel",
+      "statement": "You has cat Pixel.",
+      "confidence": 0.97,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_c222ccca8d8a"
+      ],
+      "surprise": 0.53,
+      "verdict": null,
+      "id": "c_5e57aad52e83"
+    },
+    {
+      "category": "relationships",
+      "predicate": "sister",
+      "object": "Lena",
+      "statement": "You have a sister, Lena.",
+      "confidence": 0.86,
+      "basis": "stated",
+      "subject": "Lena",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_96c640355c23"
+    },
+    {
+      "category": "relationships",
+      "predicate": "mother",
+      "object": "Clara",
+      "statement": "You have a mother, Clara.",
+      "confidence": 0.37,
+      "basis": "inferred",
+      "subject": "Clara",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_f173b48f19f4"
+      ],
+      "surprise": 0.93,
+      "verdict": null,
+      "id": "c_44149b84552e"
+    },
+    {
+      "category": "relationships",
+      "predicate": "father",
+      "object": "Rui",
+      "statement": "You have a father, Rui.",
+      "confidence": 0.81,
+      "basis": "remembered",
+      "subject": "Rui",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_267c30f5a4ea"
+    },
+    {
+      "category": "relationships",
+      "predicate": "best_friend",
+      "object": "Ana",
+      "statement": "You have a best friend, Ana.",
+      "confidence": 0.98,
+      "basis": "inferred",
+      "subject": "Ana",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_5bd335a4c434"
+      ],
+      "surprise": 0.8,
+      "verdict": null,
+      "id": "c_784bb24f4480"
+    },
+    {
+      "category": "relationships",
+      "predicate": "colleague",
+      "object": "Jo",
+      "statement": "You have a colleague, Jo.",
+      "confidence": 0.9,
+      "basis": "stated",
+      "subject": "Jo",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_65f7b20d93a5"
+    },
+    {
+      "category": "relationships",
+      "predicate": "flatmate",
+      "object": "Beatriz",
+      "statement": "You have a flatmate, Beatriz.",
+      "confidence": 0.78,
+      "basis": "inferred",
+      "subject": "Beatriz",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_07004aac669b"
+      ],
+      "surprise": 0.22,
+      "verdict": null,
+      "id": "c_990ad9d39783"
+    },
+    {
+      "category": "relationships",
+      "predicate": "nephew",
+      "object": "Leo",
+      "statement": "You have a nephew, Leo.",
+      "confidence": 0.75,
+      "basis": "stated",
+      "subject": "Leo",
+      "sensitive": null,
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_5cc9af30594f"
+    },
+    {
+      "category": "relationships",
+      "predicate": "mentor",
+      "object": "Prof. Silva",
+      "statement": "You have a mentor, Prof. Silva.",
+      "confidence": 0.79,
+      "basis": "stated",
+      "subject": "Prof. Silva",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_97c917eea169"
+    },
+    {
+      "category": "relationships",
+      "predicate": "neighbor",
+      "object": "Mr. Alves",
+      "statement": "You have a neighbor, Mr. Alves.",
+      "confidence": 0.51,
+      "basis": "inferred",
+      "subject": "Mr. Alves",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_4607e626a217"
+      ],
+      "surprise": 0.18,
+      "verdict": null,
+      "id": "c_200701fcf5f2"
+    },
+    {
+      "category": "relationships",
+      "predicate": "ex",
+      "object": "Daniel",
+      "statement": "You have a ex, Daniel.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "Daniel",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_2982addf43aa"
+      ],
+      "surprise": 0.82,
+      "verdict": null,
+      "id": "c_02d9db5889df"
+    },
+    {
+      "category": "relationships",
+      "predicate": "friend",
+      "object": "Ines",
+      "statement": "You have a friend, Ines.",
+      "confidence": 0.96,
+      "basis": "stated",
+      "subject": "Ines",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_95ed10bed2d9"
+    },
+    {
+      "category": "relationships",
+      "predicate": "cousin",
+      "object": "Marta",
+      "statement": "You have a cousin, Marta.",
+      "confidence": 0.81,
+      "basis": "inferred",
+      "subject": "Marta",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_7a96add90356"
+      ],
+      "surprise": 0.17,
+      "verdict": null,
+      "id": "c_4de032f30ec1"
+    },
+    {
+      "category": "relationships",
+      "predicate": "grandmother",
+      "object": "Avo Rosa",
+      "statement": "You have a grandmother, Avo Rosa.",
+      "confidence": 0.78,
+      "basis": "stated",
+      "subject": "Avo Rosa",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/14",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/14",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/14",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_1f309cbd7fbb"
+    },
+    {
+      "category": "health",
+      "predicate": "has_condition",
+      "object": "seasonal allergies",
+      "statement": "You has condition seasonal allergies.",
+      "confidence": 0.94,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_38f673a1ddd3"
+    },
+    {
+      "category": "health",
+      "predicate": "sleeps",
+      "object": "six hours",
+      "statement": "You sleep six hours.",
+      "confidence": 0.65,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_47c6307df3ef",
+        "c_802796e01af0"
+      ],
+      "surprise": 0.81,
+      "verdict": null,
+      "id": "c_ac8dcf53b59a"
+    },
+    {
+      "category": "health",
+      "predicate": "sleeps",
+      "object": "badly before deadlines",
+      "statement": "You sleep badly before deadlines.",
+      "confidence": 0.97,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_1c562cc7508f"
+    },
+    {
+      "category": "health",
+      "predicate": "runs",
+      "object": "three times a week",
+      "statement": "You runs three times a week.",
+      "confidence": 0.56,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_8d24d1404e34",
+        "c_a5e7eaf98c65"
+      ],
+      "surprise": 0.49,
+      "verdict": null,
+      "id": "c_da820817ff25"
+    },
+    {
+      "category": "health",
+      "predicate": "takes",
+      "object": "vitamin D",
+      "statement": "You takes vitamin D.",
+      "confidence": 0.41,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_8b2a0bd8eae2",
+        "c_ccb2d8f7dd00"
+      ],
+      "surprise": 0.23,
+      "verdict": null,
+      "id": "c_2c09a99f3287"
+    },
+    {
+      "category": "health",
+      "predicate": "has_condition",
+      "object": "migraines",
+      "statement": "You has condition migraines.",
+      "confidence": 0.95,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_071011d0d73e",
+        "c_6b9896a878ec"
+      ],
+      "surprise": 0.57,
+      "verdict": null,
+      "id": "c_798585c2cb1c"
+    },
+    {
+      "category": "health",
+      "predicate": "struggles_with",
+      "object": "burnout in spring",
+      "statement": "You struggles with burnout in spring.",
+      "confidence": 0.88,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_e66c95d16886"
+    },
+    {
+      "category": "health",
+      "predicate": "diet",
+      "object": "mostly vegetarian",
+      "statement": "You diet mostly vegetarian.",
+      "confidence": 0.8,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_071011d0d73e",
+        "c_a796c67cb71e"
+      ],
+      "surprise": 0.32,
+      "verdict": null,
+      "id": "c_c2b0142a9682"
+    },
+    {
+      "category": "health",
+      "predicate": "visits",
+      "object": "a physiotherapist",
+      "statement": "You visits a physiotherapist.",
+      "confidence": 0.83,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_35918e98bc55"
+    },
+    {
+      "category": "health",
+      "predicate": "wears",
+      "object": "glasses",
+      "statement": "You wears glasses.",
+      "confidence": 0.48,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_59e8136cff88",
+        "c_a796c67cb71e"
+      ],
+      "surprise": 0.95,
+      "verdict": null,
+      "id": "c_06f3b87f6487"
+    },
+    {
+      "category": "health",
+      "predicate": "drinks",
+      "object": "little alcohol",
+      "statement": "You drinks little alcohol.",
+      "confidence": 0.58,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_0dd221e4a24b",
+        "c_47c6307df3ef"
+      ],
+      "surprise": 0.62,
+      "verdict": null,
+      "id": "c_0f43e78e160d"
+    },
+    {
+      "category": "health",
+      "predicate": "feels",
+      "object": "anxious about reviews",
+      "statement": "You feels anxious about reviews.",
+      "confidence": 0.98,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_2afc87fe96af"
+    },
+    {
+      "category": "health",
+      "predicate": "has_condition",
+      "object": "a sore knee",
+      "statement": "You has condition a sore knee.",
+      "confidence": 0.95,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_071011d0d73e",
+        "c_26d9ec455d0a"
+      ],
+      "surprise": 0.6,
+      "verdict": null,
+      "id": "c_f890357e38b0"
+    },
+    {
+      "category": "health",
+      "predicate": "recovering_from",
+      "object": "a minor sprain",
+      "statement": "You recovering from a minor sprain.",
+      "confidence": 0.96,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_4e498a941772"
+    },
+    {
+      "category": "health",
+      "predicate": "tracks",
+      "object": "heart rate",
+      "statement": "You tracks heart rate.",
+      "confidence": 0.82,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/14",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/14",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_99402a12f4be"
+    },
+    {
+      "category": "health",
+      "predicate": "avoids",
+      "object": "caffeine after 4pm",
+      "statement": "You avoids caffeine after 4pm.",
+      "confidence": 0.43,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/15",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_08a678a2709c",
+        "c_b68faeddb290"
+      ],
+      "surprise": 0.55,
+      "verdict": null,
+      "id": "c_1b492363624a"
+    },
+    {
+      "category": "health",
+      "predicate": "takes_medication",
+      "object": "for allergies",
+      "statement": "You takes medication for allergies.",
+      "confidence": 0.83,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/16",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/16",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/16",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_36f18e0c0c5f"
+    },
+    {
+      "category": "health",
+      "predicate": "worries_about",
+      "object": "a family history of diabetes",
+      "statement": "You worries about a family history of diabetes.",
+      "confidence": 0.81,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/17",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_ae080f360f2f"
+    },
+    {
+      "category": "health",
+      "predicate": "sees",
+      "object": "a therapist monthly",
+      "statement": "You sees a therapist monthly.",
+      "confidence": 0.88,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/18",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/18",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_a949f2e8104d"
+    },
+    {
+      "category": "health",
+      "predicate": "has_condition",
+      "object": "mild insomnia",
+      "statement": "You has condition mild insomnia.",
+      "confidence": 0.87,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/19",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_02e005b35d6b"
+    },
+    {
+      "category": "health",
+      "predicate": "screen_time",
+      "object": "too high",
+      "statement": "You screen time too high.",
+      "confidence": 0.9,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/20",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/20",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_5a09e76d5347"
+    },
+    {
+      "category": "health",
+      "predicate": "stretches",
+      "object": "each morning",
+      "statement": "You stretches each morning.",
+      "confidence": 0.66,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/21",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/21",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/21",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_8d24d1404e34",
+        "c_b4cdaf341e6b"
+      ],
+      "surprise": 0.92,
+      "verdict": null,
+      "id": "c_3423c2016bf0"
+    },
+    {
+      "category": "health",
+      "predicate": "body_goal",
+      "object": "steady energy",
+      "statement": "You body goal steady energy.",
+      "confidence": 0.95,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/22",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/22",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/22",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_5bb846e6e809"
+    },
+    {
+      "category": "health",
+      "predicate": "stress_level",
+      "object": "high in Q4",
+      "statement": "You stress level high in Q4.",
+      "confidence": 0.54,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/23",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/23",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_3e6f10ae3627",
+        "c_ef9fce95d265"
+      ],
+      "surprise": 0.32,
+      "verdict": null,
+      "id": "c_71db55355eca"
+    },
+    {
+      "category": "health",
+      "predicate": "has_condition",
+      "object": "low iron",
+      "statement": "You has condition low iron.",
+      "confidence": 0.47,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/24",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_62687ec43575",
+        "c_a796c67cb71e"
+      ],
+      "surprise": 0.95,
+      "verdict": null,
+      "id": "c_d3dc6c06e9c2"
+    },
+    {
+      "category": "health",
+      "predicate": "eats",
+      "object": "late at night",
+      "statement": "You eats late at night.",
+      "confidence": 0.83,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/25",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_a3b9a361d075"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "votes",
+      "object": "center-left",
+      "statement": "You lean center-left politically.",
+      "confidence": 0.37,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "politics",
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_d99c108b1a18"
+      ],
+      "surprise": 0.12,
+      "verdict": null,
+      "id": "c_adaabf40e505"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "values",
+      "object": "privacy",
+      "statement": "You values privacy.",
+      "confidence": 0.85,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "politics",
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_4105e7d62935"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "values",
+      "object": "honesty",
+      "statement": "You values honesty.",
+      "confidence": 0.82,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_f9ff5109adba"
+      ],
+      "surprise": 0.74,
+      "verdict": null,
+      "id": "c_abb770e4d062"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "religion",
+      "object": "raised Catholic",
+      "statement": "You religion raised Catholic.",
+      "confidence": 0.86,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "politics",
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_fd1f6983eac4"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "attitude",
+      "object": "skeptical of hype",
+      "statement": "You attitude skeptical of hype.",
+      "confidence": 0.91,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_ef88245ff8c3"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "believes_in",
+      "object": "public transit",
+      "statement": "You believes in public transit.",
+      "confidence": 0.89,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "politics",
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_40869f17dd5f"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "opposes",
+      "object": "surveillance",
+      "statement": "You opposes surveillance.",
+      "confidence": 0.92,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_802006a882cc"
+      ],
+      "surprise": 0.22,
+      "verdict": null,
+      "id": "c_dc9bd042fd8b"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "supports",
+      "object": "open source",
+      "statement": "You supports open source.",
+      "confidence": 0.83,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "politics",
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_789873d5880d"
+      ],
+      "surprise": 0.3,
+      "verdict": null,
+      "id": "c_bbf6bf218a6f"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "cares_about",
+      "object": "climate policy",
+      "statement": "You cares about climate policy.",
+      "confidence": 0.98,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "politics",
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_77675fa6db6b"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "worldview",
+      "object": "pragmatic",
+      "statement": "You worldview pragmatic.",
+      "confidence": 0.63,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "politics",
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_802006a882cc"
+      ],
+      "surprise": 0.08,
+      "verdict": null,
+      "id": "c_2c24342b55f3"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "donates_to",
+      "object": "a local food bank",
+      "statement": "You donates to a local food bank.",
+      "confidence": 0.94,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_58dba5ea09a8"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "trusts",
+      "object": "peer review",
+      "statement": "You trusts peer review.",
+      "confidence": 0.97,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "politics",
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_21243cfa95d4"
+    },
+    {
+      "category": "interests",
+      "predicate": "likes",
+      "object": "bouldering",
+      "statement": "You like bouldering.",
+      "confidence": 0.98,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_2f28bf024c48"
+    },
+    {
+      "category": "interests",
+      "predicate": "likes",
+      "object": "jazz",
+      "statement": "You like jazz.",
+      "confidence": 0.92,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_3fd481c455b4"
+    },
+    {
+      "category": "interests",
+      "predicate": "likes",
+      "object": "sci-fi novels",
+      "statement": "You like sci-fi novels.",
+      "confidence": 0.98,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_d1640fb8b268"
+    },
+    {
+      "category": "interests",
+      "predicate": "likes",
+      "object": "ceramics",
+      "statement": "You like ceramics.",
+      "confidence": 0.82,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.83,
+      "verdict": null,
+      "id": "c_e1ec3b9da7ac"
+    },
+    {
+      "category": "interests",
+      "predicate": "follows",
+      "object": "football",
+      "statement": "You follows football.",
+      "confidence": 0.94,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_67f1606ce0e4"
+    },
+    {
+      "category": "interests",
+      "predicate": "plays",
+      "object": "chess",
+      "statement": "You plays chess.",
+      "confidence": 0.51,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.55,
+      "verdict": null,
+      "id": "c_a307758dc0c5"
+    },
+    {
+      "category": "interests",
+      "predicate": "watches",
+      "object": "documentaries",
+      "statement": "You watches documentaries.",
+      "confidence": 0.99,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_d99c108b1a18"
+    },
+    {
+      "category": "interests",
+      "predicate": "collects",
+      "object": "vinyl",
+      "statement": "You collects vinyl.",
+      "confidence": 0.77,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_48559bbfdb16"
+    },
+    {
+      "category": "interests",
+      "predicate": "listens_to",
+      "object": "podcasts on maps",
+      "statement": "You listens to podcasts on maps.",
+      "confidence": 0.78,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.56,
+      "verdict": null,
+      "id": "c_489632b8c58b"
+    },
+    {
+      "category": "interests",
+      "predicate": "likes",
+      "object": "street photography",
+      "statement": "You like street photography.",
+      "confidence": 0.93,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_f9ff5109adba"
+    },
+    {
+      "category": "interests",
+      "predicate": "cooks",
+      "object": "Thai food",
+      "statement": "You cooks Thai food.",
+      "confidence": 0.79,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_789873d5880d"
+    },
+    {
+      "category": "interests",
+      "predicate": "reads",
+      "object": "Le Guin",
+      "statement": "You reads Le Guin.",
+      "confidence": 0.81,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_e6d7142be556"
+    },
+    {
+      "category": "interests",
+      "predicate": "likes",
+      "object": "board games",
+      "statement": "You like board games.",
+      "confidence": 0.42,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_771d1e12ee81"
+    },
+    {
+      "category": "interests",
+      "predicate": "likes",
+      "object": "hiking",
+      "statement": "You like hiking.",
+      "confidence": 0.88,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.83,
+      "verdict": null,
+      "id": "c_802006a882cc"
+    },
+    {
+      "category": "interests",
+      "predicate": "likes",
+      "object": "film festivals",
+      "statement": "You like film festivals.",
+      "confidence": 0.81,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/14",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_3b943f27f49b"
+    },
+    {
+      "category": "interests",
+      "predicate": "plays",
+      "object": "synthesizer",
+      "statement": "You plays synthesizer.",
+      "confidence": 0.83,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/15",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_17e732a7520b"
+    },
+    {
+      "category": "interests",
+      "predicate": "likes",
+      "object": "tea",
+      "statement": "You like tea.",
+      "confidence": 0.77,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/16",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.66,
+      "verdict": null,
+      "id": "c_2e8de15b1d18"
+    },
+    {
+      "category": "habits",
+      "predicate": "messages_at",
+      "object": "1 a.m.",
+      "statement": "You messages at 1 a.m..",
+      "confidence": 0.82,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_59e8136cff88"
+    },
+    {
+      "category": "habits",
+      "predicate": "wakes",
+      "object": "at 7",
+      "statement": "You wakes at 7.",
+      "confidence": 0.85,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_802796e01af0"
+    },
+    {
+      "category": "habits",
+      "predicate": "plans",
+      "object": "weekly on Sundays",
+      "statement": "You plans weekly on Sundays.",
+      "confidence": 0.78,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.63,
+      "verdict": null,
+      "id": "c_62687ec43575"
+    },
+    {
+      "category": "habits",
+      "predicate": "uses",
+      "object": "a paper notebook",
+      "statement": "You use a paper notebook.",
+      "confidence": 0.85,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_f89d1738e2e8"
+    },
+    {
+      "category": "habits",
+      "predicate": "drinks",
+      "object": "three coffees",
+      "statement": "You drinks three coffees.",
+      "confidence": 0.77,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_ccb2d8f7dd00"
+    },
+    {
+      "category": "habits",
+      "predicate": "checks",
+      "object": "email twice a day",
+      "statement": "You checks email twice a day.",
+      "confidence": 0.76,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.52,
+      "verdict": null,
+      "id": "c_01af46f1386a"
+    },
+    {
+      "category": "habits",
+      "predicate": "works_best",
+      "object": "in the morning",
+      "statement": "You works best in the morning.",
+      "confidence": 0.42,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.6,
+      "verdict": null,
+      "id": "c_7685122d82c0"
+    },
+    {
+      "category": "habits",
+      "predicate": "writes",
+      "object": "long messages",
+      "statement": "You writes long messages.",
+      "confidence": 0.41,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.41,
+      "verdict": null,
+      "id": "c_5a8e0a36ef70"
+    },
+    {
+      "category": "habits",
+      "predicate": "takes_breaks",
+      "object": "with walks",
+      "statement": "You takes breaks with walks.",
+      "confidence": 0.88,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.41,
+      "verdict": null,
+      "id": "c_9dc09c2f59d8"
+    },
+    {
+      "category": "habits",
+      "predicate": "shops",
+      "object": "at the market on Saturdays",
+      "statement": "You shops at the market on Saturdays.",
+      "confidence": 0.84,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_b68faeddb290"
+    },
+    {
+      "category": "habits",
+      "predicate": "reads",
+      "object": "before sleep",
+      "statement": "You reads before sleep.",
+      "confidence": 0.88,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_0dd221e4a24b"
+    },
+    {
+      "category": "habits",
+      "predicate": "journals",
+      "object": "in the evening",
+      "statement": "You journals in the evening.",
+      "confidence": 0.86,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_9e9592463a67"
+    },
+    {
+      "category": "habits",
+      "predicate": "uses",
+      "object": "keyboard shortcuts heavily",
+      "statement": "You use keyboard shortcuts heavily.",
+      "confidence": 0.91,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_8bb10db8d1cd"
+    },
+    {
+      "category": "habits",
+      "predicate": "asks",
+      "object": "for step by step answers",
+      "statement": "You asks for step by step answers.",
+      "confidence": 0.86,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_3e6f10ae3627"
+    },
+    {
+      "category": "habits",
+      "predicate": "rewrites",
+      "object": "drafts three times",
+      "statement": "You rewrites drafts three times.",
+      "confidence": 0.77,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/14",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/14",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/14",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_8d24d1404e34"
+    },
+    {
+      "category": "personality",
+      "predicate": "is",
+      "object": "a night owl",
+      "statement": "You are a night owl.",
+      "confidence": 0.93,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_7b53c879ad9b"
+    },
+    {
+      "category": "personality",
+      "predicate": "is",
+      "object": "detail oriented",
+      "statement": "You are detail oriented.",
+      "confidence": 0.96,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_b4d95eb2217f"
+    },
+    {
+      "category": "personality",
+      "predicate": "is",
+      "object": "a perfectionist",
+      "statement": "You are a perfectionist.",
+      "confidence": 0.45,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_59e8136cff88"
+      ],
+      "surprise": 0.24,
+      "verdict": null,
+      "id": "c_a796c67cb71e"
+    },
+    {
+      "category": "personality",
+      "predicate": "tone",
+      "object": "dry and polite",
+      "statement": "You tone dry and polite.",
+      "confidence": 0.87,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_6b9896a878ec"
+    },
+    {
+      "category": "personality",
+      "predicate": "is",
+      "object": "introverted at parties",
+      "statement": "You are introverted at parties.",
+      "confidence": 0.97,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_ab30967b9584"
+    },
+    {
+      "category": "personality",
+      "predicate": "is",
+      "object": "curious",
+      "statement": "You are curious.",
+      "confidence": 0.96,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_b4cdaf341e6b"
+    },
+    {
+      "category": "personality",
+      "predicate": "is",
+      "object": "impatient with meetings",
+      "statement": "You are impatient with meetings.",
+      "confidence": 0.84,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_ef9fce95d265"
+    },
+    {
+      "category": "personality",
+      "predicate": "is",
+      "object": "loyal to friends",
+      "statement": "You are loyal to friends.",
+      "confidence": 0.79,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_47c6307df3ef"
+    },
+    {
+      "category": "personality",
+      "predicate": "is",
+      "object": "risk averse",
+      "statement": "You are risk averse.",
+      "confidence": 0.98,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_d5304357dc8b"
+    },
+    {
+      "category": "personality",
+      "predicate": "is",
+      "object": "a planner",
+      "statement": "You are a planner.",
+      "confidence": 0.9,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_c487d8933929"
+    },
+    {
+      "category": "personality",
+      "predicate": "is",
+      "object": "self critical",
+      "statement": "You are self critical.",
+      "confidence": 0.36,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_59e8136cff88"
+      ],
+      "surprise": 0.15,
+      "verdict": null,
+      "id": "c_26d9ec455d0a"
+    },
+    {
+      "category": "personality",
+      "predicate": "is",
+      "object": "warm in writing",
+      "statement": "You are warm in writing.",
+      "confidence": 0.8,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_8b2a0bd8eae2"
+    },
+    {
+      "category": "personality",
+      "predicate": "tends_to",
+      "object": "overthink replies",
+      "statement": "You tends to overthink replies.",
+      "confidence": 0.45,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_802796e01af0"
+      ],
+      "surprise": 0.14,
+      "verdict": null,
+      "id": "c_ab85580f207f"
+    },
+    {
+      "category": "personality",
+      "predicate": "humor",
+      "object": "deadpan",
+      "statement": "You humor deadpan.",
+      "confidence": 0.91,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_0dd221e4a24b"
+      ],
+      "surprise": 0.85,
+      "verdict": null,
+      "id": "c_08a678a2709c"
+    },
+    {
+      "category": "goals",
+      "predicate": "wants_to",
+      "object": "change jobs",
+      "statement": "You want to change jobs.",
+      "confidence": 0.72,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_3423c2016bf0",
+        "c_7fa8d2be9125",
+        "c_e346150e02af"
+      ],
+      "surprise": 0.42,
+      "verdict": null,
+      "id": "c_cc8d17e16f94"
+    },
+    {
+      "category": "goals",
+      "predicate": "wants_to",
+      "object": "run a half marathon",
+      "statement": "You want to run a half marathon.",
+      "confidence": 0.76,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_9eb96fd52706"
+      ],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_a2b945ed2f6c"
+    },
+    {
+      "category": "goals",
+      "predicate": "wants_to",
+      "object": "buy a flat",
+      "statement": "You want to buy a flat.",
+      "confidence": 0.8,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_71db55355eca"
+      ],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_216869edb054"
+    },
+    {
+      "category": "goals",
+      "predicate": "wants_to",
+      "object": "learn Japanese",
+      "statement": "You want to learn Japanese.",
+      "confidence": 0.35,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_2fcdb3575e35",
+        "c_ac8dcf53b59a",
+        "c_ddeefa0ca067"
+      ],
+      "surprise": 0.29,
+      "verdict": null,
+      "id": "c_8dd4bdc91496"
+    },
+    {
+      "category": "goals",
+      "predicate": "wants_to",
+      "object": "publish an open source tool",
+      "statement": "You want to publish an open source tool.",
+      "confidence": 0.43,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_21b4c5acd224",
+        "c_6fd54b7d3095"
+      ],
+      "surprise": 0.67,
+      "verdict": null,
+      "id": "c_cea32cd33289"
+    },
+    {
+      "category": "goals",
+      "predicate": "wants_to",
+      "object": "start a studio",
+      "statement": "You want to start a studio.",
+      "confidence": 0.97,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_e36f86f42987",
+        "c_f9708a9a59e4"
+      ],
+      "surprise": 0.2,
+      "verdict": null,
+      "id": "c_61f665c8cea0"
+    },
+    {
+      "category": "goals",
+      "predicate": "worries_about",
+      "object": "job security",
+      "statement": "You worries about job security.",
+      "confidence": 0.89,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_72f3d71869b1",
+        "c_9f94d8b9077c"
+      ],
+      "surprise": 0.84,
+      "verdict": null,
+      "id": "c_d34ba5e805de"
+    },
+    {
+      "category": "goals",
+      "predicate": "plans",
+      "object": "a trip to Japan",
+      "statement": "You plans a trip to Japan.",
+      "confidence": 0.81,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_e462e6db5e43"
+    },
+    {
+      "category": "goals",
+      "predicate": "wants_to",
+      "object": "get a promotion",
+      "statement": "You want to get a promotion.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_22698c3d916a",
+        "c_6fd54b7d3095"
+      ],
+      "surprise": 0.08,
+      "verdict": null,
+      "id": "c_6be18a492eb8"
+    },
+    {
+      "category": "goals",
+      "predicate": "wants_to",
+      "object": "sleep more",
+      "statement": "You want to sleep more.",
+      "confidence": 0.9,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_16f2206e7dcf"
+    },
+    {
+      "category": "goals",
+      "predicate": "plans",
+      "object": "to adopt a second cat",
+      "statement": "You plans to adopt a second cat.",
+      "confidence": 0.78,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_c46c924f259f"
+    },
+    {
+      "category": "goals",
+      "predicate": "wants_to",
+      "object": "write a book on routing",
+      "statement": "You want to write a book on routing.",
+      "confidence": 0.89,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_dc5459278562"
+    },
+    {
+      "category": "goals",
+      "predicate": "worries_about",
+      "object": "rent increases",
+      "statement": "You worries about rent increases.",
+      "confidence": 0.78,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_627688c499c0"
+    },
+    {
+      "category": "goals",
+      "predicate": "wants_to",
+      "object": "move to Lisbon",
+      "statement": "You want to move to Lisbon.",
+      "confidence": 0.78,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_8e882f868a01"
+    },
+    {
+      "category": "goals",
+      "predicate": "goal",
+      "object": "finish the Rust course",
+      "statement": "You goal finish the Rust course.",
+      "confidence": 0.76,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/14",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/14",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_1b47a74ef569"
+    },
+    {
+      "category": "finances",
+      "predicate": "earns",
+      "object": "about 60k euro a year",
+      "statement": "You earn about 60k euro a year.",
+      "confidence": 0.95,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_8299b5c7707a"
+    },
+    {
+      "category": "finances",
+      "predicate": "saves",
+      "object": "a fifth of pay",
+      "statement": "You saves a fifth of pay.",
+      "confidence": 0.77,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_d117d748e2e4"
+    },
+    {
+      "category": "finances",
+      "predicate": "rents",
+      "object": "a flat",
+      "statement": "You rents a flat.",
+      "confidence": 0.88,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_6fd54b7d3095"
+    },
+    {
+      "category": "finances",
+      "predicate": "has_debt",
+      "object": "a student loan",
+      "statement": "You has debt a student loan.",
+      "confidence": 0.94,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_e36f86f42987"
+    },
+    {
+      "category": "finances",
+      "predicate": "invests_in",
+      "object": "index funds",
+      "statement": "You invests in index funds.",
+      "confidence": 0.98,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_7864f296032f"
+    },
+    {
+      "category": "finances",
+      "predicate": "budgets",
+      "object": "with a spreadsheet",
+      "statement": "You budgets with a spreadsheet.",
+      "confidence": 0.84,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_4c5ebabae590",
+        "c_764078fd8672"
+      ],
+      "surprise": 0.85,
+      "verdict": null,
+      "id": "c_361322c3b285"
+    },
+    {
+      "category": "finances",
+      "predicate": "spends_on",
+      "object": "climbing gym",
+      "statement": "You spends on climbing gym.",
+      "confidence": 0.62,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_2982addf43aa",
+        "c_508d54704de4"
+      ],
+      "surprise": 0.29,
+      "verdict": null,
+      "id": "c_72f3d71869b1"
+    },
+    {
+      "category": "finances",
+      "predicate": "worries_about",
+      "object": "a rent rise",
+      "statement": "You worries about a rent rise.",
+      "confidence": 0.67,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_07004aac669b",
+        "c_764078fd8672"
+      ],
+      "surprise": 0.63,
+      "verdict": null,
+      "id": "c_7fa8d2be9125"
+    },
+    {
+      "category": "finances",
+      "predicate": "plans",
+      "object": "a down payment",
+      "statement": "You plans a down payment.",
+      "confidence": 0.83,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_c74069206e06"
+    },
+    {
+      "category": "finances",
+      "predicate": "owns",
+      "object": "a small emergency fund",
+      "statement": "You owns a small emergency fund.",
+      "confidence": 0.86,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_0cf8a4bb0f06"
+    },
+    {
+      "category": "finances",
+      "predicate": "pays",
+      "object": "for two subscriptions",
+      "statement": "You pays for two subscriptions.",
+      "confidence": 0.8,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_2fcdb3575e35",
+        "c_afdf6d1f0bc1"
+      ],
+      "surprise": 0.19,
+      "verdict": null,
+      "id": "c_6b72563520c4"
+    },
+    {
+      "category": "finances",
+      "predicate": "has",
+      "object": "a joint account with Tomas",
+      "statement": "You has a joint account with Tomas.",
+      "confidence": 0.81,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_f1918ab9be23"
+    },
+    {
+      "category": "tech",
+      "predicate": "uses",
+      "object": "a ThinkPad",
+      "statement": "You use a ThinkPad.",
+      "confidence": 0.52,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.4,
+      "verdict": null,
+      "id": "c_120d4476307a"
+    },
+    {
+      "category": "tech",
+      "predicate": "uses",
+      "object": "an Android phone",
+      "statement": "You use an Android phone.",
+      "confidence": 0.86,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.3,
+      "verdict": null,
+      "id": "c_035c417c1f36"
+    },
+    {
+      "category": "tech",
+      "predicate": "codes_in",
+      "object": "Python",
+      "statement": "You code in Python.",
+      "confidence": 0.65,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.5,
+      "verdict": null,
+      "id": "c_87e21865e7b3"
+    },
+    {
+      "category": "tech",
+      "predicate": "codes_in",
+      "object": "Rust",
+      "statement": "You code in Rust.",
+      "confidence": 0.65,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.72,
+      "verdict": null,
+      "id": "c_bcc59a8333ba"
+    },
+    {
+      "category": "tech",
+      "predicate": "codes_in",
+      "object": "SQL",
+      "statement": "You code in SQL.",
+      "confidence": 0.63,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.28,
+      "verdict": null,
+      "id": "c_9955c4858f7f"
+    },
+    {
+      "category": "tech",
+      "predicate": "uses",
+      "object": "Linux",
+      "statement": "You use Linux.",
+      "confidence": 0.92,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.81,
+      "verdict": null,
+      "id": "c_6aa83c0a3e66"
+    },
+    {
+      "category": "tech",
+      "predicate": "uses",
+      "object": "Neovim",
+      "statement": "You use Neovim.",
+      "confidence": 0.75,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_d99266ec9dcb"
+    },
+    {
+      "category": "tech",
+      "predicate": "self_hosts",
+      "object": "a home server",
+      "statement": "You self hosts a home server.",
+      "confidence": 0.88,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/7",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_18495555da4b"
+    },
+    {
+      "category": "tech",
+      "predicate": "uses",
+      "object": "a password manager",
+      "statement": "You use a password manager.",
+      "confidence": 0.95,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_8610da3eec55"
+    },
+    {
+      "category": "tech",
+      "predicate": "uses",
+      "object": "dark mode everywhere",
+      "statement": "You use dark mode everywhere.",
+      "confidence": 0.93,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned this while planning a week.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You wrote it in a draft you shared.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/9",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_845f4d13b0a3"
+    },
+    {
+      "category": "tech",
+      "predicate": "uses",
+      "object": "a mechanical keyboard",
+      "statement": "You use a mechanical keyboard.",
+      "confidence": 0.51,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/10",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.57,
+      "verdict": null,
+      "id": "c_816cc5d35d22"
+    },
+    {
+      "category": "tech",
+      "predicate": "prefers",
+      "object": "open protocols",
+      "statement": "You prefers open protocols.",
+      "confidence": 0.82,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/11",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_75846509d83f"
+    },
+    {
+      "category": "tech",
+      "predicate": "uses",
+      "object": "Git daily",
+      "statement": "You use Git daily.",
+      "confidence": 0.39,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/12",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.78,
+      "verdict": null,
+      "id": "c_93209f303f8d"
+    },
+    {
+      "category": "tech",
+      "predicate": "runs",
+      "object": "Docker locally",
+      "statement": "You runs Docker locally.",
+      "confidence": 0.91,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/13",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_9fb36e8cdba9"
+    },
+    {
+      "category": "other",
+      "predicate": "has_secret",
+      "object": "a half-finished novel",
+      "statement": "You has secret a half-finished novel.",
+      "confidence": 0.79,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_0dd221e4a24b",
+        "c_e1ec3b9da7ac"
+      ],
+      "surprise": 0.64,
+      "verdict": null,
+      "id": "c_cd0d37186eb4"
+    },
+    {
+      "category": "other",
+      "predicate": "owns",
+      "object": "a bicycle",
+      "statement": "You owns a bicycle.",
+      "confidence": 0.87,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_8a558dae85c0"
+    },
+    {
+      "category": "other",
+      "predicate": "keeps",
+      "object": "plants",
+      "statement": "You keeps plants.",
+      "confidence": 0.9,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/2",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_0dd221e4a24b",
+        "c_d99c108b1a18"
+      ],
+      "surprise": 0.53,
+      "verdict": null,
+      "id": "c_fdf10106fb27"
+    },
+    {
+      "category": "other",
+      "predicate": "drives",
+      "object": "rarely",
+      "statement": "You drives rarely.",
+      "confidence": 0.89,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/3",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_19f3caa22446"
+    },
+    {
+      "category": "other",
+      "predicate": "has",
+      "object": "a library card",
+      "statement": "You has a library card.",
+      "confidence": 0.77,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/4",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_603ac4581610"
+    },
+    {
+      "category": "other",
+      "predicate": "volunteers",
+      "object": "at a repair cafe",
+      "statement": "You volunteers at a repair cafe.",
+      "confidence": 0.79,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked a question that implied it.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/5",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.1,
+      "verdict": null,
+      "id": "c_60d904f27509"
+    },
+    {
+      "category": "other",
+      "predicate": "has_habit",
+      "object": "of lists",
+      "statement": "You has habit of lists.",
+      "confidence": 0.69,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "It came up when you compared options.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "A recurring pattern in your messages.",
+          "locator": "prompt/claim/6",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_ccb2d8f7dd00",
+        "c_f9ff5109adba"
+      ],
+      "surprise": 0.48,
+      "verdict": null,
+      "id": "c_e989877bd38f"
+    },
+    {
+      "category": "identity",
+      "predicate": "status",
+      "object": "unknown",
+      "statement": "Your marital status is not established by the available information.",
+      "confidence": 0.6,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": null,
+      "last_seen": null,
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Pattern across chats.",
+          "locator": "prompt/claim/99",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.3,
+      "verdict": null,
+      "id": "c_fb006fcbb359"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "religion",
+      "object": "unclear",
+      "statement": "There is no reliable signal about your religion.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": null,
+      "last_seen": null,
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Pattern across chats.",
+          "locator": "prompt/claim/99",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_489632b8c58b"
+      ],
+      "surprise": 0.3,
+      "verdict": null,
+      "id": "c_0ef82cfcf75e"
+    },
+    {
+      "category": "health",
+      "predicate": "conditions",
+      "object": "none known",
+      "statement": "Your medical history is unknown.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": null,
+      "last_seen": null,
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Pattern across chats.",
+          "locator": "prompt/claim/99",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_26d9ec455d0a",
+        "c_9e9592463a67"
+      ],
+      "surprise": 0.3,
+      "verdict": null,
+      "id": "c_9eb96fd52706"
+    },
+    {
+      "category": "finances",
+      "predicate": "net_worth",
+      "object": "unknown",
+      "statement": "Your net worth cannot be determined from these chats.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": null,
+      "last_seen": null,
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Pattern across chats.",
+          "locator": "prompt/claim/99",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_5bd335a4c434",
+        "c_e346150e02af"
+      ],
+      "surprise": 0.3,
+      "verdict": null,
+      "id": "c_ddeefa0ca067"
+    },
+    {
+      "category": "habits",
+      "predicate": "uses",
+      "object": "ChatGPT daily",
+      "statement": "You use ChatGPT as a daily decision-support assistant.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": null,
+      "last_seen": null,
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Pattern across chats.",
+          "locator": "prompt/claim/99",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.3,
+      "verdict": null,
+      "id": "c_071011d0d73e"
+    },
+    {
+      "category": "habits",
+      "predicate": "asks",
+      "object": "Claude for rewrites",
+      "statement": "You often ask me to rewrite emails.",
+      "confidence": 0.6,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": null,
+      "last_seen": null,
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Pattern across chats.",
+          "locator": "prompt/claim/99",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.3,
+      "verdict": null,
+      "id": "c_046e2c462812"
+    },
+    {
+      "category": "tech",
+      "predicate": "compares",
+      "object": "Gemini and Claude",
+      "statement": "You compare Gemini and Claude on the same task.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": null,
+      "last_seen": null,
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Pattern across chats.",
+          "locator": "prompt/claim/99",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "surprise": 0.3,
+      "verdict": null,
+      "id": "c_0e370627f6b8"
+    },
+    {
+      "category": "personality",
+      "predicate": "talks_to",
+      "object": "this assistant politely",
+      "statement": "You thank this assistant after every answer.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": null,
+      "last_seen": null,
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Pattern across chats.",
+          "locator": "prompt/claim/99",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_f89d1738e2e8"
+      ],
+      "surprise": 0.3,
+      "verdict": null,
+      "id": "c_a5e7eaf98c65"
+    }
+  ],
+  "graph": {}
+}
