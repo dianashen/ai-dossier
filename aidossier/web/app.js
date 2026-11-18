@@ -498,10 +498,41 @@ function edgeName(e) {
   return String(e.label || '').replace(/_/g, ' ').trim();
 }
 
+// ---- graph pure helpers (SPEC "UI update for large files", C and D)
+
+const MAX_REASON_EDGES = 8;
+const edgeEnds = (e) => [e.s ? e.s.id : e.source, e.t ? e.t.id : e.target];
+
+// Which edges are drawn. Every non-inference edge stays. Inference edges: the top 8 by count (ties: weight, then
+// input order), plus any touching an id in `active` (hovered or selected node). showAll draws every inference edge.
+function drawnEdges(edges, active, showAll) {
+  const act = active instanceof Set ? active : new Set(active || []);
+  const inf = edges.filter((e) => e.kind === 'inference');
+  if (showAll || inf.length <= MAX_REASON_EDGES) return edges.slice();
+  const top = new Set(inf.map((e, i) => [e, i]).sort((a, b) => ((b[0].count || 1) - (a[0].count || 1)) || ((b[0].weight || 0) - (a[0].weight || 0)) || a[1] - b[1])
+    .slice(0, MAX_REASON_EDGES).map((x) => x[0]));
+  return edges.filter((e) => e.kind !== 'inference' || top.has(e) || edgeEnds(e).some((id) => act.has(id)));
+}
+
+// Region label: "Health 26"; allSensitive when every claim in the region is sensitive. No other sensitive text.
+function regionLabel(label, count, sensitive) {
+  return { text: label + ' ' + count, allSensitive: count > 0 && (sensitive || 0) >= count };
+}
+
+// Header layout by viewport width: the actions move into a menu below 640, the file number hides below 420.
+function headerMode(width) {
+  return { menu: width < 640, caseno: width >= 420 };
+}
+
+// Scale for ring radii from the canvas size: 1 at 600 px and up, never below 0.55.
+function ringScale(width, height) {
+  return Math.max(0.55, Math.min(1, Math.min(width, height) / 600));
+}
+
 function viewGraph(claims, sources, expanded, filters) {
   void sources;
   const exp = new Set(expanded || []);
-  const vis = applyGraphFilters(claims || [], filters);
+  const vis = applyGraphFilters(claims || [], filters).filter((c) => !isNonClaim(c));
   const nodes = new Map(), edges = new Map();
   nodes.set('you', { id: 'you', label: 'You', kind: 'self', claims: [] });
   const addEdge = (source, target, kind, extra) => {
@@ -885,7 +916,7 @@ function applyBulkVerdict(verdicts, ids, v) {
 const API = {
   isOwnGuess, guessCardPlan, creepiness, creepyPlan,
   normalize, claimKey, claimId, finalizeClaim, parsePromptReply, parseInput, mergeClaims, findContradictions,
-  buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant, isNonClaim, isMetaClaim, cardPicks, statementSize, reviewList, reviewDefaults, applyBulkVerdict, REVIEW_SORTS,
+  buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant, isNonClaim, isMetaClaim, cardPicks, statementSize, reviewList, reviewDefaults, applyBulkVerdict, REVIEW_SORTS, drawnEdges, regionLabel, headerMode, ringScale,
 };
 globalThis.AIDossier = API;
 
@@ -1089,24 +1120,46 @@ function render() {
   window.scrollTo(0, 0);
 }
 
+let menuOpen = false, lastHeaderMode = '';
+
 function renderHeader(has) {
   const top = $('#top');
   top.textContent = '';
   const acc = accuracy(state.claims);
+  const mode = headerMode(window.innerWidth || 1100);
+  lastHeaderMode = mode.menu + '|' + mode.caseno;
+  const addBtn = (cls) => h('button', { type: 'button', class: cls, role: mode.menu ? 'menuitem' : null, onclick: () => { menuOpen = false; go('add'); } }, '+ Add reply');
+  const expBtn = (cls) => h('button', { type: 'button', class: cls, role: mode.menu ? 'menuitem' : null, 'aria-label': 'Export dossier.json', onclick: () => { menuOpen = false; exportDossier(); } }, 'Export JSON');
+  let actions = null;
+  if (has && !mode.menu) actions = h('div', { class: 'top__actions' }, addBtn('btn btn--ghost btn--sm'), expBtn('btn btn--ghost btn--sm'));
+  else if (has) {
+    const btn = h('button', { type: 'button', class: 'btn btn--ghost btn--sm top__more', 'aria-label': 'More actions', 'aria-haspopup': 'menu', 'aria-expanded': String(menuOpen), onclick: () => { menuOpen = !menuOpen; renderHeader(has); } }, '\u22ef');
+    actions = h('div', { class: 'top__actions top__actions--menu' }, btn,
+      menuOpen ? h('div', { class: 'top__menu', role: 'menu' }, addBtn('top__item'), expBtn('top__item')) : null);
+  }
+  const nav = has ? h('nav', { class: 'tabs', 'aria-label': 'Views' },
+    TABS.map(([id, label]) => h('button', {
+      type: 'button', class: 'tab' + (state.view === id ? ' is-on' : ''), 'aria-current': state.view === id ? 'page' : null,
+      onclick: () => go(id),
+    }, label, id === 'review' && acc.reviewed < state.claims.length ? h('span', { class: 'tab__n' }, String(state.claims.length - acc.reviewed)) : null))) : null;
   top.append(...[
     h('div', { class: 'top__row' },
       h('button', { type: 'button', class: 'brand', 'aria-label': 'AI Dossier home', onclick: () => go(has ? 'wrapped' : 'landing') },
-        h('span', { class: 'brand__mark', 'aria-hidden': 'true' }, '■'), h('span', null, 'AI DOSSIER')),
-      has ? h('span', { class: 'caseno' }, 'FILE No. ' + caseNumber(state.claims)) : h('span', { class: 'caseno' }, 'NO FILE OPENED'),
-      has ? h('div', { class: 'top__actions' },
-        h('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: () => go('add') }, '+ Add reply'),
-        h('button', { type: 'button', class: 'btn btn--ghost btn--sm', 'aria-label': 'Export dossier.json', onclick: exportDossier }, 'Export JSON')) : null),
-    has ? h('nav', { class: 'tabs', 'aria-label': 'Views' },
-      TABS.map(([id, label]) => h('button', {
-        type: 'button', class: 'tab' + (state.view === id ? ' is-on' : ''), 'aria-current': state.view === id ? 'page' : null,
-        onclick: () => go(id),
-      }, label, id === 'review' && acc.reviewed < state.claims.length ? h('span', { class: 'tab__n' }, String(state.claims.length - acc.reviewed)) : null))) : null,
+        h('span', { class: 'brand__mark', 'aria-hidden': 'true' }, '\u25a0'), h('span', null, 'AI DOSSIER')),
+      !has ? h('span', { class: 'caseno' }, 'NO FILE OPENED') : mode.caseno ? h('span', { class: 'caseno' }, 'FILE No. ' + caseNumber(state.claims)) : null,
+      actions),
+    nav,
   ].filter(Boolean));
+  if (nav) { const on = nav.querySelector('.is-on'); if (on) nav.scrollLeft = Math.max(0, on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2); }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => {
+    const m = headerMode(window.innerWidth || 1100);
+    if (lastHeaderMode && lastHeaderMode !== m.menu + '|' + m.caseno) renderHeader(state.claims.length > 0);
+  });
+  document.addEventListener('click', (e) => { if (menuOpen && !(e.target.closest && e.target.closest('.top__actions--menu'))) { menuOpen = false; renderHeader(state.claims.length > 0); } });
+  document.addEventListener('keydown', (e) => { if (menuOpen && e.key === 'Escape') { menuOpen = false; renderHeader(state.claims.length > 0); } });
 }
 
 // ---------------------------------------------------------------- add / landing
@@ -1512,7 +1565,7 @@ function catDot(cat) { return h('i', { class: 'cdot', style: 'background:' + cat
 
 function appendKids(el, ...kids) { el.append(...kids.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false)); }
 
-function filteredClaims() { return applyGraphFilters(state.claims, state.gf); }
+function filteredClaims() { return applyGraphFilters(state.claims, state.gf).filter((c) => !isNonClaim(c)); }
 
 const EXP_KEY = 'aidossier.graph.expanded.v1.';
 function loadExpanded() {
@@ -1547,6 +1600,14 @@ function viewGraphTab() {
   };
   const used = (k) => Array.from(new Set(state.claims.flatMap((c) => (k === 'assistants' ? c.assistants : [c[k]])))).filter(Boolean);
   const hide = h('input', { type: 'checkbox', id: 'hidesens', checked: state.gf.hideSensitive, onchange: () => { state.gf.hideSensitive = hide.checked; reload(); } });
+  let allReason = false;
+  const reasonAll = h('button', { type: 'button', class: 'btn btn--ghost btn--sm', 'aria-pressed': 'false', onclick: () => { allReason = !allReason; paintReasonBtn(); redraw(); } });
+  const paintReasonBtn = () => {
+    const n = edges.filter((e) => e.kind === 'inference').length;
+    reasonAll.textContent = allReason ? 'Top reasoning only' : 'All reasoning (' + n + ')';
+    reasonAll.setAttribute('aria-pressed', String(allReason));
+    reasonAll.hidden = n <= MAX_REASON_EDGES;
+  };
   const reasonBox = h('input', { type: 'checkbox', id: 'reasononly', checked: state.gf.reasoning, onchange: () => { state.gf.reasoning = reasonBox.checked; reload(); } });
   const filters = h('div', { class: 'filters' },
     mkSel('Assistants', 'assistant', used('assistants').map((a) => [a, name(a)])),
@@ -1554,7 +1615,7 @@ function viewGraphTab() {
     mkSel('Categories', 'category', CATEGORIES.filter((c) => used('category').includes(c)).map((c) => [c, c])),
     h('label', { class: 'check', for: 'hidesens' }, hide, 'Hide sensitive'),
     h('label', { class: 'check', for: 'reasononly' }, reasonBox, 'Show reasoning only'),
-    h('span', { class: 'filters__btns' },
+    h('span', { class: 'filters__btns' }, reasonAll,
       h('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: () => setAll(true) }, 'Expand all'),
       h('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: () => setAll(false) }, 'Collapse all')));
 
@@ -1582,7 +1643,7 @@ function viewGraphTab() {
     const rout = (m) => { if (m <= 12) return Math.max(120, 26 * Math.sqrt(m)); const q = plan(m); return (q.r2 || q.r1) + 14; };
     let maxOut = 0;
     for (const hb of hubs) { hb.rout = hb.expanded ? rout((kids.get(hb.id) || []).length) : 0; maxOut = Math.max(maxOut, hb.rout); }
-    const R = Math.max(150, hubs.length * 21) + maxOut * 0.5;
+    const R = (Math.max(150, hubs.length * 21) + maxOut * 0.5) * ringScale(W, H);
     const pos = new Map([['you', { x: 0, y: 0, a: 0 }]]);
     hubs.forEach((n, i) => {
       const a = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, hubs.length), rr = R + n.rout * 0.5;
@@ -1657,6 +1718,7 @@ function viewGraphTab() {
     renderLegend();
     renderPanel();
     renderList();
+    paintReasonBtn();
     if (reduceMotion() || !fromToggle) {
       // first render, filter change, or reduced motion: seed at the anchors, settle now, fit once
       for (const n of nodes) { if (!old.has(n.id)) { const an = anchorOf(n); if (an) { n.x = an.x; n.y = an.y; } } }
@@ -1760,10 +1822,19 @@ function viewGraphTab() {
   }
   const bez = (e, c, t) => { const u = 1 - t; return { x: u * u * e.s.x + 2 * u * t * c.x + t * t * e.t.x, y: u * u * e.s.y + 2 * u * t * c.y + t * t * e.t.y }; };
   const isNamed = (e) => !!e.name && (e.kind === 'fact' || e.kind === 'inference');
+  // Edges drawn now: the top reasoning edges plus any touching the hovered or selected node.
+  function activeIds() {
+    const s = new Set();
+    const f = hoverEdge ? null : (hover ? hover.id : selected);
+    if (f) s.add(f);
+    if (hoverEdge) { s.add(hoverEdge.s.id); s.add(hoverEdge.t.id); }
+    return s;
+  }
+  const shownEdges = () => drawnEdges(edges, activeIds(), allReason);
   function hitEdge(px, py) {
     const w = toWorld(px, py), tol = 6 / view.k;
     let best = null, bd = tol;
-    for (const e of edges) {
+    for (const e of shownEdges()) {
       if (!isNamed(e)) continue;
       const c = ctrl(e);
       let prev = e.s;
@@ -1808,7 +1879,8 @@ function viewGraphTab() {
     }
     ctx.globalAlpha = 1;
     // edges: curved, gradient from source colour to target colour
-    for (const e of edges) {
+    const drawn = shownEdges();
+    for (const e of drawn) {
       const c = ctrl(e), hot = isFocus(e), inf = e.kind === 'inference', spoke = !isNamed(e);
       const a = hot ? 0.95 : spoke ? 0.2 : inf ? 0.75 : 0.34;
       const gr = ctx.createLinearGradient(e.s.x, e.s.y, e.t.x, e.t.y);
@@ -1853,19 +1925,6 @@ function viewGraphTab() {
     for (const p of nodes) { if (p.kind === 'category') continue; const r = p.r * k + 2; boxes.push([sx(p.x) - r, sy(p.y) - r, r * 2, r * 2]); }
     ctx.lineJoin = 'round'; ctx.textBaseline = 'middle';
     const z = Math.min(1.6, Math.max(0.75, Math.sqrt(k)));
-    // region names: name, count, and a separate red line for sensitive
-    for (const p of nodes) {
-      if (p.kind !== 'category') continue;
-      ctx.globalAlpha = near && !near.has(p.id) ? 0.5 : 1;
-      const x = sx(p.x), y = sy(p.y), fs = Math.round((p.count >= 10 ? 18 : 15) * Math.max(1, z)), cs = Math.round(12 * Math.max(1, z));
-      ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(12,11,9,0.9)';
-      const lines = [['italic ' + fs + 'px ' + SERIF, p.label, '#f6f0da', y - (p.sensitive ? cs * 0.9 : cs * 0.5)],
-        [cs + 'px ' + FONT, String(p.count), '#d6cfb6', y + (p.sensitive ? cs * 0.35 : fs * 0.65)]];
-      if (p.sensitive) lines.push([cs + 'px ' + FONT, p.sensitive + ' sensitive', '#ff9a88', y + cs * 1.6]);
-      let wmax = 0;
-      for (const [f, t, c, yy] of lines) { ctx.font = f; ctx.strokeText(t, x, yy); ctx.fillStyle = c; ctx.fillText(t, x, yy); wmax = Math.max(wmax, ctx.measureText(t).width); }
-      boxes.push([x - wmax / 2, y - fs, wmax, fs * 2 + (p.sensitive ? cs * 2 : cs)]);
-    }
     ctx.globalAlpha = 1;
     const you = byId.get('you');
     const lit = (p) => p.id === focus || p.id === selected || (hoverEdge && near && near.has(p.id));
@@ -1879,13 +1938,26 @@ function viewGraphTab() {
       items.push({ id: 'n:' + p.id, w: bw, h: bh, priority: prio, anchors, text, font: ctx.font, kind: 'node' });
       if (force) forced.set('n:' + p.id, anchors[0]);
     };
+    // region names go first (highest priority); "Health 26", plus "all sensitive" only when every claim is
+    for (const p of nodes) {
+      if (p.kind !== 'category') continue;
+      const rl = regionLabel(p.label, p.count, p.sensitive), z2 = Math.max(1, z);
+      const fs = Math.round((p.count >= 10 ? 17 : 15) * z2), cs = Math.round(12 * z2), sm = Math.round(10 * z2);
+      ctx.font = 'italic ' + fs + 'px ' + SERIF; const wn = ctx.measureText(p.label).width;
+      ctx.font = cs + 'px ' + FONT; const wc = ctx.measureText(String(p.count)).width;
+      ctx.font = sm + 'px ' + FONT; const ws = rl.allSensitive ? ctx.measureText('all sensitive').width : 0;
+      const x = sx(p.x), y = sy(p.y), rr = p.rg * k, hh = fs + (rl.allSensitive ? sm + 3 : 0), ww = Math.max(wn + 6 + wc, ws);
+      const anchors = [{ x, y, align: 'center' }, { x, y: y + rr * 0.6 + hh / 2, align: 'center' }, { x, y: y - rr * 0.6 - hh / 2, align: 'center' }];
+      items.push({ id: 'r:' + p.id, w: ww, h: hh, priority: 2000, anchors, kind: 'region', p, rl, fs, cs, sm, wn, wc, ws });
+      forced.set('r:' + p.id, anchors[0]);
+    }
     if (you) nodeItem(you, 1000, true);
     nodes.filter((p) => p.kind !== 'self' && p.kind !== 'category').forEach((p) => {
       if (lit(p)) nodeItem(p, 900, true);
       else if (p.kind === 'more' || p.nkids <= 15 || p.top || k >= 1.4) nodeItem(p, 100 + (p.conf || 0), false);
     });
     // edge names: pills at t = 0.65, 0.8, 0.5, 0.35 along the curve; they rank below every node label
-    const named = edges.filter(isNamed);
+    const named = drawn.filter(isNamed);
     const showAll = named.length <= 24 || k >= 1.3;
     const plain = (n) => n.kind !== 'category' && n.kind !== 'self';
     const edgeLit = (e) => e === hoverEdge || (plain(e.s) && (e.s.id === focus || e.s.id === selected)) || (plain(e.t) && (e.t.id === focus || e.t.id === selected));
@@ -1912,7 +1984,17 @@ function viewGraphTab() {
     ctx.lineJoin = 'round'; ctx.textBaseline = 'middle';
     draws.sort((a, b) => (a.over ? 1 : 0) - (b.over ? 1 : 0));
     for (const { it, r, over } of draws) {
-      if (it.kind === 'node') {
+      if (it.kind === 'region') {
+        const p = it.p, top = it.rl.allSensitive ? r.y + it.fs / 2 : r.y + r.h / 2, x0 = r.x + (r.w - (it.wn + 6 + it.wc)) / 2;
+        ctx.globalAlpha = near && !near.has(p.id) ? 0.5 : 1; ctx.textAlign = 'left'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(12,11,9,0.9)';
+        ctx.font = 'italic ' + it.fs + 'px ' + SERIF; ctx.strokeText(p.label, x0, top); ctx.fillStyle = '#f6f0da'; ctx.fillText(p.label, x0, top);
+        ctx.font = it.cs + 'px ' + FONT; ctx.strokeText(String(p.count), x0 + it.wn + 6, top); ctx.fillStyle = '#d6cfb6'; ctx.fillText(String(p.count), x0 + it.wn + 6, top);
+        if (it.rl.allSensitive) {
+          ctx.font = it.sm + 'px ' + FONT; ctx.textAlign = 'center'; ctx.lineWidth = 3;
+          ctx.strokeText('all sensitive', r.x + r.w / 2, r.y + r.h - it.sm / 2); ctx.fillStyle = '#ff9a88'; ctx.fillText('all sensitive', r.x + r.w / 2, r.y + r.h - it.sm / 2);
+        }
+        ctx.globalAlpha = 1;
+      } else if (it.kind === 'node') {
         ctx.font = it.font; ctx.textAlign = r.align; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(12,11,9,0.92)';
         ctx.strokeText(it.text, r.tx, r.ty); ctx.fillStyle = '#e9e3cf'; ctx.fillText(it.text, r.tx, r.ty);
       } else {
@@ -2032,7 +2114,7 @@ function viewGraphTab() {
     if (n.kind === 'category') return cl.filter((c) => c.category === n.category);
     return cl.filter((c) => n.claims.includes(c.id) || (c.subject !== 'you' && nodeId(c.subject) === id));
   }
-  function select(id) { selected = id; renderPanel(); redraw(); if (id && window.innerWidth < 860) panel.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
+  function select(id) { selected = id; renderPanel(); redraw(); if (id && window.innerWidth >= 720 && window.innerWidth < 860) panel.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
   const visibleNodeFor = (c) => {
     const oid = nodeId(c.object), n = byId.get(oid);
     return expanded.has(c.category) && n && n.claims.includes(c.id) ? oid : 'cat:' + c.category;
@@ -2044,8 +2126,20 @@ function viewGraphTab() {
       c.evidence.slice(0, 3).map((e) => h('blockquote', { class: 'quote' }, c.sensitive ? redact(e.quote) : e.quote, e.locator ? h('cite', null, ' ' + e.locator) : null)),
       c.verdict ? h('p', { class: 'pclaim__v verdict verdict--' + c.verdict }, c.verdict) : null);
   }
+  // Below 720 px the panel is a bottom sheet (CSS); the handle drags it down to close it.
+  function sheetHandle() {
+    let y0 = null;
+    const grip = h('div', { class: 'sheet__handle', role: 'presentation' }, h('i'));
+    grip.addEventListener('pointerdown', (e) => { y0 = e.clientY; grip.setPointerCapture(e.pointerId); });
+    grip.addEventListener('pointermove', (e) => { if (y0 !== null) panel.style.transform = 'translateY(' + Math.max(0, e.clientY - y0) + 'px)'; });
+    const end = (e) => { if (y0 === null) return; const dy = e.clientY - y0; y0 = null; panel.style.transform = ''; if (dy > 60) select(null); };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+    return grip;
+  }
   function renderPanel() {
     panel.textContent = '';
+    panel.style.transform = '';
+    panel.classList.toggle('is-open', !!selected && byId.has(selected));
     if (!selected || !byId.has(selected)) {
       panel.append(h('p', { class: 'kicker' }, 'GRAPH'), h('p', { class: 'muted' }, 'Each dot is a category of what the AI holds about you. Tap one to open it and see its claims. Drag to move, pinch or scroll to zoom.'));
       return;
@@ -2063,7 +2157,7 @@ function viewGraphTab() {
       h('div', null, h('h3', { class: 'panel__title' }, n.label),
         h('p', { class: 'muted' }, isHub ? cl.length + ' claims' + (sens ? ' · ' + sens + ' sensitive' : '') : (n.kind === 'self' ? 'You' : categoryLabel(n.category || 'other')) + ' · ' + cl.length + ' claims')),
       h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Close panel', onclick: () => select(null) }, '×'));
-    appendKids(panel, head,
+    appendKids(panel, sheetHandle(), head,
       isHub ? h('button', { type: 'button', class: 'btn btn--ghost btn--sm panel__toggle', 'aria-expanded': String(expanded.has(n.category)), onclick: () => toggle(n.category) }, expanded.has(n.category) ? 'Collapse' : 'Expand') : null,
       linkList('CAME FROM', came), linkList('LED TO', led));
     if (isHub) {
