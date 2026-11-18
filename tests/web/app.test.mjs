@@ -918,11 +918,12 @@ test('no element.append() call passes a bare null/undefined at top level (DOM wo
   assert.deepEqual(bad, [], 'use appendKids() for optional children; lines: ' + bad.join(', '));
 });
 
-test('fitScaleFor: largest 5% step that fits, floor 0.75', () => {
+test('fitScaleFor: largest 5% step that fits, floor 0.7', () => {
   assert.equal(A.fitScaleFor(() => false), 1);
   assert.equal(A.fitScaleFor((s) => s > 0.9), 0.9);
   assert.equal(A.fitScaleFor((s) => s > 0.81), 0.8);
-  assert.equal(A.fitScaleFor(() => true), 0.75);
+  assert.equal(A.fitScaleFor((s) => s > 0.72), 0.7);
+  assert.equal(A.fitScaleFor(() => true), 0.7);
 });
 
 test('dossierJson: valid aidossier/1, creepy flags, graph, and readable back by parseInput', () => {

@@ -520,3 +520,15 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .card__body { overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
 .card__body::-webkit-scrollbar { display: none; }
 .card--cover .card__body { overflow: visible; }
+
+/* === Revealed text is never clipped (any card). Clamps and short bars apply only while hidden. === */
+.redact.is-open { width: auto; height: auto; max-width: 100%; overflow: visible; white-space: normal; vertical-align: baseline; }
+.redact--tap.is-open { display: block; }
+.redact.is-open .redact__text { display: inline; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+.creepy__chain:has(.redact.is-open), .chain__main:has(.redact.is-open) .chain__text, .row:has(.redact.is-open) .row__text { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+/* The creepiest-guess stamp sits bottom-right, clear of the score line. */
+.card--creepy .stamp--creepy { top: auto; bottom: calc(var(--u) * 3); right: calc(var(--u) * 1); }
+.creepy__meta { width: fit-content; max-width: 100%; }
+.card--creepy .chain__cycle { margin-right: 50%; }
+/* Once anything is revealed, the file is declassified: drop the stamp so it never covers text. */
+.card--creepy:has(.redact.is-open) .stamp--creepy { display: none; }

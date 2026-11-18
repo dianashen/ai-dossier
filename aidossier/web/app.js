@@ -773,7 +773,7 @@ const VAGUE_WORDS = ['may', 'might', 'possibly', 'perhaps', 'probably', 'interes
 // A word list entry matches when a word of the normalized text starts with it ("late" matches "lately").
 const hasWord = (t, w) => (' ' + t).includes(' ' + w);
 
-const FIT_MIN = 0.75, FIT_STEP = 0.05;
+const FIT_MIN = 0.7, FIT_STEP = 0.05;
 function fitScaleFor(overflowAt) {
   // Pure: returns the largest scale in [FIT_MIN, 1] (5% steps) for which overflowAt(scale) is false, else FIT_MIN.
   for (let s = 1; s >= FIT_MIN - 1e-9; s = Math.round((s - FIT_STEP) * 100) / 100) {
@@ -1324,9 +1324,10 @@ function claimRow(c, opts) {
     opts.conf ? h('span', { class: 'row__conf' }, pct(c.confidence)) : null);
 }
 
-function stepLabel(c) {
-  if (String(c.object).length >= 9) return clip(c.object, 30);
-  return clip(c.statement.replace(/^You (are |is )?/i, '').replace(/\.$/, ''), 30);
+function stepLabel(c, full) {
+  const n = full ? Infinity : 30;
+  if (String(c.object).length >= 9) return clip(c.object, n);
+  return clip(c.statement.replace(/^You (are |is )?/i, '').replace(/\.$/, ''), n);
 }
 function claimMap() { return new Map(state.claims.map((c) => [c.id, c])); }
 
@@ -1337,7 +1338,8 @@ function chainLine(ids) {
     const c = m.get(id);
     if (!c) return;
     if (out.length) out.push(h('span', { class: 'chainline__arrow', 'aria-label': 'led to' }, ' → '));
-    out.push(c.sensitive ? redact(stepLabel(c)) : h('span', null, stepLabel(c)));
+    // A hidden step is a short fixed bar, so it carries the full label and wraps once revealed.
+    out.push(c.sensitive ? redact(stepLabel(c, true)) : h('span', { title: c.statement }, stepLabel(c)));
   });
   return h('span', { class: 'chainline' }, out);
 }
@@ -1603,7 +1605,7 @@ const SENS_RED = '#e0412f';
 const catColor = (cat) => CATEGORY_COLOR[cat] || CATEGORY_COLOR.other;
 function catDot(cat) { return h('i', { class: 'cdot', style: 'background:' + catColor(cat), title: cat, 'aria-hidden': 'true' }); }
 
-// Shrink a Wrapped card's type scale (--u) in 5% steps, down to 75%, until its body stops overflowing.
+// Shrink a Wrapped card's type scale (--u) in 5% steps, down to 70%, until its body stops overflowing.
 // Every size in a card is a multiple of --u, so the whole card scales together.
 function fitCard(card) {
   const body = card && card.querySelector('.card__body');
