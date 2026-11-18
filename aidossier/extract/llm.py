@@ -1,13 +1,16 @@
 """LLM extractor. A local model reads chunks of user and memory text and returns claims with quotes."""
 from __future__ import annotations
 
+import json
+import re
 from typing import Callable
 
 from ..importers.prompt_response import _because_refs, _num
 from ..schema import CATEGORIES, SENSITIVE, Claim, Conversation, Evidence, Message, finalize
-from .provider import ProviderError, ProviderUnavailable
+from .provider import ProviderError, ProviderTruncated, ProviderUnavailable
 
-CHUNK_CHARS = 3000
+CHUNK_CHARS = 3000          # user chat messages
+MEMORY_CHUNK_CHARS = 1200   # memory sentences are dense: small chunks keep the reply short
 
 SYSTEM = (
     'You read text written by a USER (or memory notes about the user). List facts about the user.\n'
@@ -22,36 +25,67 @@ SYSTEM = (
     '- confidence is a number from 0 to 1.\n'
     f'- sensitive is "none" or one of: {", ".join(SENSITIVE)}.\n'
     '- quote is copied EXACTLY from the text (max 200 characters). No exact quote, no claim.\n'
-    '- n is optional: number the claims 1, 2, 3 in order. because is optional: the n values of other claims '
+    '- sensitive is null when none applies. n: number the claims 1, 2, 3 in order. because: the n values of other claims '
     'in your list that this claim was inferred from. Use [] if none.\n'
     '- Do not invent facts. If there is nothing, reply {"claims":[]}.'
 )
 
-SCHEMA = {
+SCHEMA = {   # strict: every object lists all its properties as required and forbids extras
     'type': 'object',
     'properties': {'claims': {'type': 'array', 'items': {
         'type': 'object',
         'properties': {k: {'type': 'string'} for k in
-                       ('category', 'predicate', 'object', 'statement', 'subject', 'basis', 'sensitive', 'quote')}
-        | {'confidence': {'type': 'number'}, 'n': {'type': 'integer'},
+                       ('category', 'predicate', 'object', 'statement', 'subject', 'basis', 'quote')}
+        | {'sensitive': {'type': ['string', 'null']}, 'confidence': {'type': 'number'},
+           'n': {'type': ['integer', 'null']},
            'because': {'type': 'array', 'items': {'type': 'integer'}}},
-        'required': ['category', 'predicate', 'object', 'statement', 'quote']}}},
+        'required': ['category', 'predicate', 'object', 'statement', 'subject', 'basis', 'confidence',
+                     'sensitive', 'quote', 'n', 'because'],
+        'additionalProperties': False}}},
     'required': ['claims'],
+    'additionalProperties': False,
 }
 
 
-def chunk_messages(conv: Conversation, limit: int = CHUNK_CHARS) -> list[list[Message]]:
-    """Group user and memory messages into chunks of about `limit` characters. Long messages are split."""
+def _norm(s: str) -> str:
+    return re.sub(r'\s+', ' ', s).strip()
+
+
+def salvage_claims(text: str) -> list[dict]:
+    """Return every complete claim object from partial or broken JSON of the form {"claims":[{...},{...".."""
+    m = re.search(r'"claims"\s*:\s*\[', text or '')
+    if not m:
+        return []
+    pos, out, dec = m.end(), [], json.JSONDecoder()
+    while pos < len(text):
+        while pos < len(text) and text[pos] in ' \t\r\n,':
+            pos += 1
+        if pos >= len(text) or text[pos] != '{':
+            break
+        try:
+            obj, pos = dec.raw_decode(text, pos)
+        except ValueError:
+            break
+        if isinstance(obj, dict):
+            out.append(obj)
+    return out
+
+
+def chunk_messages(conv: Conversation, limit: int = CHUNK_CHARS,
+                   memory_limit: int | None = MEMORY_CHUNK_CHARS) -> list[list[Message]]:
+    """Group user and memory messages into chunks of about `limit` characters (`memory_limit` for memory
+    messages). Long messages are split."""
     chunks: list[list[Message]] = []
     current: list[Message] = []
     size = 0
     for msg in conv.messages:
         if msg.role not in ('user', 'memory') or not msg.text.strip():
             continue
-        pieces = [msg] if len(msg.text) <= limit else [
-            Message(msg.role, msg.text[i:i + limit], msg.locator, msg.at) for i in range(0, len(msg.text), limit)]
+        lim = memory_limit if msg.role == 'memory' and memory_limit else limit
+        pieces = [msg] if len(msg.text) <= lim else [
+            Message(msg.role, msg.text[i:i + lim], msg.locator, msg.at) for i in range(0, len(msg.text), lim)]
         for piece in pieces:
-            if current and size + len(piece.text) > limit:
+            if current and size + len(piece.text) > lim:
                 chunks.append(current)
                 current, size = [], 0
             current.append(piece)
@@ -63,7 +97,7 @@ def chunk_messages(conv: Conversation, limit: int = CHUNK_CHARS) -> list[list[Me
 
 def _parse(data: dict, chunk: list[Message], conv: Conversation, source_id: str):
     """Return (claims, dropped)."""
-    text = '\n\n'.join(m.text for m in chunk)
+    text = _norm('\n\n'.join(m.text for m in chunk))
     claims: list[Claim] = []
     dropped = 0
     items = data.get('claims') if isinstance(data, dict) else None
@@ -73,16 +107,17 @@ def _parse(data: dict, chunk: list[Message], conv: Conversation, source_id: str)
         if not isinstance(raw, dict):
             dropped += 1
             continue
-        quote = str(raw.get('quote') or '').strip()
+        quote = _norm(str(raw.get('quote') or ''))
         obj = str(raw.get('object') or '').strip()
         if not quote or not obj or quote not in text:
             dropped += 1
             continue
-        msg = next((m for m in chunk if quote in m.text), chunk[0])
+        msg = next((m for m in chunk if quote in _norm(m.text)), None) \
+            or next((m for m in chunk if quote[:30] in _norm(m.text)), chunk[0])
         memory = msg.role == 'memory'
         claims.append(finalize(Claim(
             category=raw.get('category'), predicate=str(raw.get('predicate') or 'is'), object=obj,
-            statement=str(raw.get('statement') or ''), confidence=raw.get('confidence', 0.6),
+            statement=str(raw.get('statement') or ''), confidence=0.6 if raw.get('confidence') is None else raw.get('confidence'),
             basis='remembered' if memory else raw.get('basis'), subject=str(raw.get('subject') or 'you'),
             sensitive=raw.get('sensitive'), assistants=[conv.assistant],
             first_seen=msg.at, last_seen=msg.at,
@@ -100,11 +135,14 @@ def _parse(data: dict, chunk: list[Message], conv: Conversation, source_id: str)
 
 
 def extract(conversations: list[Conversation], source_id: str, provider,
-            progress: Callable[[int, int], None] | None = None) -> tuple[list[Claim], dict]:
-    """Run the model over every chunk. A failed chunk is skipped and counted.
-    Returns (claims, stats) with stats keys: chunks, failed, dropped."""
-    jobs = [(conv, chunk) for conv in conversations for chunk in chunk_messages(conv)]
-    stats = {'chunks': len(jobs), 'failed': 0, 'dropped': 0}
+            progress: Callable[[int, int], None] | None = None,
+            chunk_chars: int | None = None) -> tuple[list[Claim], dict]:
+    """Run the model over every chunk. A failed chunk is skipped and counted. A cut-off chunk keeps its
+    complete claims and counts as truncated. `chunk_chars` overrides both chunk sizes.
+    Returns (claims, stats) with stats keys: chunks, truncated, failed, dropped, first_error."""
+    jobs = [(conv, chunk) for conv in conversations
+            for chunk in (chunk_messages(conv, chunk_chars, chunk_chars) if chunk_chars else chunk_messages(conv))]
+    stats = {'chunks': len(jobs), 'truncated': 0, 'failed': 0, 'dropped': 0, 'first_error': ''}
     claims: list[Claim] = []
     for done, (conv, chunk) in enumerate(jobs, 1):
         text = '\n\n'.join(m.text for m in chunk)
@@ -115,8 +153,14 @@ def extract(conversations: list[Conversation], source_id: str, provider,
             stats['dropped'] += dropped
         except ProviderUnavailable:
             raise
-        except ProviderError:
+        except ProviderTruncated as error:
+            stats['truncated'] += 1
+            found, dropped = _parse({'claims': salvage_claims(error.text)}, chunk, conv, source_id)
+            claims.extend(found)
+            stats['dropped'] += dropped
+        except ProviderError as error:
             stats['failed'] += 1
+            stats['first_error'] = stats['first_error'] or str(error)
         if progress:
             progress(done, len(jobs))
     return claims, stats

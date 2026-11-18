@@ -77,6 +77,8 @@ main:focus { outline: none; }
 .btn--primary:hover { background: #f6c561; border-color: #f6c561; }
 .btn--ghost { border-color: var(--line-2); }
 .btn--sm { min-height: 34px; padding: 8px 12px; font-size: 11px; }
+.openin { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.openin .btn { text-decoration: none; }
 .btn[disabled] { opacity: 0.4; pointer-events: none; }
 .iconbtn { width: 36px; height: 36px; background: rgba(11, 10, 8, 0.85); border: 1px solid var(--line-2); color: var(--ink); font-size: 18px; line-height: 1; border-radius: 2px; }
 .iconbtn:hover { border-color: var(--amber); color: var(--amber); }
@@ -112,6 +114,7 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .chip--stated { color: var(--teal); }
 .chip--inferred { color: var(--red); }
 .chip--remembered { color: var(--amber); }
+.chip--model { color: var(--dim, #8b8fa3); margin-left: 6px; opacity: .85; }
 .chip--sens { color: var(--lilac); margin-left: 6px; font-style: normal; }
 .tag { display: inline-block; padding: 3px 7px; font: 500 11px/1.2 var(--mono); color: var(--dim); background: rgba(235, 229, 208, 0.07); border-radius: 2px; }
 .conf { display: inline-block; flex: 1; height: 6px; background: rgba(235, 229, 208, 0.12); border-radius: 3px; overflow: hidden; }
@@ -294,9 +297,24 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .graph__stage { position: relative; height: min(62vh, 560px); min-height: 340px; background: radial-gradient(circle at 50% 40%, rgba(235, 229, 208, 0.045), rgba(0, 0, 0, 0.35)); border: 1px solid var(--line-2); overflow: hidden; }
 .graph__canvas { display: block; touch-action: none; cursor: grab; }
 .graph__zoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 6px; }
-.graph__legend { position: absolute; left: 8px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; max-width: calc(100% - 16px); font-size: 10px; letter-spacing: 0.06em; color: var(--dim); pointer-events: none; }
-.graph__legend li { display: inline-flex; align-items: center; gap: 4px; }
-.graph__legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.graph__main { min-width: 0; display: grid; gap: 8px; align-content: start; }
+.graph__legend { display: flex; flex-wrap: wrap; gap: 2px 6px; font-size: 11px; letter-spacing: 0.04em; color: var(--dim); }
+.graph__legend li { display: inline-flex; align-items: center; gap: 5px; }
+.graph__legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.legend__btn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 8px; background: transparent; border: 1px solid var(--line); color: var(--ink); font: 600 11px/1 var(--mono); border-radius: 2px; }
+.legend__btn[aria-pressed="true"] { border-color: var(--ink); }
+.legend__btn:hover { border-color: var(--amber); }
+.legend__btn b { color: var(--dim); }
+.legend__note { padding: 0 6px; }
+.legend__sens { border: 2px solid #e0412f; background: transparent !important; }
+.cdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 0.05em; flex: none; }
+.filters__btns { display: inline-flex; gap: 8px; }
+.btn--sm { min-height: 36px; padding: 6px 12px; font-size: 11px; }
+.panel__toggle { margin-top: 10px; }
+.panel__basis { margin-top: 14px; }
+.nodegroup { border-top: 1px solid var(--line); width: 100%; }
+.nodegroup summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; }
+.nodegroup__body { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 10px; }
 .graph__panel { padding: 14px; border: 1px solid var(--line-2); background: rgba(235, 229, 208, 0.04); max-height: 62vh; overflow: auto; }
 @media (min-width: 860px) { .graph { grid-template-columns: 1fr 340px; } .graph__stage { height: min(74vh, 680px); } .graph__panel { max-height: min(74vh, 680px); } }
 .panel__head { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
@@ -308,7 +326,7 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .pclaim__v { margin-top: 6px; }
 .nodelist { margin-top: 12px; font-size: 13px; }
 .nodelist summary { cursor: pointer; color: var(--dim); min-height: 36px; display: flex; align-items: center; }
-.nodelist__body { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+.nodelist__body { display: block; padding: 8px 0; }
 .nodebtn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; min-height: 34px; background: transparent; border: 1px solid var(--line-2); font-size: 12px; }
 .nodebtn:hover { border-color: var(--amber); }
 

@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from ..schema import ASSISTANTS, Claim, Evidence, ImportResult, Source, finalize, normalize
+from ..schema import ASSISTANTS, Claim, Evidence, ImportResult, Source, assistant_from_name, coerce_basis, finalize, normalize
 
 FENCE = re.compile(r'```[ \t]*(?:json|JSON)?[ \t]*\r?\n(.*?)```', re.DOTALL)
 TRAILING_COMMA = re.compile(r',\s*([}\]])')
@@ -100,6 +100,19 @@ def _because_refs(value: Any) -> list[int]:
     return [n for n in (_num(v) for v in value) if n is not None]
 
 
+_SHARED_SOURCE = re.compile(
+    r'\b(upload|uploaded|uploads|attached|attachment|attachments|file|files|document|documents|pdf|pdfs|'
+    r'resume|resumes|cv|spreadsheet|spreadsheets|slides|deck|you shared|you pasted)\b')
+
+
+def relabel_basis(basis, why: str):
+    """An 'inferred' claim whose reason cites a file the user shared is really 'stated'.
+    Mirror: relabelBasis() in web/app.js. Matching runs on schema.normalize(why)."""
+    if coerce_basis(basis) == 'inferred' and why and _SHARED_SOURCE.search(normalize(why)):
+        return 'stated'
+    return basis
+
+
 def parse_prompt_reply(text: str, source_id: str, assistant_hint: str | None = None) -> list[Claim]:
     data = extract_json(text)
     raw = data.get('claims') if isinstance(data, dict) else data
@@ -119,12 +132,12 @@ def parse_prompt_reply(text: str, source_id: str, assistant_hint: str | None = N
             obj = statement
         if not statement:
             statement = f"You {predicate.replace('_', ' ') or 'are'} {obj}."
-        why = _s(c.get('why'))
+        why = _s(c.get('why')) or _s(c.get('reason'))
         ev = [Evidence(source=source_id, quote=why, locator=f'prompt/claim/{i}')] if why else []
         first = _month_to_iso(c.get('first_noticed'))
         claims.append(finalize(Claim(
             category=c.get('category'), predicate=predicate, object=obj, statement=statement,
-            confidence=c.get('confidence', 0.5), basis=c.get('basis'), subject=_s(c.get('subject')) or 'you',
+            confidence=c.get('confidence', 0.5), basis=relabel_basis(c.get('basis'), why), subject=_s(c.get('subject')) or 'you',
             sensitive=c.get('sensitive'), assistants=[assistant], first_seen=first, last_seen=None,
             evidence=ev)))
         n = _num(c.get('n'))
@@ -160,7 +173,7 @@ def detect(path: Path) -> bool:
 
 def load(path: Path, source_id: str) -> ImportResult:
     text = _read(path)
-    hint = next((a for a in ASSISTANTS[:-1] if a in path.name.lower()), None)
+    hint = assistant_from_name(path.name)
     claims = parse_prompt_reply(text, source_id, hint)
     assistant = claims[0].assistants[0] if claims else (hint or 'other')
     source = Source(id=source_id, kind='prompt_response', assistant=assistant, label=path.name,

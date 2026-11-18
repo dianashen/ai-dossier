@@ -16,7 +16,9 @@ from typing import Callable
 from . import __version__
 from .extract import heuristic
 from .extract import llm as llm_extract
-from .extract.provider import DEFAULT_MODEL, DEFAULT_URL, LocalHTTPProvider, ProviderError
+from .extract import cloud
+from .extract.provider import (DEFAULT_MODEL, DEFAULT_URL, LocalHTTPProvider, ProviderError,
+                               ProviderUnavailable)
 from .extract.sensitive import classify
 from .chains import top_chains
 from .graph import build_graph
@@ -38,11 +40,33 @@ def _expand(paths: list[Path]) -> list[Path]:
     return files
 
 
+CLOUD_CHUNK_CHARS = 12_000
+
+
+class ConsentDeclined(Exception):
+    """The user answered no. Nothing was sent."""
+
+
+def _kind(provider) -> str:
+    return str(getattr(provider, 'identity', 'local:')).split(':', 1)[0]
+
+
+def _sendable_chars(convs, limit: int | None) -> int:
+    return sum(len(m.text) for c in (convs[:limit] if limit else convs) for m in c.messages
+               if m.role in ('user', 'memory') and m.text.strip())
+
+
 def build_dossier(paths: list[Path], model: str | None = None, model_url: str = DEFAULT_URL,
                   assistant: str | None = None, limit: int | None = None, provider=None,
+                  chunk_chars: int | None = None,
                   progress: Callable[[str, int, int], None] | None = None,
-                  warn: Callable[[str], None] | None = None) -> Dossier:
-    """Import, extract, finalize, classify, merge, graph. `provider` overrides the model (tests)."""
+                  warn: Callable[[str], None] | None = None,
+                  allow_cross_provider: bool = False,
+                  confirm: Callable[[list[tuple]], bool] | None = None) -> Dossier:
+    """Import, extract, finalize, classify, merge, graph. `provider` overrides the model (tests).
+    Extraction is a union: heuristic claims plus model claims for every source the model reads.
+    A cloud provider reads only its own assistant's sources unless `allow_cross_provider`. Before the first
+    cloud request, `confirm(plan)` gets [(source, chars)] and returns True to go on."""
     from .importers import load_any  # written by another module; imported late so `prompt` always works
     warn = warn or (lambda msg: print(msg, file=sys.stderr))
     if model and provider is None:
@@ -50,9 +74,14 @@ def build_dossier(paths: list[Path], model: str | None = None, model_url: str = 
         ok, message = provider.ping()
         if not ok:
             raise ProviderError(message)
-    sources, claims = [], []
+    kind = _kind(provider) if provider is not None else None
+    is_cloud = kind in cloud.OWN_ASSISTANT
+    if is_cloud and chunk_chars is None:
+        chunk_chars = CLOUD_CHUNK_CHARS
+    loaded = []  # (source, conversations)
+    claims = []
     for path in _expand(paths):
-        source_id = f's{len(sources) + 1}'
+        source_id = f's{len(loaded) + 1}'
         try:
             result = load_any(path, source_id)
         except Exception as error:  # an unreadable file must not stop the build
@@ -64,20 +93,46 @@ def build_dossier(paths: list[Path], model: str | None = None, model_url: str = 
                 conv.assistant = assistant
             for c in result.claims:
                 c.assistants = [assistant]
-        sources.append(result.source)
         for c in result.claims:
             if not c.assistants:
                 c.assistants = [result.source.assistant]
             claims.append(finalize(c))
-        convs = result.conversations[:limit] if limit else result.conversations
-        if provider is not None:
-            found, stats = llm_extract.extract(
-                convs, source_id, provider,
-                (lambda d, t, n=path.name: progress(n, d, t)) if progress else None)
-            if stats['failed']:
-                warn(f'{path.name}: {stats["failed"]} of {stats["chunks"]} chunks failed and were skipped')
-        else:
-            found = heuristic.extract(convs, source_id)
+        loaded.append((path, result.source, result.conversations[:limit] if limit else result.conversations))
+    sources = [src for _, src, _ in loaded]
+    # Decide which sources the model may read.
+    reads: set[str] = set()
+    for _, src, convs in loaded:
+        if provider is None or not convs:
+            continue
+        if is_cloud and not allow_cross_provider and src.assistant != cloud.OWN_ASSISTANT[kind]:
+            warn(f'Not sent: {src.label} ({src.assistant}) \u2014 same-provider rule. '
+                 'Add --allow-cross-provider to send it anyway.')
+            continue
+        reads.add(src.id)
+    plan = [(src, _sendable_chars(convs, None)) for _, src, convs in loaded if src.id in reads]
+    plan = [(src, n) for src, n in plan if n > 0]
+    reads = {src.id for src, _ in plan}
+    # Consent is required for every cloud send. Library callers must pass `confirm` explicitly.
+    if is_cloud and plan and (confirm is None or not confirm(plan)):
+        raise ConsentDeclined('Nothing was sent.')
+    for path, src, convs in loaded:
+        if not convs:
+            continue
+        found = heuristic.extract(convs, src.id)
+        src.extractor = 'heuristic'
+        if src.id in reads:
+            more, stats = llm_extract.extract(
+                convs, src.id, provider,
+                (lambda d, t, n=path.name: progress(n, d, t)) if progress else None,
+                chunk_chars=chunk_chars)
+            if stats['chunks'] and stats['failed'] == stats['chunks']:
+                raise ProviderError(f'{path.name}: all {stats["chunks"]} model calls failed, so no file was written. '
+                                    f'First error: {stats.get("first_error") or "unknown"}')
+            src.extractor = f'heuristic+{provider.identity}'
+            found = found + more
+            warn(f'{path.name}: chunks {stats["chunks"]}, truncated {stats["truncated"]}, '
+                 f'failed {stats["failed"]}, dropped quotes {stats["dropped"]}'
+                 + (f'. First error: {stats["first_error"]}' if stats['failed'] else ''))
         claims.extend(found)
     claims = [classify(c) for c in claims]
     merged = [classify(c) for c in merge_claims(claims)]
@@ -103,7 +158,7 @@ def summarize(d: Dossier) -> str:
 
 
 def _progress(name: str, done: int, total: int) -> None:
-    print(f'\r{name}: chunk {done}/{total}', end='\n' if done == total else '', file=sys.stderr, flush=True)
+    print(f'{name}: chunk {done}/{total}', file=sys.stderr, flush=True)
 
 
 def _write_report(data: dict, out: Path, open_it: bool) -> None:
@@ -126,10 +181,46 @@ def cmd_prompt(args) -> int:
     return 0
 
 
+def _make_provider(args):
+    """Build the cloud provider, or None for local. Raises ValueError / ProviderUnavailable (exit 2)."""
+    if args.provider == 'openai':
+        if not args.model:
+            raise ValueError('Pass --model with a model your OpenAI account can use')
+        return cloud.OpenAIProvider(args.model)
+    if args.provider == 'anthropic':
+        return cloud.AnthropicProvider(args.model or cloud.ANTHROPIC_DEFAULT_MODEL)
+    return None
+
+
+def _consent(provider, assume_yes: bool) -> Callable[[list[tuple]], bool]:
+    def ask(plan: list[tuple]) -> bool:
+        host = getattr(provider, 'host', None) or (
+            cloud.OPENAI_HOST if _kind(provider) == 'openai' else cloud.ANTHROPIC_HOST)
+        name = {'openai': 'OpenAI', 'anthropic': 'Anthropic'}.get(_kind(provider), _kind(provider))
+        lines = [f'Provider: {name}', f'Model: {provider.model}', f'API host: {host}', 'Will send:']
+        for src, chars in plan:
+            lines.append(f'  {src.label} ({src.assistant}): {chars:,} characters, about {chars // 4:,} tokens')
+        print('\n'.join(lines), file=sys.stderr)
+        if assume_yes:
+            return True
+        if not sys.stdin.isatty():
+            raise ValueError('No terminal to ask for consent. Nothing was sent. Run again with --yes to allow it.')
+        return input(f'Send this to {host}? [y/N] ').strip().lower() in ('y', 'yes')
+    return ask
+
+
 def cmd_build(args) -> int:
     try:
-        d = build_dossier([Path(p) for p in args.input], model=args.model, model_url=args.model_url,
-                          assistant=args.assistant, limit=args.limit, progress=_progress)
+        provider = _make_provider(args)
+        model = args.model if args.provider == 'local' else None
+        d = build_dossier([Path(p) for p in args.input], model=model, model_url=args.model_url,
+                          assistant=args.assistant, limit=args.limit, progress=_progress,
+                          chunk_chars=args.chunk_chars, provider=provider,
+                          allow_cross_provider=args.allow_cross_provider,
+                          confirm=_consent(provider, args.yes) if provider is not None else None)
+    except ConsentDeclined as error:
+        print(str(error), file=sys.stderr)
+        return 1
     except (ProviderError, ValueError) as error:
         print(f'Error: {error}', file=sys.stderr)
         return 2
@@ -178,8 +269,16 @@ def make_parser() -> argparse.ArgumentParser:
     s = sub.add_parser('build', help='build dossier.json from exports and replies')
     s.add_argument('input', nargs='+')
     s.add_argument('-o', '--output', default='dossier.json')
-    s.add_argument('--model', default=None, help=f'local model for extraction, e.g. {DEFAULT_MODEL}')
+    s.add_argument('--provider', choices=('local', 'openai', 'anthropic'), default='local',
+                   help='who reads your export: a local model (default) or an opt-in cloud API')
+    s.add_argument('--model', default=None,
+                   help=f'model for extraction. local: e.g. {DEFAULT_MODEL}. anthropic default: '
+                        f'{cloud.ANTHROPIC_DEFAULT_MODEL}. openai: required')
+    s.add_argument('--allow-cross-provider', action='store_true',
+                   help='let a cloud provider read exports from other assistants')
+    s.add_argument('--yes', action='store_true', help='skip the cloud consent question')
     s.add_argument('--model-url', default=DEFAULT_URL)
+    s.add_argument('--chunk-chars', type=int, default=None, help='override characters per model chunk')
     s.add_argument('--assistant', default=None)
     s.add_argument('--limit', type=int, default=None, help='max conversations per input')
     s.set_defaults(func=cmd_build)

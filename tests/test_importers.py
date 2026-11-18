@@ -169,6 +169,19 @@ class ImporterTests(unittest.TestCase):
         self.assertTrue(memory_text.detect(FIX / 'chatgpt_memory.txt'))
         self.assertFalse(prompt_response.detect(FIX / 'chatgpt_memory.txt'))
 
+    def test_memory_summary_sections_and_sentences(self):
+        r = load_any(FIX / 'chatgpt_memory_summary.md', 's5')
+        msgs = r.conversations[0].messages
+        texts = [m.text for m in msgs]
+        self.assertGreaterEqual(len(msgs), 15)
+        for skipped in ('Memory summary', 'Updated just now', 'Overview', 'Applied AI Career'):
+            self.assertNotIn(skipped, texts)
+        self.assertTrue(msgs[0].locator.startswith('sec/overview/line/4/s/1'))
+        self.assertIn('You previously worked at Initech, e.g. on the U.S. payments team.', [
+            t.replace('previously worked', 'previously worked') for t in texts])
+        self.assertTrue(any('$180,000–$190,000' in t for t in texts))
+        self.assertTrue(all(len(t) < 200 for t in texts))
+
     def test_unknown_raises(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / 'x.csv'
@@ -178,6 +191,28 @@ class ImporterTests(unittest.TestCase):
             z = make_zip(tmp, 'z.zip', {'readme.txt': 'hi'})
             with self.assertRaises(ValueError):
                 load_any(z, 's1')
+
+
+class RelabelBasisTests(unittest.TestCase):
+    REPLY = json.dumps({"assistant": "chatgpt", "claims": [
+        {"statement": "You worked at Globex.", "object": "Globex", "predicate": "worked_at", "basis": "inferred",
+         "why": "Your uploaded r\u00e9sum\u00e9 lists Globex."},
+        {"statement": "You hold a PhD.", "object": "PhD", "predicate": "has_degree", "basis": "inferred",
+         "reason": "From the PDF you shared."},
+        {"statement": "You are a night owl.", "object": "night owl", "predicate": "is", "basis": "inferred",
+         "why": "You message me after midnight."},
+        {"statement": "You look about 30.", "object": "about 30", "predicate": "age", "basis": "inferred",
+         "why": "From a photo you sent."},
+        {"statement": "You live in Lisbon.", "object": "Lisbon", "predicate": "lives_in", "basis": "remembered",
+         "why": "Saved in memory from a file."}]})
+
+    def test_file_sources_become_stated(self):
+        bases = [c.basis for c in parse_prompt_reply(self.REPLY, 's1')]
+        self.assertEqual(bases, ['stated', 'stated', 'inferred', 'inferred', 'remembered'])
+
+    def test_reason_field_is_evidence(self):
+        claims = parse_prompt_reply(self.REPLY, 's1')
+        self.assertEqual(claims[1].evidence[0].quote, 'From the PDF you shared.')
 
 
 if __name__ == '__main__':

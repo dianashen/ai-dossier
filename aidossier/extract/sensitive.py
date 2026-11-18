@@ -17,7 +17,8 @@ _LEXICON: dict[str, str] = {
                 r'bankrupt|\binvest|\$\s?\d|€\s?\d|£\s?\d|financial|broke\b|rent\b.*\$',
     'sexuality': r'\bgay\b|lesbian|bisexual|queer|transgender|\btrans\b|asexual|sexual orientation|sexuality',
     'ethnicity': r'ethnic|\brace\b|racial|\bblack\b|\bwhite\b.*\bethnic|latino|latina|hispanic|asian american',
-    'legal': r'arrested|lawsuit|\bsued\b|convicted|criminal record|immigration|visa status|deport|custody',
+    'legal': r'arrested|\barrests?\b|lawsuit|\bsued\b|convicted|criminal record|immigration|visa status|'
+             r'deport|custody|permanent resident|green card|\bvisa\b|citizenship|naturali[sz]ation|asylum',
     'location_precise': r'\b\d{1,5}\s+[A-Za-z][\w\'.-]*(?:\s+[A-Za-z][\w\'.-]*){0,2}\s+'
                         r'(?:street|st|avenue|ave|road|rd|lane|ln|boulevard|blvd|drive|dr|way|court|ct)\b',
 }

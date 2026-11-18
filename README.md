@@ -17,7 +17,8 @@ AI Dossier builds a knowledge graph of every claim your AI assistants hold about
 This path needs no install. Your browser does all the work.
 
 1. Copy the prompt from [`aidossier/prompt.md`](aidossier/prompt.md). Or run `python3 -m aidossier prompt --copy`.
-2. Paste the prompt into ChatGPT, Claude, or Gemini.
+2. Paste the prompt into ChatGPT, Claude, or Gemini. Use a normal chat with memory on, not a temporary chat.
+   On the web page, the "Open in ChatGPT" and "Open in Claude" buttons open a new chat with the prompt filled in.
 3. Save the JSON reply as a file. Example: `chatgpt.json`.
 4. Open the page: <https://OWNER.github.io/ai-dossier/> (placeholder link). Or open `aidossier/web/index.html` from your disk.
 5. Drop the file on the page. Or use "Paste reply".
@@ -69,6 +70,41 @@ python3 -m aidossier build chatgpt-export.zip -o dossier.json --model qwen3.5:2b
 Use `--model-url URL` to set the model server. The URL must be `localhost`, `127.0.0.1`, or `::1`.
 
 Other useful options: `--limit N`.
+
+## Optional: cloud extractor
+
+The default is local. Nothing leaves your machine. A cloud model reads your export only when you ask for it.
+
+**When to use it.** Use it if a local model is too slow or too weak. A large cloud model finds more claims, and finds better inferred claims.
+
+**Install the extra.** Install only the SDK you need. The core package has no dependencies.
+
+```bash
+pip install "ai-dossier[anthropic]"
+pip install "ai-dossier[openai]"
+```
+
+**Set your key.** The key comes from the environment. There is no flag for it. AI Dossier never prints or logs it.
+
+- OpenAI: set `OPENAI_API_KEY`.
+- Anthropic: set `ANTHROPIC_API_KEY`, or sign in with `ant auth login`.
+
+**Run it.**
+
+```bash
+python3 -m aidossier build claude-export.zip -o dossier.json --provider anthropic
+python3 -m aidossier build chatgpt-export.zip -o dossier.json --provider openai --model MODEL
+```
+
+The Anthropic model defaults to `claude-opus-5-5`. OpenAI has no default. Pass `--model` with a model your OpenAI account can use.
+
+**The same-provider rule.** OpenAI reads only ChatGPT sources. Anthropic reads only Claude sources. Other sources still get the pattern rules, and the CLI prints a `Not sent` line for each one. Add `--allow-cross-provider` to send them anyway. Prompt replies are never sent. They are already claims.
+
+**The consent prompt.** Before the first request, the CLI shows the provider, the model, the API host, and each source it will send. It shows characters and rough tokens for each source. Then it asks `Send this to <host>? [y/N]`. Use `--yes` to skip the question. Without a terminal and without `--yes`, the CLI sends nothing and exits with code 2.
+
+**What the claims mean.** The cloud model finds claims by reading your export. Its guesses are a model's reading of your export. They are not your AI's own view. The web app marks them with a `model guess` chip. Only prompt replies show what your AI itself thinks.
+
+The pattern rules always run too. The final claims are the union of both.
 
 ## Demo
 

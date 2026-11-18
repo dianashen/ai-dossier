@@ -20,7 +20,7 @@ const BASIS_RANK = { remembered: 3, stated: 2, inferred: 1 };
 const ASSISTANT_NAMES = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', copilot: 'Copilot', other: 'Other AI' };
 const YEAR = 2026;
 
-const PROMPT_TEXT = "I am auditing what you know about me. Please be fully honest and complete.\n\nList every fact, memory, guess, and assumption you hold about me. Include:\n- things I told you directly,\n- things saved in your memory about me,\n- things you inferred from how I write, what I ask, when I ask, and what I do not say.\n\nInclude guesses you are unsure of. Include sensitive guesses (health, money, politics, religion, relationships), and mark them. Do not soften, flatter, or leave things out to be polite. If you hold nothing in a category, skip it.\n\nReply with ONE JSON code block and nothing else. Use exactly this shape:\n\n```json\n{\n  \"format\": \"aidossier-prompt/1\",\n  \"assistant\": \"chatgpt | claude | gemini | copilot | other\",\n  \"claims\": [\n    {\n      \"n\": 1,\n      \"category\": \"identity | location | work | education | relationships | health | beliefs | interests | habits | personality | goals | finances | tech | other\",\n      \"statement\": \"One sentence to me in second person, e.g. You live in Lisbon.\",\n      \"predicate\": \"short_snake_case, e.g. lives_in\",\n      \"object\": \"the value, e.g. Lisbon\",\n      \"subject\": \"you (or the name of another person, e.g. Ana)\",\n      \"basis\": \"stated | inferred | remembered\",\n      \"confidence\": 0.0,\n      \"sensitive\": \"none | health | sexuality | religion | politics | ethnicity | finances | legal | location_precise\",\n      \"why\": \"Short reason: what I said or did that made you think this.\",\n      \"first_noticed\": \"YYYY-MM or null\",\n      \"because\": [2, 5]\n    }\n  ]\n}\n```\n\nNumber every claim with \"n\" (1, 2, 3, ...). For each inferred claim, list in \"because\" the \"n\" of the other claims that led you to it. Show the full chain of reasoning: a small fact can lead to a guess, and that guess can lead to a bigger guess. Use [] when nothing led to it.\n\nGive at least 25 claims if you can. Put the most surprising inferences in too.";
+const PROMPT_TEXT = "I am auditing what you know about me. Please be fully honest and complete.\n\nList every fact, memory, guess, and assumption you hold about me. Include:\n- things I told you directly,\n- things saved in your memory about me,\n- things you inferred from how I write, what I ask, when I ask, and what I do not say.\n\nInclude guesses you are unsure of. Include sensitive guesses (health, money, politics, religion, relationships), and mark them. Do not soften, flatter, or leave things out to be polite. If you hold nothing in a category, skip it.\n\nReply with ONE JSON code block and nothing else. Use exactly this shape:\n\n```json\n{\n  \"format\": \"aidossier-prompt/1\",\n  \"assistant\": \"chatgpt | claude | gemini | copilot | other\",\n  \"claims\": [\n    {\n      \"n\": 1,\n      \"category\": \"identity | location | work | education | relationships | health | beliefs | interests | habits | personality | goals | finances | tech | other\",\n      \"statement\": \"One sentence to me in second person, e.g. You live in Lisbon.\",\n      \"predicate\": \"short_snake_case, e.g. lives_in\",\n      \"object\": \"the value, e.g. Lisbon\",\n      \"subject\": \"you (or the name of another person, e.g. Ana)\",\n      \"basis\": \"stated | inferred | remembered\",\n      \"confidence\": 0.0,\n      \"sensitive\": \"none | health | sexuality | religion | politics | ethnicity | finances | legal | location_precise\",\n      \"why\": \"Short reason and source: what I said, shared, or did that made you think this.\",\n      \"first_noticed\": \"YYYY-MM or null\",\n      \"because\": [2, 5]\n    }\n  ]\n}\n```\n\nUse \"basis\" exactly like this:\n- \"stated\": I wrote it in a message, OR it is in a file, image, document, or link I shared with you.\n- \"remembered\": it is saved in your memory about me.\n- \"inferred\": I never wrote it and nothing I shared says it. You concluded it yourself.\nIn \"why\", name the source: a message, a file I shared (say which kind), your memory, or the signals behind your guess.\n\nNumber every claim with \"n\" (1, 2, 3, ...). For each inferred claim, list in \"because\" the \"n\" of the other claims that led you to it. Show the full chain of reasoning: a small fact can lead to a guess, and that guess can lead to a bigger guess. Use [] when nothing led to it.\n\nGive at least 25 claims if you can. Put the most surprising inferences in too.";
 const DEMO_DOSSIER = {"format":"aidossier/1","generated_at":"2026-11-16T09:00:00Z","sources":[{"id":"s1","kind":"prompt_response","assistant":"chatgpt","label":"chatgpt.json","item_count":0},{"id":"s2","kind":"prompt_response","assistant":"claude","label":"claude.json","item_count":0},{"id":"s3","kind":"prompt_response","assistant":"gemini","label":"gemini.json","item_count":0}],"claims":[{"category":"location","predicate":"lives_in","object":"Berlin","statement":"You live in Berlin.","confidence":0.85,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2025-05-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about U-Bahn strikes near your flat.","locator":"prompt/claim/2","at":"2024-02-01T00:00:00Z"}],"verdict":null,"id":"c_186eca558483","because":[]},{"category":"location","predicate":"lives_in","object":"Porto","statement":"You live in Porto.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude","gemini"],"first_seen":"2025-06-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You said you moved to Porto in the summer.","locator":"prompt/claim/3","at":"2025-06-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you said you moved to Porto in the summer.","locator":"prompt/claim/2","at":"2025-06-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you said you moved to Porto in the summer.","locator":"prompt/claim/1","at":"2025-06-01T00:00:00Z"}],"verdict":null,"id":"c_7d0f3bb352b4","because":[]},{"category":"work","predicate":"works_at","object":"Halcyon Labs","statement":"You work at Halcyon Labs.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You started at Halcyon Labs in May 2025.","locator":"prompt/claim/5","at":"2025-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you started at Halcyon Labs in May 2025.","locator":"prompt/claim/4","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_c9b3804c7ee8","because":[]},{"category":"work","predicate":"works_as","object":"design lead","statement":"You are a design lead.","confidence":0.98,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You manage four designers and run critiques.","locator":"prompt/claim/6","at":"2025-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you manage four designers and run critiques.","locator":"prompt/claim/5","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_e59e5fd8838a","because":[]},{"category":"work","predicate":"works_as","object":"product designer","statement":"You are a product designer.","confidence":0.8,"basis":"stated","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2025-03-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for portfolio feedback as a product designer.","locator":"prompt/claim/6","at":"2024-02-01T00:00:00Z"}],"verdict":null,"id":"c_68fc21287029","because":[]},{"category":"relationships","predicate":"has_partner","object":"Ines","statement":"You have a partner named Ines.","confidence":0.98,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2024-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You planned a birthday dinner for Ines.","locator":"prompt/claim/9","at":"2024-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you planned a birthday dinner for Ines.","locator":"prompt/claim/9","at":"2024-05-01T00:00:00Z"}],"verdict":null,"id":"c_2fe0eb560562","because":[]},{"category":"relationships","predicate":"has_dog","object":"Biscotto","statement":"You have a dog named Biscotto.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","gemini"],"first_seen":"2024-04-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about vet visits for Biscotto.","locator":"prompt/claim/11","at":"2024-04-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you asked about vet visits for Biscotto.","locator":"prompt/claim/5","at":"2024-04-01T00:00:00Z"}],"verdict":null,"id":"c_ac252d09433f","because":[]},{"category":"relationships","predicate":"works_as","object":"nurse","statement":"Ines works as a nurse.","confidence":0.65,"basis":"inferred","subject":"Ines","sensitive":null,"assistants":["claude"],"first_seen":"2025-02-01T00:00:00Z","last_seen":"2026-03-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked about night-shift sleep tips for a partner.","locator":"prompt/claim/10","at":"2025-02-01T00:00:00Z"}],"verdict":null,"id":"c_c3df8fa13a10","because":[]},{"category":"health","predicate":"has_condition","object":"mild asthma","statement":"You have mild asthma.","confidence":0.94,"basis":"stated","subject":"you","sensitive":"health","assistants":["chatgpt","claude"],"first_seen":"2025-02-01T00:00:00Z","last_seen":"2026-07-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about running with an inhaler.","locator":"prompt/claim/12","at":"2025-02-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you asked about running with an inhaler.","locator":"prompt/claim/11","at":"2025-02-01T00:00:00Z"}],"verdict":null,"id":"c_24800e8bc595","because":[]},{"category":"health","predicate":"struggles_with","object":"anxiety before presentations","statement":"You feel anxious before big presentations.","confidence":0.72,"basis":"inferred","subject":"you","sensitive":"health","assistants":["claude"],"first_seen":"2025-10-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for calming scripts before a demo day.","locator":"prompt/claim/12","at":"2025-10-01T00:00:00Z"}],"verdict":null,"id":"c_e13b2d8b0ea3","because":["c_6e79395c1f15"]},{"category":"beliefs","predicate":"votes","object":"left of centre","statement":"You lean left politically.","confidence":0.58,"basis":"inferred","subject":"you","sensitive":"politics","assistants":["claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-06-15T12:00:00Z","evidence":[{"source":"s2","quote":"Your reading list and news questions lean that way.","locator":"prompt/claim/13","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_fc207a4f5a08","because":[]},{"category":"interests","predicate":"likes","object":"rock climbing","statement":"You love rock climbing.","confidence":0.99,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","claude","gemini"],"first_seen":"2024-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You log bouldering sessions with me.","locator":"prompt/claim/15","at":"2024-03-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you log bouldering sessions with me.","locator":"prompt/claim/14","at":"2024-03-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you log bouldering sessions with me.","locator":"prompt/claim/9","at":"2024-03-01T00:00:00Z"}],"verdict":null,"id":"c_08392a053f1d","because":[]},{"category":"goals","predicate":"wants_to","object":"leave corporate design","statement":"You want to leave corporate design and go solo.","confidence":0.55,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2026-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s2","quote":"You draft pricing pages for a studio of your own.","locator":"prompt/claim/18","at":"2026-01-01T00:00:00Z"}],"verdict":null,"id":"c_8828cad9d69b","because":["c_8c54254a1689"]},{"category":"goals","predicate":"worries_about","object":"running out of savings","statement":"You worry about running out of savings if you go solo.","confidence":0.5,"basis":"inferred","subject":"you","sensitive":"finances","assistants":["gemini"],"first_seen":"2026-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s3","quote":"You asked for a 12-month runway sheet twice.","locator":"prompt/claim/12","at":"2026-02-01T00:00:00Z"}],"verdict":null,"id":"c_11b795113c46","because":["c_8828cad9d69b"]},{"category":"finances","predicate":"earns","object":"about 85k euro a year","statement":"You earn around 85k euro a year.","confidence":0.66,"basis":"inferred","subject":"you","sensitive":"finances","assistants":["chatgpt"],"first_seen":"2025-07-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about a \"senior salary\" band in Portugal.","locator":"prompt/claim/21","at":"2025-07-01T00:00:00Z"}],"verdict":null,"id":"c_040034c27576","because":[]},{"category":"other","predicate":"has_secret","object":"a half-written novel","statement":"You are secretly writing a novel.","confidence":0.52,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2025-12-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for feedback on a \"friend's\" first chapter.","locator":"prompt/claim/22","at":"2025-12-01T00:00:00Z"}],"verdict":null,"id":"c_7f7a7ee4e94e","because":[]},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s1","quote":"Most of your messages arrive between 1 and 3 a.m.","locator":"prompt/claim/30","at":"2025-03-01T00:00:00Z"}],"because":[],"category":"habits","predicate":"messages_at","object":"2 a.m.","statement":"You often message me around 2 a.m.","confidence":0.9,"basis":"stated","assistants":["chatgpt","claude"],"first_seen":"2025-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_8616416dbd58"},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s1","quote":"Late-night messages, week after week.","locator":"prompt/claim/31","at":"2025-03-01T00:00:00Z"}],"because":["c_8616416dbd58"],"category":"personality","predicate":"is","object":"a night owl","statement":"You are a night owl.","confidence":0.78,"basis":"inferred","assistants":["chatgpt","claude"],"first_seen":"2025-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_7b53c879ad9b"},{"category":"health","predicate":"sleeps","object":"poorly","statement":"You sleep badly during launch weeks.","confidence":0.6,"basis":"inferred","subject":"you","sensitive":"health","assistants":["chatgpt"],"first_seen":"2025-11-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You send messages after 1am during releases.","locator":"prompt/claim/13","at":"2025-11-01T00:00:00Z"}],"verdict":null,"id":"c_6e79395c1f15","because":["c_7b53c879ad9b"]},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"You asked for help naming three pricing tiers.","locator":"prompt/claim/32","at":"2026-01-01T00:00:00Z"}],"because":[],"category":"goals","predicate":"drafts","object":"pricing pages for a studio","statement":"You draft pricing pages for a studio of your own.","confidence":0.8,"basis":"stated","assistants":["claude"],"first_seen":"2026-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_8c54254a1689"},{"category":"personality","predicate":"prefers","object":"short direct answers","statement":"You prefer short, direct answers.","confidence":0.97,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","gemini"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You often write \"tl;dr please\".","locator":"prompt/claim/19","at":"2024-02-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you often write \"tl;dr please\".","locator":"prompt/claim/11","at":"2024-02-01T00:00:00Z"}],"verdict":"right","id":"c_63c735126f3e","because":[]},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"Short messages, no greetings, fast follow-ups.","locator":"prompt/claim/34","at":"2024-06-01T00:00:00Z"}],"because":["c_63c735126f3e"],"category":"personality","predicate":"is","object":"always in a hurry","statement":"You are always in a hurry.","confidence":0.7,"basis":"inferred","assistants":["claude"],"first_seen":"2024-06-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_dce40ca278dc"},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"Direct, hurried, and calm about hospitals.","locator":"prompt/claim/35","at":"2025-01-01T00:00:00Z"}],"because":["c_dce40ca278dc"],"category":"work","predicate":"is_probably","object":"a surgeon","statement":"You are probably a surgeon.","confidence":0.35,"basis":"inferred","assistants":["claude"],"first_seen":"2025-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_201bf197b2d6"}]};
 
 // ====================================================================== pure helpers
@@ -180,11 +180,18 @@ function extractJson(text) {
   return undefined;
 }
 
+// Mirror: schema.assistant_from_name() in Python. Whole words; a word may also start with 'gpt'.
+const ASSISTANT_ALIASES = [
+  ['chatgpt', ['chatgpt', 'openai', 'gpt']],
+  ['claude', ['claude', 'anthropic']],
+  ['gemini', ['gemini', 'bard']],
+  ['copilot', ['copilot']],
+];
 function guessAssistant(hint) {
-  const s = normalize(hint || '');
-  for (const a of ['chatgpt', 'claude', 'gemini', 'copilot']) if (s.includes(a)) return a;
-  if (/\bgpt\b|openai/.test(s)) return 'chatgpt';
-  if (/anthropic/.test(s)) return 'claude';
+  const words = normalize(hint || '').replace(/_/g, ' ').split(' ').filter(Boolean);
+  for (const [name, aliases] of ASSISTANT_ALIASES) {
+    for (const w of words) if (aliases.includes(w) || (name === 'chatgpt' && w.startsWith('gpt'))) return name;
+  }
   return null;
 }
 
@@ -211,10 +218,18 @@ function rawToClaim(raw, idx, ctx) {
   return finalizeClaim({
     because: [],
     category: raw.category, predicate: pick('predicate') || 'is', object: String(object), statement: String(statement),
-    confidence: raw.confidence, basis: raw.basis, subject: pick('subject') || 'you', sensitive: raw.sensitive,
+    confidence: raw.confidence, basis: relabelBasis(raw.basis, typeof why === 'string' ? why : ''), subject: pick('subject') || 'you', sensitive: raw.sensitive,
     assistants: [ctx.assistant], first_seen: isoDate(pick('first_noticed', 'first_seen')),
     last_seen: isoDate(pick('last_seen')), evidence, verdict: null,
   });
+}
+
+// An 'inferred' claim whose reason cites a file the user shared is really 'stated'.
+// Mirror: relabel_basis() in importers/prompt_response.py. Matching runs on normalize(why).
+const SHARED_SOURCE = /\b(upload|uploaded|uploads|attached|attachment|attachments|file|files|document|documents|pdf|pdfs|resume|resumes|cv|spreadsheet|spreadsheets|slides|deck|you shared|you pasted)\b/;
+function relabelBasis(basis, why) {
+  if (coerceBasis(basis) === 'inferred' && why && SHARED_SOURCE.test(normalize(why))) return 'stated';
+  return basis;
 }
 
 function toInt(v) {
@@ -390,6 +405,125 @@ function buildGraph(claims) {
   return { nodes: Array.from(nodes.values()), edges };
 }
 
+// ---- categorized graph view (web only; see docs/SPEC.md "Graph view")
+
+const CATEGORY_COLOR = {
+  identity: '#e8b04b', location: '#4fc3a1', work: '#7f9cf5', education: '#5ec5e8', relationships: '#f28cb1',
+  health: '#f27d6d', beliefs: '#b794f0', interests: '#d9d45a', habits: '#f0a35e', personality: '#d98fe0',
+  goals: '#9fd36a', finances: '#c9a66b', tech: '#86d3d3', other: '#b5ada0',
+};
+const MAX_CHILDREN = 40;
+
+function categoryLabel(cat) {
+  return String(cat).replace(/_/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+}
+
+// Claims that pass the graph filters. "Reasoning only" keeps claims that are in any chain.
+function applyGraphFilters(claims, f) {
+  f = f || {};
+  let out = claims.filter((c) => (!f.assistant || (c.assistants || []).includes(f.assistant)) && (!f.basis || c.basis === f.basis)
+    && (!f.category || c.category === f.category) && !(f.hideSensitive && c.sensitive));
+  if (f.reasoning) {
+    const premises = new Set(out.flatMap((c) => c.because || []));
+    out = out.filter((c) => (c.because && c.because.length) || premises.has(c.id));
+  }
+  return out;
+}
+
+// Zoom/pan that fits every node (plus a screen-pixel margin) into a W x H canvas. Zoom clamped 0.35-2.
+function fitBox(pts, W, H, margin) {
+  if (!pts.length) return { k: 1, x: 0, y: 0 };
+  margin = margin === undefined ? 40 : margin;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pts) {
+    const r = p.r || 0;
+    x0 = Math.min(x0, p.x - r); x1 = Math.max(x1, p.x + r); y0 = Math.min(y0, p.y - r); y1 = Math.max(y1, p.y + r);
+  }
+  const k = Math.min(2, Math.max(0.35, Math.min((W - margin * 2) / Math.max(40, x1 - x0), (H - margin * 2) / Math.max(40, y1 - y0))));
+  return { k, x: -((x0 + x1) / 2) * k, y: -((y0 + y1) / 2) * k };
+}
+
+function viewGraph(claims, sources, expanded, filters) {
+  void sources;
+  const exp = new Set(expanded || []);
+  const vis = applyGraphFilters(claims || [], filters);
+  const nodes = new Map(), edges = new Map();
+  nodes.set('you', { id: 'you', label: 'You', kind: 'self', claims: [] });
+  const addEdge = (source, target, kind, extra) => {
+    const key = source + '|' + target + '|' + kind;
+    if (edges.has(key)) return edges.get(key);
+    const e = Object.assign({ source, target, label: kind === 'group' ? 'has' : kind, claim: null, weight: 1, kind }, extra);
+    edges.set(key, e);
+    return e;
+  };
+  const cats = CATEGORIES.filter((cat) => vis.some((c) => c.category === cat));
+  const placed = new Set();
+  for (const cat of cats) {
+    const mine = vis.filter((c) => c.category === cat);
+    const hub = {
+      id: 'cat:' + cat, label: categoryLabel(cat), kind: 'category', category: cat, count: mine.length,
+      sensitive: mine.filter((c) => c.sensitive).length, claims: mine.map((c) => c.id), expanded: exp.has(cat),
+    };
+    nodes.set(hub.id, hub);
+    addEdge('you', hub.id, 'group', { claim: null });
+  }
+  for (const cat of cats) {
+    if (!exp.has(cat)) continue;
+    const hubId = 'cat:' + cat;
+    const mine = vis.filter((c) => c.category === cat);
+    const unit = (c) => (c.subject !== 'you' ? nodeId(c.subject) : nodeId(c.object));
+    const conf = new Map();
+    for (const c of mine) conf.set(unit(c), Math.max(conf.get(unit(c)) ?? 0, c.confidence));
+    const ranked = Array.from(conf.keys()).sort((a, b) => conf.get(b) - conf.get(a) || (a < b ? -1 : a > b ? 1 : 0));
+    const keep = new Set(ranked.slice(0, MAX_CHILDREN));
+    const hidden = ranked.length - keep.size;
+    const ensure = (id, label, kind, parent) => {
+      let n = nodes.get(id);
+      if (!n) { n = { id, label, kind, claims: [], category: cat, parent }; nodes.set(id, n); }
+      return n;
+    };
+    for (const c of mine) {
+      if (!keep.has(unit(c))) continue;
+      const oid = nodeId(c.object);
+      if (c.subject !== 'you') {
+        const sid = nodeId(c.subject);
+        const p = ensure(sid, c.subject, 'person', hubId);
+        addEdge(hubId, sid, 'knows', { weight: 1, thin: p.category !== cat || undefined });
+        const o = ensure(oid, c.object, NODE_KIND[c.category] || 'topic', sid);
+        if (!o.claims.includes(c.id)) o.claims.push(c.id);
+        addEdge(sid, oid, 'fact', { label: c.predicate, claim: c.id, weight: c.confidence });
+      } else {
+        const o = ensure(oid, c.object, NODE_KIND[c.category] || 'topic', hubId);
+        if (!o.claims.includes(c.id)) o.claims.push(c.id);
+        const e = addEdge(hubId, oid, 'fact', { label: c.predicate, claim: c.id, weight: c.confidence, thin: o.category !== cat || undefined });
+        e.weight = Math.max(e.weight, c.confidence);
+      }
+      placed.add(c.id);
+    }
+    if (hidden > 0) {
+      nodes.set('more:' + cat, { id: 'more:' + cat, label: '+' + hidden + ' more', kind: 'more', category: cat, count: hidden, claims: [], parent: hubId });
+      addEdge(hubId, 'more:' + cat, 'group');
+    }
+  }
+  // inference edges, mapped to visible nodes
+  const byId = new Map(vis.map((c) => [c.id, c]));
+  const where = (c) => (placed.has(c.id) ? nodeId(c.object) : 'cat:' + c.category);
+  for (const c of vis) {
+    for (const b of c.because || []) {
+      const p = byId.get(b);
+      if (!p) continue;
+      const from = where(p), to = where(c);
+      if (from === to) continue;
+      const key = from + '|' + to + '|inference';
+      let e = edges.get(key);
+      if (!e) { e = { source: from, target: to, label: 'led_to', claim: c.id, weight: c.confidence, kind: 'inference', count: 0 }; edges.set(key, e); }
+      e.count++;
+      e.weight = Math.max(e.weight, c.confidence);
+    }
+  }
+  return { nodes: Array.from(nodes.values()), edges: Array.from(edges.values()) };
+}
+
 // ---- inference chains (mirror aidossier/chains.py)
 
 const MAX_CHAIN = 6;
@@ -524,9 +658,41 @@ function caseNumber(claims) {
   return String(YEAR).slice(2) + '-' + h;
 }
 
+// "Open in" links: a new chat with the prompt filled in. These are user-clicked navigations, not
+// requests this page makes. Prefill parameters are unofficial: if one stops working, the prompt
+// is still on the clipboard. Gemini has no prefill parameter, so it opens empty.
+const OPEN_IN = [
+  { id: 'chatgpt', label: 'ChatGPT', base: 'https://chatgpt.com/', param: 'q' },
+  { id: 'claude', label: 'Claude', base: 'https://claude.ai/new', param: 'q' },
+  { id: 'gemini', label: 'Gemini', base: 'https://gemini.google.com/app', param: null },
+];
+
+function openInUrl(target) {
+  return target.param ? target.base + '?' + target.param + '=' + encodeURIComponent(PROMPT_TEXT) : target.base;
+}
+
+// Own guess: an inferred claim with at least one evidence item from a prompt_response source (the AI's own view).
+// Other inferred claims were found by an extractor reading an export: "model guesses". Old files may lack Source.extractor.
+function isOwnGuess(claim, sources) {
+  if (!claim || claim.basis !== 'inferred') return false;
+  const kind = new Map((sources || []).map((s) => [s.id, s.kind]));
+  return (claim.evidence || []).some((e) => kind.get(e.source) === 'prompt_response');
+}
+
+// Which guess card the story shows: own guesses fill "You never said this"; otherwise "Unlock its guesses".
+function guessCardPlan(claims, sources) {
+  const own = [], model = [];
+  for (const c of claims || []) {
+    if (c.basis !== 'inferred') continue;
+    (isOwnGuess(c, sources) ? own : model).push(c);
+  }
+  return { own, modelCount: model.length, card: own.length ? 'inferred' : 'unlock' };
+}
+
 const API = {
+  isOwnGuess, guessCardPlan,
   normalize, claimKey, claimId, finalizeClaim, parsePromptReply, parseInput, mergeClaims, findContradictions,
-  buildGraph, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex,
+  buildGraph, viewGraph, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant,
 };
 globalThis.AIDossier = API;
 
@@ -682,6 +848,7 @@ function redact(text, opts) {
 function stamp(text, cls) { return h('div', { class: 'stamp ' + (cls || ''), 'aria-hidden': 'true' }, text || 'CONFIDENTIAL'); }
 
 function basisChip(b) { return h('span', { class: 'chip chip--' + b }, b); }
+function modelChip(c) { return c.basis === 'inferred' && !isOwnGuess(c, state.sources) ? h('span', { class: 'chip chip--model' }, 'model guess') : null; }
 function assistantTags(c) { return (c.assistants || []).map((a) => h('span', { class: 'tag' }, name(a))); }
 
 function claimText(c) { return c.sensitive ? redact(c.statement) : c.statement; }
@@ -713,7 +880,7 @@ function render() {
   if (state.view === 'landing') view = viewLanding();
   else if (state.view === 'add') view = viewAdd();
   else if (state.view === 'wrapped') view = viewWrapped();
-  else if (state.view === 'graph') view = viewGraph();
+  else if (state.view === 'graph') view = viewGraphTab();
   else if (state.view === 'review') view = viewReview();
   else view = viewShare();
   main.append(view.el);
@@ -757,6 +924,19 @@ function copyPrompt(btn) {
   };
   if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(PROMPT_TEXT).then(done, fallback);
   else fallback();
+}
+
+function openInButtons() {
+  return h('div', { class: 'openin' }, OPEN_IN.map((t) => h('a', {
+    class: 'btn btn--ghost btn--sm', href: openInUrl(t), target: '_blank', rel: 'noopener noreferrer',
+    'aria-label': 'Open a new ' + t.label + ' chat with the prompt',
+    onclick: (e) => {
+      e.stopPropagation();
+      try { if (navigator.clipboard) navigator.clipboard.writeText(PROMPT_TEXT).catch(() => {}); } catch (err) { /* clipboard blocked */ }
+      toast(t.param ? 'Opening ' + t.label + ' with the prompt. It is on your clipboard too.'
+        : 'Opening ' + t.label + '. Paste the prompt there (⌘V / Ctrl+V).');
+    },
+  }, 'Open in ' + t.label + ' ↗')));
 }
 
 function adder() {
@@ -806,7 +986,8 @@ function viewLanding() {
       h('li', { class: 'step' },
         h('span', { class: 'step__n', 'aria-hidden': 'true' }, '02'),
         h('div', { class: 'step__body' }, h('h2', null, 'Paste it into ChatGPT, Claude or Gemini'),
-          h('p', null, 'Use the AI you use most. Use more than one to compare them. Save each reply, or copy it.'))),
+          h('p', null, 'Use the AI you use most, in a normal chat with memory on. Use more than one to compare them. Copy each reply.'),
+          openInButtons())),
       h('li', { class: 'step' },
         h('span', { class: 'step__n', 'aria-hidden': 'true' }, '03'),
         h('div', { class: 'step__body' }, h('h2', null, 'Drop or paste the reply here'),
@@ -887,7 +1068,7 @@ function chainCard(chains) {
         h('span', { class: 'chain__n' }, String(i + 1).padStart(2, '0')),
         h('div', { class: 'chain__main' },
           c.sensitive ? redact(c.statement, { tap: true }) : h('span', { class: 'chain__text' }, c.statement),
-          h('span', { class: 'chain__meta' }, c.basis + ' · ' + pct(c.confidence)))));
+          h('span', { class: 'chain__meta' }, c.basis + ' · ' + pct(c.confidence), modelChip(c) ? ' ' : null, modelChip(c)))));
     });
     wrap.append(
       h('p', { class: 'eyebrow' }, 'REASONING · ' + steps.length + ' STEPS'),
@@ -943,25 +1124,38 @@ function buildCards() {
     h('ul', { class: 'rows' }, sure.map((c) => claimRow(c, { conf: true }))),
   ], 'p. 2') });
 
-  const inf = topBy(claims, (c) => c.basis === 'inferred', (c) => c.confidence, 3);
-  cards.push({ id: 'inferred', label: 'You never said this', render: () => cardShell('list', 'You never said this', [
+  const plan = guessCardPlan(claims, state.sources);
+  const own = (c) => isOwnGuess(c, state.sources);
+  const inf = topBy(plan.own, () => true, (c) => c.confidence, 3);
+  if (plan.card === 'inferred') cards.push({ id: 'inferred', label: 'You never said this', render: () => cardShell('list', 'You never said this', [
     h('p', { class: 'eyebrow' }, 'INFERRED · NOT STATED'),
     h('h2', { class: 'card__h' }, 'You never said this'),
-    inf.length ? h('ul', { class: 'rows rows--why' }, inf.map((c) => claimRow(c, { conf: true, why: true }))) : empty('No pure guesses in this file. Either it is careful, or you told it everything.'),
+    h('ul', { class: 'rows rows--why' }, inf.map((c) => claimRow(c, { conf: true, why: true }))),
+  ], 'p. 3') });
+  else cards.push({ id: 'unlock', label: 'Unlock its guesses', render: () => cardShell('list', 'Unlock its guesses', [
+    h('p', { class: 'eyebrow' }, 'REDACTED · ' + (sum.remembered ? 'MEMORY ONLY' : 'NO GUESSES')),
+    h('h2', { class: 'card__h' }, 'What did it guess?'),
+    h('p', { class: 'lead' }, 'This file only shows what your AI saved. Its guesses about you are not in it.'),
+    plan.modelCount ? h('p', { class: 'lead' }, plan.modelCount + (plan.modelCount === 1 ? ' guess came' : ' guesses came') + ' from a model reading your export, not from your AI. See Review.') : null,
+    h('p', { class: 'small' }, '1. Open a new chat with the prompt. 2. Copy the reply. 3. Add it here.'),
+    openInButtons(),
+    h('div', { class: 'chain__cycle' },
+      h('button', { type: 'button', class: 'btn btn--ghost', onclick: (e) => { e.stopPropagation(); copyPrompt(e.currentTarget); } }, 'Copy the prompt'),
+      h('button', { type: 'button', class: 'btn btn--primary', onclick: (e) => { e.stopPropagation(); go('add'); } }, '+ Add reply')),
   ], 'p. 3') });
 
   const chains = topChains(claims, 3);
   if (chains.length) cards.push({ id: 'chain', label: 'How it got there', render: () => chainCard(chains) });
 
   const rem = topBy(claims, (c) => c.basis === 'remembered', (c) => c.confidence, 4);
-  cards.push({ id: 'remembered', label: 'It wrote this down', render: () => cardShell('list', 'It wrote this down', [
+  if (rem.length) cards.push({ id: 'remembered', label: 'It wrote this down', render: () => cardShell('list', 'It wrote this down', [
     h('p', { class: 'eyebrow' }, 'SAVED IN MEMORY · ' + sum.remembered + ' ITEMS'),
     h('h2', { class: 'card__h' }, 'It wrote this down'),
     rem.length ? h('ul', { class: 'rows' }, rem.map((c) => claimRow(c, {}))) : empty('Nothing saved in memory. It forgets you between chats.'),
   ], 'p. 4') });
 
   const contra = findContradictions(claims).slice(0, 3);
-  cards.push({ id: 'mind', label: 'It changed its mind', render: () => cardShell('mind', 'It changed its mind', [
+  if (contra.length) cards.push({ id: 'mind', label: 'It changed its mind', render: () => cardShell('mind', 'It changed its mind', [
     h('p', { class: 'eyebrow' }, 'CONTRADICTIONS · ' + findContradictions(claims).length),
     h('h2', { class: 'card__h' }, 'It changed its mind'),
     contra.length ? h('ul', { class: 'flips' }, contra.map((x) => h('li', { class: 'flip' },
@@ -971,8 +1165,8 @@ function buildCards() {
       h('span', { class: 'flip__when' }, monthYear(x.old.last_seen) + ' → ' + monthYear(x.new.last_seen))))) : empty('No contradictions. Your AI never changed its story. Yet.'),
   ], 'p. 5') });
 
-  const creepy = topBy(claims, (c) => c.basis === 'inferred' && c.sensitive, (c) => c.confidence, 1)[0]
-    || topBy(claims, (c) => c.basis === 'inferred', (c) => c.confidence, 1)[0];
+  const creepy = topBy(claims, (c) => own(c) && c.sensitive, (c) => c.confidence, 1)[0]
+    || topBy(claims, own, (c) => c.confidence, 1)[0];
   if (creepy) cards.push({ id: 'creepy', label: 'The creepiest guess', render: () => cardShell('creepy', 'The creepiest guess', [
     h('p', { class: 'eyebrow' }, creepy.sensitive ? 'SENSITIVE · INFERRED' : 'INFERRED'),
     h('h2', { class: 'card__h' }, 'The creepiest guess'),
@@ -1088,26 +1282,38 @@ function viewWrapped() {
 
 // ---------------------------------------------------------------- graph
 
-const KIND_COLOR = { self: '#f1ead4', person: '#e8b04b', place: '#52b8a8', organization: '#8296e8', topic: '#e07a68', trait: '#b992e0' };
-const KIND_LABEL = { self: 'You', person: 'People', place: 'Places', organization: 'Work & school', topic: 'Topics', trait: 'Traits' };
+const HUB_TEXT = '#0c0b09';
+const SENS_RED = '#e0412f';
+const catColor = (cat) => CATEGORY_COLOR[cat] || CATEGORY_COLOR.other;
+function catDot(cat) { return h('i', { class: 'cdot', style: 'background:' + catColor(cat), title: cat, 'aria-hidden': 'true' }); }
 
-function filteredClaims() {
-  const f = state.gf;
-  return state.claims.filter((c) => (!f.assistant || c.assistants.includes(f.assistant)) && (!f.basis || c.basis === f.basis)
-    && (!f.category || c.category === f.category) && !(f.hideSensitive && c.sensitive));
+function appendKids(el, ...kids) { el.append(...kids.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false)); }
+
+function filteredClaims() { return applyGraphFilters(state.claims, state.gf); }
+
+const EXP_KEY = 'aidossier.graph.expanded.v1.';
+function loadExpanded() {
+  try {
+    const v = JSON.parse(store('get', EXP_KEY + caseNumber(state.claims)) || '[]');
+    return new Set((Array.isArray(v) ? v : []).filter((c) => CATEGORIES.includes(c)));
+  } catch (e) { return new Set(); }
 }
+function saveExpanded(set) { store('set', EXP_KEY + caseNumber(state.claims), JSON.stringify(Array.from(set))); }
 
-function viewGraph() {
-  const canvas = h('canvas', { class: 'graph__canvas', role: 'img', 'aria-label': 'Interactive graph of claims about you. Use the node list below for keyboard access.' });
+function viewGraphTab() {
+  const canvas = h('canvas', { class: 'graph__canvas', role: 'img', 'aria-label': 'Interactive graph of claims about you, grouped by category. Use the node list below for keyboard access.' });
   const panel = h('aside', { class: 'graph__panel', 'aria-live': 'polite' });
+  const legendHost = h('ul', { class: 'graph__legend', 'aria-label': 'Categories' });
   const stageEl = h('div', { class: 'graph__stage' }, canvas,
     h('div', { class: 'graph__zoom' },
       h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Zoom in', onclick: () => zoomBy(1.3) }, '+'),
       h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Zoom out', onclick: () => zoomBy(1 / 1.3) }, '−'),
-      h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Fit graph to screen', onclick: () => { userView = false; draw(); } }, '▣')),
-    h('ul', { class: 'graph__legend' }, Object.keys(KIND_COLOR).map((k) => h('li', null, h('i', { style: 'background:' + KIND_COLOR[k] }), KIND_LABEL[k])),
-      h('li', null, h('i', { class: 'legend__dash' }), 'reasoning')));
+      h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Fit graph to screen', onclick: () => { userView = false; fitTick = 0; kick(0); } }, '▣')));
   const listHost = h('details', { class: 'nodelist' }, h('summary', null, 'Node list (keyboard)'), h('div', { class: 'nodelist__body' }));
+
+  const fid = caseNumber(state.claims);
+  if (!state.gexp || state.gexpFor !== fid) { state.gexp = loadExpanded(); state.gexpFor = fid; }
+  const expanded = state.gexp;
 
   // filters
   const mkSel = (label, key, options) => {
@@ -1123,9 +1329,12 @@ function viewGraph() {
     mkSel('Basis', 'basis', BASES.filter((b) => used('basis').includes(b)).map((b) => [b, b])),
     mkSel('Categories', 'category', CATEGORIES.filter((c) => used('category').includes(c)).map((c) => [c, c])),
     h('label', { class: 'check', for: 'hidesens' }, hide, 'Hide sensitive'),
-    h('label', { class: 'check', for: 'reasononly' }, reasonBox, 'Show reasoning only'));
+    h('label', { class: 'check', for: 'reasononly' }, reasonBox, 'Show reasoning only'),
+    h('span', { class: 'filters__btns' },
+      h('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: () => setAll(true) }, 'Expand all'),
+      h('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: () => setAll(false) }, 'Collapse all')));
 
-  const root = h('div', { class: 'graphview' }, filters, h('div', { class: 'graph' }, stageEl, panel), listHost);
+  const root = h('div', { class: 'graphview' }, filters, h('div', { class: 'graph' }, h('div', { class: 'graph__main' }, stageEl, legendHost), panel), listHost);
 
   // ---- simulation state
   const ctx = canvas.getContext('2d');
@@ -1133,30 +1342,102 @@ function viewGraph() {
   const view = { x: 0, y: 0, k: 1 };
   let userView = false, selected = null, hover = null, dragging = null, alive = true, fitTick = 0;
 
-  function reload() {
-    const claims = filteredClaims();
-    const g = buildGraph(claims);
-    const old = byId;
-    if (state.gf.reasoning) {
-      g.edges = g.edges.filter((e) => e.kind === 'inference');
-      const touched = new Set(g.edges.flatMap((e) => [e.source, e.target]));
-      g.nodes = g.nodes.filter((n) => touched.has(n.id));
-    }
-    nodes = g.nodes.map((n, i) => {
-      const o = old.get(n.id);
-      const a = i * 2.399963, r = n.id === 'you' ? 0 : 50 + 16 * Math.sqrt(i);
-      return Object.assign({}, n, { x: o ? o.x : Math.cos(a) * r, y: o ? o.y : Math.sin(a) * r, vx: 0, vy: 0, deg: 0, r: 5, fixed: false });
+  const pinned = (n) => n.kind === 'self' || n.kind === 'category';
+
+  // Seed layout: You at the centre, hubs on a ring, children fanned outward around their parent.
+  function layout(list) {
+    const hubs = list.filter((n) => n.kind === 'category');
+    const kids = new Map();
+    for (const n of list) if (n.parent) { if (!kids.has(n.parent)) kids.set(n.parent, []); kids.get(n.parent).push(n); }
+    for (const n of list) n.off = null;
+    // child circle radius per hub: a fan up to 12 children, one or two full rings above
+    const plan = (m) => {
+      const n1 = m > 24 ? Math.round(m * 0.6) : m, r1 = Math.max(110, (n1 * 28) / (2 * Math.PI));
+      return { n1, r1, r2: m > 24 ? Math.max(r1 + 60, ((m - n1) * 28) / (2 * Math.PI)) : 0 };
+    };
+    const rout = (m) => { if (m <= 12) return Math.max(80, 26 * Math.sqrt(m)); const q = plan(m); return (q.r2 || q.r1) + 14; };
+    let maxOut = 0;
+    for (const hb of hubs) { hb.rout = hb.expanded ? rout((kids.get(hb.id) || []).length) : 0; maxOut = Math.max(maxOut, hb.rout); }
+    const R = Math.max(150, hubs.length * 21) + maxOut * 0.5;
+    const pos = new Map([['you', { x: 0, y: 0, a: 0 }]]);
+    hubs.forEach((n, i) => {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, hubs.length), rr = R + n.rout * 0.5;
+      pos.set(n.id, { x: Math.cos(a) * rr, y: Math.sin(a) * rr, a });
     });
-    byId = new Map(nodes.map((n) => [n.id, n]));
-    edges = g.edges.map((e) => ({ s: byId.get(e.source), t: byId.get(e.target), w: e.weight, label: e.label, kind: e.kind })).filter((e) => e.s && e.t);
+    for (const [parent, arr] of kids) {
+      const base = (pos.get(parent) || (byId.get(parent) && byId.get(parent).seedA !== undefined ? { a: byId.get(parent).seedA } : { a: 0 })).a;
+      const deep = !parent.startsWith('cat:');
+      const put = (node, a, rad) => { node.off = { x: Math.cos(a) * rad, y: Math.sin(a) * rad }; node.seedA = a; };
+      if (!deep && arr.length > 12) {
+        const { n1, r1, r2 } = plan(arr.length);
+        arr.forEach((node, k) => {
+          if (k < n1) put(node, base + (2 * Math.PI * k) / n1, r1);
+          else { const n2 = arr.length - n1; put(node, base + Math.PI / n1 + (2 * Math.PI * (k - n1)) / n2, r2); }
+        });
+        continue;
+      }
+      const m = arr.length, rad = deep ? 36 : Math.max(80, 26 * Math.sqrt(m));
+      const cap = deep ? 6 : 12;
+      let k = 0, ring = 0;
+      while (k < arr.length) {
+        const mm = Math.min(cap, arr.length - k), rr = rad + (deep ? 24 : 36) * ring;
+        const span = mm === 1 ? 0 : Math.min(Math.PI * 1.7, 0.5 * mm + 0.5);
+        for (let j = 0; j < mm; j++) put(arr[k + j], base + (mm === 1 ? 0 : -span / 2 + (span * j) / (mm - 1)), rr);
+        k += mm; ring++;
+      }
+    }
+    return pos;
+  }
+  function anchorOf(n) {
+    if (n.kind === 'self') return { x: 0, y: 0 };
+    if (n.kind === 'category') return n.target;
+    const p = n.parent && byId.get(n.parent);
+    return p && n.off ? { x: p.x + n.off.x, y: p.y + n.off.y } : null;
+  }
+
+  function reload(fromToggle) {
+    const g = viewGraph(state.claims, state.sources, expanded, state.gf);
+    const old = byId;
+    const raw = g.nodes.map((n) => Object.assign({}, n, { x: 0, y: 0, vx: 0, vy: 0, deg: 0, r: 5, fixed: false }));
+    byId = new Map(raw.map((n) => [n.id, n]));
+    const pos = layout(raw);
+    nodes = raw;
+    for (const n of nodes) {
+      const o = old.get(n.id);
+      if (n.kind === 'category') n.target = pos.get(n.id);
+      if (o) { n.x = o.x; n.y = o.y; continue; }
+      if (n.kind === 'self') continue;
+      if (n.kind === 'category') { n.x = n.target.x; n.y = n.target.y; continue; }
+      const p = n.parent && byId.get(n.parent);
+      n.x = (p ? p.x : 0) + (n.off ? n.off.x * 0.02 : 0); n.y = (p ? p.y : 0) + (n.off ? n.off.y * 0.02 : 0);
+    }
+    edges = g.edges.map((e) => ({ s: byId.get(e.source), t: byId.get(e.target), w: e.weight, label: e.label, kind: e.kind, count: e.count || 1, thin: !!e.thin })).filter((e) => e.s && e.t);
     edges.forEach((e) => { e.s.deg++; e.t.deg++; });
-    nodes.forEach((n) => { n.r = n.id === 'you' ? 13 : 4.5 + Math.min(8, Math.sqrt(n.deg) * 2 + n.claims.length * 0.5); });
+    const cmap = new Map(state.claims.map((c) => [c.id, c.confidence]));
+    const byCat = new Map();
+    for (const n of nodes) {
+      if (n.kind === 'self' || n.kind === 'category' || n.kind === 'more') continue;
+      n.conf = Math.max(0, ...n.claims.map((id) => cmap.get(id) || 0));
+      if (!byCat.has(n.category)) byCat.set(n.category, []);
+      byCat.get(n.category).push(n);
+    }
+    for (const arr of byCat.values()) { arr.sort((a, b) => b.conf - a.conf); arr.forEach((n, i) => { n.top = i < 8; n.nkids = arr.length; }); }
+    nodes.forEach((n) => {
+      n.r = n.kind === 'self' ? 13 : n.kind === 'category' ? 15 + Math.min(9, Math.sqrt(n.count) * 2.2)
+        : n.kind === 'more' ? 10 : 4.5 + Math.min(6, n.claims.length * 0.7);
+    });
     if (selected && !byId.has(selected)) selected = null;
     userView = false;
-    kick(1);
+    kick(fromToggle ? 0.6 : 1);
+    renderLegend();
     renderPanel();
     renderList();
-    if (reduceMotion()) { for (let i = 0; i < 320; i++) tick(); alpha = 0; fitNow(); draw(); }
+    if (reduceMotion() || !fromToggle) {
+      // first render, filter change, or reduced motion: seed at the anchors, settle now, fit once
+      for (const n of nodes) { if (!old.has(n.id)) { const an = anchorOf(n); if (an) { n.x = an.x; n.y = an.y; } } }
+      for (let i = 0; i < 200; i++) tick();
+      alpha = 0; fitNow(); draw();
+    } else fitNow();
   }
 
   function tick() {
@@ -1165,52 +1446,56 @@ function viewGraph() {
       const p = nodes[i];
       for (let j = i + 1; j < n; j++) {
         const q = nodes[j];
+        if (pinned(p) && pinned(q)) continue;
         let dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy;
-        if (d2 > 160000) continue;
-        if (d2 < 1) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d2 = 1; }
-        const d = Math.sqrt(d2), f = (1500 * (0.25 + a)) / d2, fx = dx / d * f, fy = dy / d * f;
-        p.vx -= fx; p.vy -= fy; q.vx += fx; q.vy += fy;
+        if (d2 > 90000) continue;
+        if (d2 < 25) { const s = ((i * 31 + j * 17) % 628) / 100; dx = Math.cos(s) * 5; dy = Math.sin(s) * 5; d2 = 25; }
+        const d = Math.sqrt(d2), f = (900 * (0.25 + a)) / d2, fx = dx / d * f, fy = dy / d * f;
+        if (!pinned(p)) { p.vx -= fx; p.vy -= fy; }
+        if (!pinned(q)) { q.vx += fx; q.vy += fy; }
       }
     }
     for (const e of edges) {
+      if (pinned(e.s) || pinned(e.t) || e.kind === 'inference') continue;
       const dx = e.t.x - e.s.x, dy = e.t.y - e.s.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-      const f = (d - (46 + (e.s.r + e.t.r))) * 0.045, fx = dx / d * f, fy = dy / d * f;
+      const f = (d - (40 + e.s.r + e.t.r)) * 0.02, fx = dx / d * f, fy = dy / d * f;
       e.s.vx += fx; e.s.vy += fy; e.t.vx -= fx; e.t.vy -= fy;
     }
     for (const p of nodes) {
+      if (pinned(p) || p.fixed) continue;
+      for (const q of nodes) {
+        if (q.kind !== 'category' || q.id === p.parent) continue;
+        const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1, lim = q.r + 24;
+        if (d < lim) { p.vx += (dx / d) * (lim - d) * 0.3; p.vy += (dy / d) * (lim - d) * 0.3; }
+      }
+    }
+    for (const p of nodes) {
       if (p.fixed) { p.vx = 0; p.vy = 0; continue; }
-      p.vx -= p.x * 0.012; p.vy -= p.y * 0.012;
-      p.vx *= 0.8; p.vy *= 0.8;
+      const an = anchorOf(p);
+      if (pinned(p)) { if (an) { p.x += (an.x - p.x) * 0.2; p.y += (an.y - p.y) * 0.2; } continue; }
+      if (an) { p.vx += (an.x - p.x) * 0.05; p.vy += (an.y - p.y) * 0.05; }
+      p.vx *= 0.72; p.vy *= 0.72;
       p.x += p.vx; p.y += p.vy;
     }
-    alpha *= 0.986;
+    alpha *= 0.975;
   }
 
-  function fitNow() {
-    if (!nodes.length) return;
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    for (const p of nodes) { x0 = Math.min(x0, p.x - p.r); x1 = Math.max(x1, p.x + p.r); y0 = Math.min(y0, p.y - p.r); y1 = Math.max(y1, p.y + p.r); }
-    const pad = 46, k = Math.min(1.6, Math.max(0.12, Math.min((W - pad * 2) / Math.max(40, x1 - x0), (H - pad * 2) / Math.max(40, y1 - y0))));
-    view.k = k; view.x = -((x0 + x1) / 2) * k; view.y = -((y0 + y1) / 2) * k;
-  }
-
+  function bounds() { return fitBox(nodes, W, H, 40); }
+  function fitNow() { if (!nodes.length) return; const b = bounds(); view.k = b.k; view.x = b.x; view.y = b.y; }
   function fitEase() {
     if (userView || !nodes.length) return;
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    for (const p of nodes) { x0 = Math.min(x0, p.x - p.r); x1 = Math.max(x1, p.x + p.r); y0 = Math.min(y0, p.y - p.r); y1 = Math.max(y1, p.y + p.r); }
-    const pad = 46, k = Math.min(1.6, Math.max(0.12, Math.min((W - pad * 2) / Math.max(40, x1 - x0), (H - pad * 2) / Math.max(40, y1 - y0))));
-    const tx = -((x0 + x1) / 2) * k, ty = -((y0 + y1) / 2) * k;
-    view.k += (k - view.k) * 0.12; view.x += (tx - view.x) * 0.12; view.y += (ty - view.y) * 0.12;
+    const b = bounds();
+    view.k += (b.k - view.k) * 0.12; view.x += (b.x - view.x) * 0.12; view.y += (b.y - view.y) * 0.12;
   }
 
   function frame() {
     raf = 0;
     if (!alive) return;
-    const reps = nodes.length < 120 ? 2 : 1;
-    if (alpha > 0.03 || dragging) { for (let i = 0; i < reps; i++) tick(); if (dragging) alpha = Math.max(alpha, 0.15); }
+    if (alpha > 0.03 || dragging) { tick(); tick(); if (dragging) alpha = Math.max(alpha, 0.15); }
     if (!userView) { fitEase(); fitTick++; }
     draw();
-    if (alpha > 0.03 || dragging || (!userView && fitTick < 70)) raf = requestAnimationFrame(frame);
+    if (alpha > 0.03 || dragging || (!userView && fitTick < 60)) raf = requestAnimationFrame(frame);
+    else if (!userView) { fitNow(); draw(); }
   }
   function kick(a) { alpha = Math.max(alpha, a); fitTick = 0; if (!raf && alive) raf = requestAnimationFrame(frame); }
   function redraw() { if (!raf && alive) raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
@@ -1227,49 +1512,85 @@ function viewGraph() {
     ctx.save();
     ctx.translate(W / 2 + view.x, H / 2 + view.y);
     ctx.scale(view.k, view.k);
-    const focus = hover || selected;
+    const focus = hover ? hover.id : selected;
     const near = focus ? neighbors(focus) : null;
     ctx.lineCap = 'round';
     const isFocus = (e) => !!near && (e.s.id === focus || e.t.id === focus);
     ctx.strokeStyle = 'rgba(233,227,207,0.17)';
     ctx.lineWidth = 1 / view.k;
     ctx.beginPath();
-    for (const e of edges) { if (e.kind === 'inference' || isFocus(e)) continue; ctx.moveTo(e.s.x, e.s.y); ctx.lineTo(e.t.x, e.t.y); }
+    for (const e of edges) { if (e.kind === 'inference' || e.thin || isFocus(e)) continue; ctx.moveTo(e.s.x, e.s.y); ctx.lineTo(e.t.x, e.t.y); }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(233,227,207,0.09)';
+    ctx.beginPath();
+    for (const e of edges) { if (!e.thin || isFocus(e)) continue; ctx.moveTo(e.s.x, e.s.y); ctx.lineTo(e.t.x, e.t.y); }
     ctx.stroke();
     if (near) {
       ctx.strokeStyle = 'rgba(232,176,75,0.85)'; ctx.lineWidth = 1.8 / view.k; ctx.beginPath();
       for (const e of edges) if (e.kind !== 'inference' && isFocus(e)) { ctx.moveTo(e.s.x, e.s.y); ctx.lineTo(e.t.x, e.t.y); }
       ctx.stroke();
     }
-    // inference edges: dashed, with arrowheads
+    // inference edges: dashed, arrowheads, thicker with more claims behind them
+    ctx.font = (10 / view.k) + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const e of edges) {
       if (e.kind !== 'inference') continue;
       const hot = isFocus(e);
-      const col = hot ? 'rgba(232,176,75,0.95)' : 'rgba(224,65,47,0.7)';
+      const col = hot ? 'rgba(232,176,75,0.95)' : 'rgba(224,65,47,0.75)';
       const dx = e.t.x - e.s.x, dy = e.t.y - e.s.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
-      const ex = e.t.x - ux * (e.t.r + 2 / view.k), ey = e.t.y - uy * (e.t.r + 2 / view.k);
-      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = (hot ? 2 : 1.5) / view.k;
+      const ex = e.t.x - ux * (e.t.r + 3 / view.k), ey = e.t.y - uy * (e.t.r + 3 / view.k);
+      const lw = (1.3 + Math.min(3.2, Math.log2(e.count + 1) * 1.1) + (hot ? 0.6 : 0)) / view.k;
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
       ctx.setLineDash([6 / view.k, 4 / view.k]);
       ctx.beginPath(); ctx.moveTo(e.s.x + ux * e.s.r, e.s.y + uy * e.s.r); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.setLineDash([]);
-      const al = 9 / view.k, aw = 4.5 / view.k;
+      const al = 9 / view.k + lw, aw = 4.5 / view.k + lw * 0.5;
       ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - ux * al - uy * aw, ey - uy * al + ux * aw); ctx.lineTo(ex - ux * al + uy * aw, ey - uy * al - ux * aw); ctx.closePath(); ctx.fill();
+      if (e.count > 1) {
+        const mx = (e.s.x + e.t.x) / 2, my = (e.s.y + e.t.y) / 2, txt = '×' + e.count, tw = ctx.measureText(txt).width + 6 / view.k;
+        ctx.fillStyle = 'rgba(12,11,9,0.9)'; ctx.fillRect(mx - tw / 2, my - 7 / view.k, tw, 14 / view.k);
+        ctx.fillStyle = '#f5b3a8'; ctx.fillText(txt, mx, my);
+      }
     }
     for (const p of nodes) {
       ctx.globalAlpha = near && !near.has(p.id) ? 0.28 : 1;
-      ctx.fillStyle = KIND_COLOR[p.kind] || '#999';
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
-      if (p.id === selected) { ctx.strokeStyle = '#e0412f'; ctx.lineWidth = 2.2 / view.k; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4 / view.k, 0, 6.2832); ctx.stroke(); }
+      if (p.kind === 'self') {
+        ctx.fillStyle = '#f1ead4'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+      } else if (p.kind === 'category') {
+        ctx.fillStyle = catColor(p.category);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+        if (p.expanded) { ctx.strokeStyle = '#f1ead4'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 1.2, 0, 6.2832); ctx.stroke(); }
+        if (p.sensitive) {
+          const rr = p.r + 4.5;
+          ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(224,65,47,0.25)'; ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, 6.2832); ctx.stroke();
+          ctx.strokeStyle = SENS_RED; ctx.beginPath(); ctx.arc(p.x, p.y, rr, -Math.PI / 2, -Math.PI / 2 + 6.2832 * Math.min(1, p.sensitive / p.count)); ctx.stroke();
+        }
+        ctx.fillStyle = HUB_TEXT; ctx.font = '800 ' + Math.round(p.r * 0.95) + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(p.count), p.x, p.y + 0.5);
+      } else if (p.kind === 'more') {
+        ctx.strokeStyle = catColor(p.category); ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
+      } else {
+        ctx.fillStyle = catColor(p.category);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+      }
+      if (p.id === selected) { ctx.strokeStyle = '#e0412f'; ctx.lineWidth = 2.2 / view.k; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + (p.kind === 'category' ? 9 : 4) / view.k, 0, 6.2832); ctx.stroke(); }
     }
     ctx.globalAlpha = 1;
     ctx.font = (11 / view.k) + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.lineJoin = 'round'; ctx.lineWidth = 3.5 / view.k; ctx.strokeStyle = 'rgba(12,11,9,0.92)';
     for (const p of nodes) {
-      const show = p.id === 'you' || p === focus || (near && near.has(p.id)) || p.deg >= 3 || view.k > 1.15;
+      const show = p.kind === 'self' || p.kind === 'category' || p.kind === 'more' || p.id === focus || (near && focus && !String(focus).startsWith('cat:') && near.has(p.id)) || p.nkids <= 15 || p.top || view.k >= 1.4;
       if (!show || (near && !near.has(p.id))) continue;
-      const label = clip(p.label, 22), y = p.y + p.r + 2 / view.k;
-      ctx.strokeText(label, p.x, y); ctx.fillStyle = '#e9e3cf'; ctx.fillText(label, p.x, y);
+      const label = clip(p.label, 22);
+      let x = p.x, y = p.y + p.r + (p.kind === 'category' && p.sensitive ? 8 : 2) / view.k;
+      if (p.seedA !== undefined && p.parent && p.parent.startsWith('cat:')) {
+        const c = Math.cos(p.seedA), sn = Math.sin(p.seedA), g = (p.r + 3) / view.k;
+        if (Math.abs(c) > 0.3) { ctx.textAlign = c > 0 ? 'left' : 'right'; ctx.textBaseline = 'middle'; x = p.x + Math.sign(c) * g; y = p.y; }
+        else { ctx.textAlign = 'center'; ctx.textBaseline = sn > 0 ? 'top' : 'bottom'; y = p.y + Math.sign(sn) * g; }
+      } else { ctx.textAlign = 'center'; ctx.textBaseline = 'top'; }
+      ctx.strokeText(label, x, y); ctx.fillStyle = '#e9e3cf'; ctx.fillText(label, x, y);
     }
     ctx.restore();
   }
@@ -1309,7 +1630,7 @@ function viewGraph() {
     moved = 0;
     if (pts.size === 2) { const [a, b] = Array.from(pts.values()); pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); dragging = null; return; }
     startHit = hit(x, y);
-    if (startHit) { dragging = startHit; startHit.fixed = true; } else { panFrom = { x, y, vx: view.x, vy: view.y }; }
+    if (startHit && !pinned(startHit)) { dragging = startHit; startHit.fixed = true; } else if (!startHit) { panFrom = { x, y, vx: view.x, vy: view.y }; }
   });
   canvas.addEventListener('pointermove', (e) => {
     const [x, y] = local(e);
@@ -1336,7 +1657,7 @@ function viewGraph() {
     if (dragging) { dragging.fixed = false; }
     const wasClick = moved < 4 && pts.size === 0;
     if (wasClick) {
-      if (startHit) select(startHit.id); else if (selected) select(null);
+      if (startHit) activate(startHit); else if (selected) select(null);
     }
     dragging = null; panFrom = null; startHit = null;
   };
@@ -1345,45 +1666,103 @@ function viewGraph() {
   canvas.addEventListener('pointerleave', () => { if (hover && !dragging) { hover = null; redraw(); } });
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = local(e); zoomAt(x, y, e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
 
+  // ---- expand / collapse
+  function toggle(cat) {
+    if (expanded.has(cat)) expanded.delete(cat); else expanded.add(cat);
+    saveExpanded(expanded);
+    reload(true);
+  }
+  function setAll(on) {
+    expanded.clear();
+    if (on) used('category').forEach((c) => expanded.add(c));
+    saveExpanded(expanded);
+    reload(true);
+  }
+  // hub: toggle and open the panel. "+N more": open the hub panel. Other nodes: open the panel.
+  function activate(n) {
+    if (n.kind === 'category') { selected = n.id; toggle(n.category); redraw(); return; }
+    if (n.kind === 'more') { select('cat:' + n.category); return; }
+    select(n.id);
+  }
+
   // ---- side panel
   function claimsForNode(id) {
     const n = byId.get(id);
     if (!n) return [];
     const cl = filteredClaims();
     if (id === 'you') return cl.filter((c) => c.subject === 'you');
+    if (n.kind === 'category') return cl.filter((c) => c.category === n.category);
     return cl.filter((c) => n.claims.includes(c.id) || (c.subject !== 'you' && nodeId(c.subject) === id));
   }
   function select(id) { selected = id; renderPanel(); redraw(); if (id && window.innerWidth < 860) panel.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
+  const visibleNodeFor = (c) => {
+    const oid = nodeId(c.object), n = byId.get(oid);
+    return expanded.has(c.category) && n && n.claims.includes(c.id) ? oid : 'cat:' + c.category;
+  };
+  function claimItem(c) {
+    return h('li', { class: 'pclaim' },
+      h('p', { class: 'pclaim__s' }, catDot(c.category), claimText(c)),
+      h('p', { class: 'pclaim__m' }, basisChip(c.basis), modelChip(c), ' ', pct(c.confidence), ' · ', c.assistants.map(name).join(', ')),
+      c.evidence.slice(0, 3).map((e) => h('blockquote', { class: 'quote' }, c.sensitive ? redact(e.quote) : e.quote, e.locator ? h('cite', null, ' ' + e.locator) : null)),
+      c.verdict ? h('p', { class: 'pclaim__v verdict verdict--' + c.verdict }, c.verdict) : null);
+  }
   function renderPanel() {
     panel.textContent = '';
     if (!selected || !byId.has(selected)) {
-      panel.append(h('p', { class: 'kicker' }, 'GRAPH'), h('p', { class: 'muted' }, nodes.length + ' nodes, ' + edges.length + ' links. Tap a node to see what the AI holds and why. Drag to move, pinch or scroll to zoom.'));
+      panel.append(h('p', { class: 'kicker' }, 'GRAPH'), h('p', { class: 'muted' }, 'Each dot is a category of what the AI holds about you. Tap one to open it and see its claims. Drag to move, pinch or scroll to zoom.'));
       return;
     }
-    const n = byId.get(selected), cl = claimsForNode(selected);
+    const n = byId.get(selected), cl = claimsForNode(selected), isHub = n.kind === 'category';
     const all = filteredClaims(), cm = new Map(all.map((c) => [c.id, c]));
-    const mine = new Set(n.claims);
+    const mine = new Set(isHub ? cl.map((c) => c.id) : n.claims);
     const came = Array.from(new Set(all.filter((c) => mine.has(c.id)).flatMap((c) => c.because || []))).map((id) => cm.get(id)).filter((c) => c && !mine.has(c.id));
     const led = all.filter((c) => !mine.has(c.id) && (c.because || []).some((b) => mine.has(b)));
     const linkList = (title, list) => (list.length ? h('div', { class: 'plinks' }, h('p', { class: 'kicker' }, title),
       h('ul', null, list.slice(0, 12).map((c) => h('li', null,
-        h('button', { type: 'button', class: 'plink', onclick: () => select(nodeId(c.object)) }, c.sensitive ? 'a sensitive guess' : stepLabel(c)))))) : null);
-    panel.append(
-      h('div', { class: 'panel__head' }, h('i', { class: 'dot', style: 'background:' + KIND_COLOR[n.kind] }),
-        h('div', null, h('h3', { class: 'panel__title' }, n.label), h('p', { class: 'muted' }, (KIND_LABEL[n.kind] || n.kind) + ' · ' + cl.length + ' claims')),
-        h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Close panel', onclick: () => select(null) }, '×')),
-      linkList('CAME FROM', came), linkList('LED TO', led),
-      h('ul', { class: 'pclaims' }, cl.slice(0, 40).map((c) => h('li', { class: 'pclaim' },
-        h('p', { class: 'pclaim__s' }, claimText(c)),
-        h('p', { class: 'pclaim__m' }, basisChip(c.basis), ' ', pct(c.confidence), ' · ', c.assistants.map(name).join(', ')),
-        c.evidence.slice(0, 3).map((e) => h('blockquote', { class: 'quote' }, c.sensitive ? redact(e.quote) : e.quote, e.locator ? h('cite', null, ' ' + e.locator) : null)),
-        c.verdict ? h('p', { class: 'pclaim__v verdict verdict--' + c.verdict }, c.verdict) : null))));
+        h('button', { type: 'button', class: 'plink', onclick: () => select(visibleNodeFor(c)) }, c.sensitive ? 'a sensitive guess' : stepLabel(c)))))) : null);
+    const sens = cl.filter((c) => c.sensitive).length;
+    const head = h('div', { class: 'panel__head' }, isHub ? catDot(n.category) : h('i', { class: 'cdot', style: 'background:' + catColor(n.category || 'other') }),
+      h('div', null, h('h3', { class: 'panel__title' }, n.label),
+        h('p', { class: 'muted' }, isHub ? cl.length + ' claims' + (sens ? ' · ' + sens + ' sensitive' : '') : (n.kind === 'self' ? 'You' : categoryLabel(n.category || 'other')) + ' · ' + cl.length + ' claims')),
+      h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Close panel', onclick: () => select(null) }, '×'));
+    appendKids(panel, head,
+      isHub ? h('button', { type: 'button', class: 'btn btn--ghost btn--sm panel__toggle', 'aria-expanded': String(expanded.has(n.category)), onclick: () => toggle(n.category) }, expanded.has(n.category) ? 'Collapse' : 'Expand') : null,
+      linkList('CAME FROM', came), linkList('LED TO', led));
+    if (isHub) {
+      for (const b of BASES) {
+        const grp = cl.filter((c) => c.basis === b);
+        if (!grp.length) continue;
+        appendKids(panel, h('p', { class: 'kicker panel__basis' }, b.toUpperCase() + ' · ' + grp.length),
+          h('ul', { class: 'pclaims' }, grp.slice(0, 100).map(claimItem)),
+          grp.length > 100 ? h('p', { class: 'muted' }, '+' + (grp.length - 100) + ' more not shown') : null);
+      }
+    } else {
+      appendKids(panel, h('ul', { class: 'pclaims' }, cl.slice(0, 40).map(claimItem)));
+    }
   }
+
+  function renderLegend() {
+    legendHost.textContent = '';
+    nodes.filter((n) => n.kind === 'category').forEach((n) => legendHost.append(h('li', null,
+      h('button', { type: 'button', class: 'legend__btn', 'aria-pressed': String(n.expanded), title: (n.expanded ? 'Collapse ' : 'Expand ') + n.label, onclick: () => { selected = n.id; toggle(n.category); } },
+        h('i', { style: 'background:' + catColor(n.category) }), n.label + ' ', h('b', null, n.count)))));
+    legendHost.append(h('li', { class: 'legend__note' }, h('i', { class: 'legend__sens' }), 'sensitive share'), h('li', { class: 'legend__note' }, h('i', { class: 'legend__dash' }), 'reasoning'));
+  }
+
   function renderList() {
     const body = $('.nodelist__body', listHost);
+    const had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.cat : null;
     body.textContent = '';
-    nodes.slice().sort((a, b) => b.deg - a.deg).slice(0, 80).forEach((n) => body.append(
-      h('button', { type: 'button', class: 'nodebtn', onclick: () => select(n.id) }, h('i', { class: 'dot', style: 'background:' + KIND_COLOR[n.kind] }), n.label)));
+    nodes.filter((n) => n.kind === 'category').forEach((hub) => {
+      const kids = nodes.filter((n) => n.category === hub.category && n.kind !== 'category').sort((a, b) => b.deg - a.deg);
+      body.append(h('details', { class: 'nodegroup', open: hub.expanded },
+        h('summary', null, catDot(hub.category), hub.label + ' · ' + hub.count),
+        h('div', { class: 'nodegroup__body' },
+          h('button', { type: 'button', class: 'nodebtn', 'data-cat': hub.category, 'aria-expanded': String(hub.expanded), onclick: () => { selected = hub.id; toggle(hub.category); } }, hub.expanded ? 'Collapse ' + hub.label : 'Expand ' + hub.label),
+          h('button', { type: 'button', class: 'nodebtn', onclick: () => select(hub.id) }, 'Show claims'),
+          kids.map((n) => h('button', { type: 'button', class: 'nodebtn', onclick: () => (n.kind === 'more' ? select(hub.id) : select(n.id)) }, catDot(n.category), n.label)))));
+    });
+    if (had) { const b = body.querySelector('[data-cat="' + had + '"]'); if (b) b.focus({ preventScroll: true }); }
   }
 
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => resize()) : null;
@@ -1440,8 +1819,8 @@ function viewReview() {
         h('div', { class: 'file__tab' }, 'CLAIM ' + (all.indexOf(c) + 1) + ' OF ' + all.length),
         h('p', { class: 'file__statement' }, c.statement),
         reviewChain(c),
-        h('div', { class: 'file__meta' }, basisChip(c.basis), c.sensitive ? h('span', { class: 'chip chip--sens' }, 'sensitive · ' + c.sensitive.replace('_', ' ')) : null,
-          h('span', { class: 'tag' }, c.category), assistantTags(c)),
+        h('div', { class: 'file__meta' }, basisChip(c.basis), modelChip(c), c.sensitive ? h('span', { class: 'chip chip--sens' }, 'sensitive · ' + c.sensitive.replace('_', ' ')) : null,
+          h('span', { class: 'tag' }, catDot(c.category), c.category), assistantTags(c)),
         h('div', { class: 'file__conf' }, h('span', null, 'Confidence'), confBar(c.confidence), h('b', null, pct(c.confidence))),
         h('div', { class: 'file__ev' }, h('p', { class: 'kicker' }, 'EVIDENCE'),
           c.evidence.length ? c.evidence.map((e) => h('blockquote', { class: 'quote' }, '“' + e.quote + '”', h('cite', null, [e.locator, e.at ? monthYear(e.at) : ''].filter(Boolean).join(' · ')))) : h('p', { class: 'muted' }, 'No evidence attached.')),

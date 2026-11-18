@@ -89,6 +89,9 @@ class Source:
     assistant: str                 # one of ASSISTANTS
     label: str                     # file name or short human label
     item_count: int = 0            # conversations, lines, or claims read
+    # What read this source: None for prompt replies (the AI's own words); else "heuristic",
+    # or "heuristic+<provider>:<model>" e.g. "heuristic+local:qwen3.5:2b", "heuristic+anthropic:claude-opus-5-5".
+    extractor: str | None = None
 
 
 @dataclass
@@ -137,6 +140,25 @@ def normalize(text: str) -> str:
     text = ''.join(ch for ch in text if not unicodedata.combining(ch))
     text = _PUNCT.sub(' ', text.lower())
     return _SPACE.sub(' ', text).strip()
+
+
+_ASSISTANT_ALIASES = (
+    ('chatgpt', ('chatgpt', 'openai', 'gpt')),
+    ('claude', ('claude', 'anthropic')),
+    ('gemini', ('gemini', 'bard')),
+    ('copilot', ('copilot',)),
+)
+
+
+def assistant_from_name(text: str | None) -> str | None:
+    """Guess the assistant from a file name or label. Matches whole words; a word may also start
+    with 'gpt' ('gpt5', 'gpt4o'). Returns None when nothing matches. Mirror: assistantFromName() in app.js."""
+    words = normalize(text or '').replace('_', ' ').split()
+    for name, aliases in _ASSISTANT_ALIASES:
+        for w in words:
+            if w in aliases or (name == 'chatgpt' and w.startswith('gpt')):
+                return name
+    return None
 
 
 def claim_key(c: Claim) -> str:

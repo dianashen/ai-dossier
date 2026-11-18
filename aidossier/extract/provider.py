@@ -15,6 +15,14 @@ class ProviderError(Exception):
     """The model call failed or returned unusable output. The chunk is skipped."""
 
 
+class ProviderTruncated(ProviderError):
+    """The model ran out of output tokens. `text` holds the partial output so complete claims can be kept."""
+
+    def __init__(self, message: str, text: str = ''):
+        super().__init__(message)
+        self.text = text
+
+
 class ProviderUnavailable(ProviderError):
     """The model server cannot be reached."""
 
@@ -45,8 +53,8 @@ class LocalHTTPProvider:
     """Ollama (/api/chat) or OpenAI-compatible (/v1/chat/completions: llama.cpp, LM Studio)."""
 
     def __init__(self, model: str = DEFAULT_MODEL, base_url: str = DEFAULT_URL, api: str = 'ollama',
-                 timeout: float = 300, num_ctx: int = 4096, temperature: float = 0,
-                 num_predict: int = 1500):
+                 timeout: float = 300, num_ctx: int = 8192, temperature: float = 0,
+                 num_predict: int = 2500):
         self.base_url = check_local_url(base_url)
         if api not in {'ollama', 'openai'}:
             raise ValueError('api must be "ollama" or "openai"')
@@ -56,6 +64,10 @@ class LocalHTTPProvider:
         self.num_ctx = num_ctx
         self.temperature = temperature
         self.num_predict = num_predict
+
+    @property
+    def identity(self) -> str:
+        return f'local:{self.model}'
 
     def _root(self) -> str:
         return self.base_url[:-3] if self.base_url.endswith('/v1') else self.base_url
@@ -109,15 +121,19 @@ class LocalHTTPProvider:
         result = self._request(path, body)
         try:
             if self.api == 'ollama':
-                if result.get('done_reason') == 'length':
-                    raise ProviderError('Model output was cut off')
                 content = result['message']['content']
+                if result.get('done_reason') == 'length':
+                    raise ProviderTruncated('Model output was cut off', content or '')
             else:
                 choice = result['choices'][0]
+                content = choice['message']['content']
+                if choice.get('finish_reason') == 'length':
+                    raise ProviderTruncated('Model output was cut off', content or '')
                 if choice.get('finish_reason') not in ('stop', None):
                     raise ProviderError('Model output was incomplete')
-                content = choice['message']['content']
             data = json.loads(content)
+        except ProviderTruncated:
+            raise
         except (KeyError, IndexError, TypeError, ValueError) as error:
             raise ProviderError(f'Model returned unusable output: {error}') from None
         if not isinstance(data, dict):
@@ -133,6 +149,10 @@ class FakeProvider:
         self.responses = responses
         self.model = model
         self.calls: list[str] = []
+
+    @property
+    def identity(self) -> str:
+        return f'local:{self.model}'
 
     def ping(self) -> tuple[bool, str]:
         return True, 'ok'

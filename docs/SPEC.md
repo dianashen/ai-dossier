@@ -50,7 +50,9 @@ Both the Python importer and the web app must accept it. They must also accept:
 - a bare list of claims;
 - `confidence` as 0–1 or 0–100;
 - `sensitive: "none"`, missing fields, and unknown categories (map to `other`).
-`why` becomes one evidence item: `{source, quote: why, locator: "prompt/claim/<index>"}`.
+Basis meaning (also stated in the prompt): `stated` = the user wrote it or it is in a file, image, document or link the user shared; `remembered` = in the assistant's saved memory; `inferred` = nothing the user wrote or shared says it.
+Relabel on import (Python `relabel_basis`, JS `relabelBasis`): a claim marked `inferred` whose `why` (or `reason`), after `normalize()`, contains one of upload, uploaded, uploads, attached, attachment(s), file(s), document(s), pdf(s), resume(s), cv, spreadsheet(s), slides, deck, "you shared", "you pasted" becomes `stated`. Images and photos are not in the list: a guess from a photo is still a guess.
+`why` (or `reason`) becomes one evidence item: `{source, quote: why, locator: "prompt/claim/<index>"}`.
 `first_noticed` becomes `first_seen` (`YYYY-MM` → `YYYY-MM-01T00:00:00Z`).
 
 ## Inference chains (Python `aidossier.chains` and JS `chainFor` / `topChains` must agree)
@@ -165,6 +167,12 @@ when the claim has none (health words, religion words, party names, money words,
 Loads data from (in order): `#dossier-data` embedded JSON, or drag-and-drop / file picker (several files at once,
 `dossier.json` and prompt replies mixed), or "Paste reply" textarea. Merges client-side with `mergeClaims`.
 
+"Open in" buttons (landing step 2 and the "Unlock its guesses" card): links that open a new chat with the prompt
+filled in: `https://chatgpt.com/?q=<prompt>`, `https://claude.ai/new?q=<prompt>`, and `https://gemini.google.com/app`
+(no prefill). Each click also copies the prompt. The links are user navigations, not requests this page makes.
+The prefill parameters are unofficial; test them before each release. There is no API path: provider APIs
+cannot read a user's saved memory or chat history.
+
 Views (tabs):
 1. **Wrapped** — full-screen story cards, keyboard and swipe:
    cover ("Your AI Dossier · 2026"), total claims, "It's sure about" (top 5 by confidence),
@@ -172,6 +180,8 @@ Views (tabs):
    "The creepiest guess" (highest-confidence inferred sensitive claim — hidden behind a tap),
    "Which AI knows you best" (if >1 assistant: claim count and accuracy per assistant), accuracy score (after review),
    "Your archetype" (fun label from category mix, e.g. "The Over-Sharer", "The Enigma", "The Builder").
+   A card with no data is skipped. When the file has no inferred claims (for example a memory export only),
+   an "Unlock its guesses" card takes the place of "You never said this": it copies the prompt and opens "Add reply".
 2. **Graph** — force-directed canvas graph, no library. Node color by kind. Click a node: side panel with its claims and evidence.
    Filters: assistant, basis, category, hide sensitive.
 3. **Review** — one claim at a time (statement, basis, confidence, evidence). Buttons: Right (R), Wrong (W), Outdated (O), Skip (S).
@@ -182,3 +192,74 @@ Views (tabs):
 
 Design: dark "classified file" look — off-black paper, monospaced typewriter accents, redaction bars
 that reveal text on hover/tap, red "CONFIDENTIAL" stamp. Respects `prefers-reduced-motion`. Works at 375 px width.
+
+## Cloud extractors (opt-in)
+
+Default stays local. A cloud model reads exports only when the user asks for it.
+
+- CLI: `aidossier build ... --provider local|openai|anthropic` (default `local`).
+  `--model`: local default `qwen3.5:2b`; anthropic default `claude-opus-5-5`; openai has no default (exit 2 with
+  "Pass --model with a model your OpenAI account can use").
+- Credentials come from the environment only, never from a flag, never printed or logged.
+  OpenAI: `OPENAI_API_KEY`. Anthropic: the SDK's own credential chain (`ANTHROPIC_API_KEY` or an `ant auth login` profile).
+- SDKs are optional extras, imported only when that provider runs: `pip install "ai-dossier[openai]"` / `"ai-dossier[anthropic]"`.
+  If the import fails, exit 2 with that pip command. The core package keeps zero dependencies.
+- Same-provider rule: `openai` may read only sources with `assistant == "chatgpt"`; `anthropic` only `"claude"`.
+  Other export sources still run the heuristic extractor, and the CLI prints
+  `Not sent: <label> (<assistant>) — same-provider rule. Add --allow-cross-provider to send it anyway.`
+  Prompt replies are never sent anywhere: they are already claims.
+- Consent: before the first request print provider, model, API host, and for each source to send: label, characters,
+  rough tokens (chars / 4). Then ask `Send this to <host>? [y/N]`. `--yes` skips the question. Without a TTY and without
+  `--yes`, exit 2 and send nothing.
+- Extraction is a union: heuristic claims + model claims (local or cloud), then the normal merge. This also applies to `--model` on the local provider.
+- Provenance: `Source.extractor` (schema.py) records what read the source.
+- Provider interface: same as `LocalHTTPProvider`: `.generate(system, user_text, schema) -> dict`, `.identity`, and the
+  errors `ProviderUnavailable` (stop the run: auth, missing SDK, network), `ProviderTruncated` (keep salvaged claims), `ProviderError` (skip chunk).
+- Anthropic call: `client.beta.messages.create(model=..., max_tokens=16000, betas=["server-side-fallback-2026-07-01"],
+  fallbacks="default", output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}}, system=..., messages=[...])`.
+  `stop_reason == "refusal"` → ProviderError; `"max_tokens"` → ProviderTruncated with the text. No `thinking`, no `temperature`.
+- OpenAI call: `client.chat.completions.create(model=..., messages=[system, user], response_format={"type": "json_object"})`.
+  `finish_reason == "length"` → ProviderTruncated.
+- Cloud chunk size: 12,000 characters (one call reads much more text). `--chunk-chars` still overrides.
+
+Sensitive lexicon, `legal`: permanent resident, green card, visa, citizenship, naturalization, immigration, asylum, deported, arrest, lawsuit.
+
+Web app, "own guess": an inferred claim with at least one evidence item from a `prompt_response` source. That is the AI's
+own view. "You never said this" and "The creepiest guess" use own guesses only. Chains stay as specified (all claims);
+in "How it got there", a step that is not an own guess shows the `model guess` chip. Other inferred claims
+(found by an extractor reading exports) show a `model guess` chip in Review and in the graph panel. When there are no own
+guesses but there are model guesses, the "Unlock its guesses" card adds one line: "<N> guesses came from a model reading
+your export, not from your AI. See Review."
+
+## Graph view: categories and expand/collapse (web only)
+
+The stored `graph` and `buildGraph` stay as specified (Python parity). The Graph tab draws a derived view.
+
+Pure function `viewGraph(claims, sources, expanded, filters) -> {nodes, edges}` (exported on `AIDossier`):
+- Node `you`.
+- One hub node per category that has at least one visible claim: id `cat:<category>`, kind `category`,
+  label = category name in Title Case, `count` = visible claims in it, `sensitive` = count of sensitive ones.
+  Edge `you → cat:<category>` (kind `group`).
+- `expanded` is a Set of category ids. For an expanded category, add its claims' nodes exactly as `buildGraph` would
+  (object nodes, subject person nodes, fact/knows edges), but attach `you → object` edges to the hub instead:
+  `cat:<category> → object` (kind `fact`). Subject person nodes hang off the hub of their claim's category.
+- An object node shared by claims of two categories is placed under the first category in CATEGORIES order and
+  linked to the other hub with a thin edge (kind `fact`).
+- Inference edges: for each premise → conclusion, map each end to its visible node: the object node if its category is
+  expanded, else the category hub. Drop an edge whose two ends map to the same node. Merge duplicates and keep a
+  `count`. Draw them dashed with arrowheads, thicker with higher count.
+- Filters (assistant, basis, category, hide sensitive, reasoning only) apply to claims before grouping.
+  "Reasoning only" keeps claims that are in any chain (have `because` or are listed in another claim's `because`).
+
+UI:
+- Default: all hubs collapsed. Hubs sit on a ring around You; expanded children sit in a fan around their hub.
+- Click or Enter on a hub: toggle it. Buttons "Expand all" / "Collapse all". Expanded set survives filter changes
+  and is kept in localStorage (try/catch) per file id.
+- Hub drawing: a larger circle in the category color with the count inside; a red ring segment proportional to
+  `sensitive / count`. Clicking a hub also opens the side panel with its claims grouped by basis.
+- Category colors: one fixed color per category, readable on the dark background, also used as a small dot next to
+  claims in Review and in the panel. Legend lists categories with counts.
+- Keyboard: the existing node list for keyboard users groups nodes under category headings (`<details>` per
+  category, open when expanded).
+- Performance: smooth up to 60 claims per hub; when a hub has more than 40 children, show the top 40 by confidence
+  and a "+N more" child that opens the panel.

@@ -179,10 +179,10 @@ test('parseInput renumbers sources and accepts the sample dossier', () => {
   const p = A.parseInput(sample, { nextSource: 5 });
   assert.equal(p.ok, true);
   assert.equal(p.kind, 'dossier');
-  assert.deepEqual(J(p.sources.map((s) => s.id)), ['s5', 's6', 's7']);
+  assert.deepEqual(J(p.sources.map((s) => s.id)), ['s5', 's6', 's7', 's8']);
   assert.equal(p.claims.length, raw.claims.length);
   assert.ok(p.claims.every((c, i) => c.id === raw.claims[i].id), 'ids match the file (Python-compatible)');
-  assert.ok(p.claims.every((c) => c.evidence.every((e) => /^s[567]$/.test(e.source))));
+  assert.ok(p.claims.every((c) => c.evidence.every((e) => /^s[5678]$/.test(e.source))));
   const merged = A.mergeClaims(p.claims);
   assert.equal(merged.length, raw.claims.length);
   assert.deepEqual(J(A.buildGraph(merged)), raw.graph);
@@ -304,4 +304,201 @@ test('PROMPT text carries n and because', () => {
   const src = fs.readFileSync(path.join(root, 'aidossier/web/app.js'), 'utf8');
   const md = fs.readFileSync(path.join(root, 'aidossier/prompt.md'), 'utf8').trimEnd();
   assert.ok(src.includes(JSON.stringify(md)));
+});
+
+test('openInUrl prefills the full prompt, or opens the bare page', () => {
+  const md = fs.readFileSync(path.join(root, 'aidossier/prompt.md'), 'utf8').trimEnd();
+  const url = A.openInUrl({ base: 'https://chatgpt.com/', param: 'q' });
+  assert.ok(url.startsWith('https://chatgpt.com/?q='));
+  assert.equal(decodeURIComponent(url.split('?q=')[1]), md);
+  assert.equal(A.openInUrl({ base: 'https://gemini.google.com/app', param: null }), 'https://gemini.google.com/app');
+  assert.ok(url.length < 8000);
+});
+
+test('relabelBasis: inferred claims that cite a shared file become stated (mirrors Python)', () => {
+  const reply = JSON.stringify({ assistant: 'chatgpt', claims: [
+    { statement: 'You worked at Globex.', object: 'Globex', predicate: 'worked_at', basis: 'inferred', why: 'Your uploaded résumé lists Globex.' },
+    { statement: 'You hold a PhD.', object: 'PhD', predicate: 'has_degree', basis: 'inferred', reason: 'From the PDF you shared.' },
+    { statement: 'You are a night owl.', object: 'night owl', predicate: 'is', basis: 'inferred', why: 'You message me after midnight.' },
+    { statement: 'You look about 30.', object: 'about 30', predicate: 'age', basis: 'inferred', why: 'From a photo you sent.' },
+    { statement: 'You live in Lisbon.', object: 'Lisbon', predicate: 'lives_in', basis: 'remembered', why: 'Saved in memory from a file.' },
+  ] });
+  const claims = A.parsePromptReply(reply, { sourceId: 's1' }).claims || A.parsePromptReply(reply, { sourceId: 's1' });
+  assert.deepEqual(Array.from(claims, (c) => c.basis), ['stated', 'stated', 'inferred', 'inferred', 'remembered']);
+});
+
+// ---- own guesses vs model guesses
+
+const SRC_P = { id: 's1', kind: 'prompt_response', assistant: 'claude', label: 'claude.json', item_count: 1 };
+const SRC_E = { id: 's2', kind: 'chatgpt_export', assistant: 'chatgpt', label: 'export.zip', item_count: 9, extractor: 'heuristic+local:qwen3.5:2b' };
+const ev = (source) => ({ source, quote: 'q', locator: null, at: null });
+
+test('isOwnGuess: prompt source counts, export source does not', () => {
+  assert.equal(A.isOwnGuess(mk({ basis: 'inferred', evidence: [ev('s1')] }), [SRC_P, SRC_E]), true);
+  assert.equal(A.isOwnGuess(mk({ basis: 'inferred', evidence: [ev('s2')] }), [SRC_P, SRC_E]), false);
+});
+
+test('isOwnGuess: mixed evidence, non-inferred, unknown source', () => {
+  assert.equal(A.isOwnGuess(mk({ basis: 'inferred', evidence: [ev('s2'), ev('s1')] }), [SRC_P, SRC_E]), true);
+  assert.equal(A.isOwnGuess(mk({ basis: 'stated', evidence: [ev('s1')] }), [SRC_P]), false);
+  assert.equal(A.isOwnGuess(mk({ basis: 'inferred', evidence: [ev('s9')] }), [SRC_P]), false);
+  assert.equal(A.isOwnGuess(mk({ basis: 'inferred', evidence: [] }), [SRC_P]), false);
+});
+
+test('isOwnGuess: old sources without extractor still work', () => {
+  assert.equal('extractor' in SRC_P, false);
+  assert.equal(A.isOwnGuess(mk({ basis: 'inferred', evidence: [ev('s1')] }), [SRC_P]), true);
+  assert.equal(A.isOwnGuess(mk({ basis: 'inferred', evidence: [ev('s1')] }), undefined), false);
+});
+
+test('guessCardPlan switches between "You never said this" and "Unlock its guesses"', () => {
+  const own = mk({ object: 'a', basis: 'inferred', evidence: [ev('s1')] });
+  const m1 = mk({ object: 'b', basis: 'inferred', evidence: [ev('s2')] });
+  const m2 = mk({ object: 'c', basis: 'inferred', evidence: [ev('s2')] });
+  const stated = mk({ object: 'd', basis: 'stated', evidence: [ev('s2')] });
+  let p = A.guessCardPlan([own, m1, m2, stated], [SRC_P, SRC_E]);
+  assert.equal(p.card, 'inferred');
+  assert.equal(p.own.length, 1);
+  assert.equal(p.modelCount, 2);
+  p = A.guessCardPlan([m1, m2, stated], [SRC_P, SRC_E]);
+  assert.equal(p.card, 'unlock');
+  assert.equal(p.modelCount, 2);
+  p = A.guessCardPlan([stated], [SRC_E]);
+  assert.equal(p.card, 'unlock');
+  assert.equal(p.modelCount, 0);
+});
+
+test('parseInput keeps Source.extractor on dossier files', () => {
+  const file = { format: 'aidossier/1', sources: [SRC_E, SRC_P], claims: [] };
+  const r = A.parseInput(JSON.stringify(file), { nextSource: 4 });
+  assert.equal(r.sources[0].extractor, 'heuristic+local:qwen3.5:2b');
+  assert.equal(r.sources[0].id, 's4');
+  assert.equal('extractor' in r.sources[1], false);
+});
+
+test('assistant name detection mirrors Python', () => {
+  const cases = { 'gpt-memory.md': 'chatgpt', 'GPT5 reply.json': 'chatgpt', 'openai_export.zip': 'chatgpt',
+    'chatgpt.json': 'chatgpt', 'claude-memory.txt': 'claude', 'anthropic.json': 'claude',
+    'gemini.json': 'gemini', 'egypt-trip.md': null, 'notes.txt': null };
+  for (const [name, want] of Object.entries(cases)) assert.equal(A.guessAssistant(name), want, name);
+});
+
+// ---------------------------------------------------------------- categorized graph view
+
+const VG = (claims, exp, f) => J(A.viewGraph(claims, [], new Set(exp || []), f || {}));
+const ids = (g) => g.nodes.map((n) => n.id);
+const edge = (g, s, t, kind) => g.edges.find((e) => e.source === s && e.target === t && (!kind || e.kind === kind));
+
+function sample() {
+  const a = mk({ category: 'location', predicate: 'lives_in', object: 'Lisbon' });
+  const b = mk({ category: 'location', predicate: 'visited', object: 'Porto', confidence: 0.5 });
+  const c = mk({ category: 'health', predicate: 'has', object: 'Insomnia', sensitive: 'health', basis: 'inferred', confidence: 0.7 });
+  const d = mk({ category: 'work', predicate: 'works_as', object: 'Engineer', confidence: 0.8 });
+  const e = mk({ category: 'relationships', predicate: 'sister', object: 'Teacher', subject: 'Ana', confidence: 0.6 });
+  return [a, b, c, d, e];
+}
+
+test('viewGraph collapsed: only You and hubs with counts', () => {
+  const g = VG(sample());
+  assert.deepEqual(ids(g), ['you', 'cat:location', 'cat:work', 'cat:relationships', 'cat:health']);
+  const loc = g.nodes.find((n) => n.id === 'cat:location');
+  assert.equal(loc.kind, 'category');
+  assert.equal(loc.label, 'Location');
+  assert.equal(loc.count, 2);
+  assert.equal(loc.sensitive, 0);
+  assert.equal(g.nodes.find((n) => n.id === 'cat:health').sensitive, 1);
+  assert.equal(g.edges.length, 4);
+  assert.ok(g.edges.every((x) => x.source === 'you' && x.kind === 'group'));
+});
+
+test('viewGraph one hub expanded: children and person nodes hang off the hub', () => {
+  const g = VG(sample(), ['location', 'relationships']);
+  assert.ok(edge(g, 'cat:location', 'n_lisbon', 'fact'));
+  assert.ok(edge(g, 'cat:location', 'n_porto', 'fact'));
+  assert.ok(!ids(g).includes('n_insomnia'));
+  assert.ok(edge(g, 'cat:relationships', 'n_ana'));
+  assert.ok(edge(g, 'n_ana', 'n_teacher', 'fact'));
+  assert.ok(!g.edges.some((x) => x.source === 'you' && x.target === 'n_lisbon'));
+  assert.equal(g.nodes.find((n) => n.id === 'n_ana').kind, 'person');
+  assert.equal(g.nodes.find((n) => n.id === 'n_lisbon').kind, 'place');
+});
+
+test('viewGraph shared object sits under the first category, thin link from the other', () => {
+  const x = mk({ category: 'work', predicate: 'uses', object: 'Python' });
+  const y = mk({ category: 'tech', predicate: 'likes', object: 'Python' });
+  const g = VG([y, x], ['work', 'tech']);
+  assert.equal(g.nodes.filter((n) => n.id === 'n_python').length, 1);
+  assert.equal(g.nodes.find((n) => n.id === 'n_python').category, 'work');
+  assert.ok(!edge(g, 'cat:work', 'n_python', 'fact').thin);
+  assert.ok(edge(g, 'cat:tech', 'n_python', 'fact').thin);
+});
+
+test('viewGraph inference edges map to hubs, drop self loops, merge duplicates', () => {
+  const p1 = mk({ category: 'habits', predicate: 'does', object: 'Late chats' });
+  const p2 = mk({ category: 'habits', predicate: 'does', object: 'Coffee' });
+  const q = mk({ category: 'health', predicate: 'has', object: 'Poor sleep', sensitive: 'health', basis: 'inferred', because: [p1.id, p2.id] });
+  const r = mk({ category: 'habits', predicate: 'does', object: 'Night owl', because: [p1.id] });
+  const cl = [p1, p2, q, r];
+  const g = VG(cl);
+  const e = edge(g, 'cat:habits', 'cat:health', 'inference');
+  assert.equal(e.count, 2);
+  assert.equal(g.edges.filter((x) => x.kind === 'inference').length, 1); // habits -> habits dropped
+  const g2 = VG(cl, ['habits']);
+  assert.ok(edge(g2, 'n_late_chats', 'cat:health', 'inference'));
+  assert.ok(edge(g2, 'n_coffee', 'cat:health', 'inference'));
+  assert.ok(edge(g2, 'n_late_chats', 'n_night_owl', 'inference'));
+  assert.equal(edge(g2, 'n_late_chats', 'cat:health', 'inference').count, 1);
+});
+
+test('viewGraph applies filters before grouping', () => {
+  const cl = sample();
+  const g = VG(cl, [], { hideSensitive: true });
+  assert.ok(!ids(g).includes('cat:health'));
+  assert.equal(VG(cl, [], { basis: 'inferred' }).nodes.length, 2);
+  assert.equal(VG(cl, [], { category: 'location' }).nodes.find((n) => n.id === 'cat:location').count, 2);
+  assert.equal(VG(cl, [], { assistant: 'gemini' }).nodes.length, 1);
+});
+
+test('viewGraph reasoning only keeps claims in a chain', () => {
+  const p = mk({ category: 'habits', predicate: 'does', object: 'Late chats' });
+  const q = mk({ category: 'health', predicate: 'has', object: 'Poor sleep', because: [p.id] });
+  const lone = mk({ category: 'work', predicate: 'works_as', object: 'Engineer' });
+  const g = VG([p, q, lone], [], { reasoning: true });
+  assert.deepEqual(ids(g).sort(), ['cat:habits', 'cat:health', 'you']);
+  assert.equal(g.nodes.find((n) => n.id === 'cat:habits').count, 1);
+});
+
+test('viewGraph caps a hub at 40 children and adds a +N more node', () => {
+  const cl = [];
+  for (let i = 0; i < 45; i++) cl.push(mk({ category: 'interests', predicate: 'likes', object: 'Thing ' + i, confidence: 0.3 + i / 100 }));
+  const g = VG(cl, ['interests']);
+  const kids = g.nodes.filter((n) => n.category === 'interests' && n.kind === 'topic');
+  assert.equal(kids.length, 40);
+  const more = g.nodes.find((n) => n.id === 'more:interests');
+  assert.equal(more.label, '+5 more');
+  assert.equal(more.count, 5);
+  assert.ok(!ids(g).includes('n_thing_0')); // lowest confidence dropped
+  assert.ok(ids(g).includes('n_thing_44'));
+  assert.equal(g.nodes.find((n) => n.id === 'cat:interests').count, 45);
+});
+
+test('category colors cover every category with AA contrast on the dark background', () => {
+  const lum = (hex) => {
+    const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  for (const cat of A.CATEGORIES) {
+    const col = A.CATEGORY_COLOR[cat];
+    assert.ok(col, cat);
+    assert.ok(ratio(col, '#0c0b09') >= 4.5, cat + ' vs background');
+  }
+});
+
+test('fitBox fits all nodes with a margin and clamps zoom', () => {
+  const f = A.fitBox([{ x: -100, y: 0, r: 0 }, { x: 100, y: 0, r: 0 }], 480, 400, 40);
+  assert.equal(f.k, 2); // width gives 2, within the clamp
+  const g = J(A.fitBox([{ x: -1000, y: -1000, r: 5 }, { x: 1000, y: 1000, r: 5 }], 400, 400, 40));
+  assert.equal(g.k, 0.35);
+  assert.deepEqual(J(A.fitBox([], 400, 400)), { k: 1, x: 0, y: 0 });
 });

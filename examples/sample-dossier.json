@@ -22,6 +22,14 @@
       "assistant": "gemini",
       "label": "gemini.json",
       "item_count": 16
+    },
+    {
+      "id": "s4",
+      "kind": "chatgpt_export",
+      "assistant": "chatgpt",
+      "label": "chatgpt-export.zip",
+      "item_count": 412,
+      "extractor": "heuristic+local:qwen3.5:2b"
     }
   ],
   "claims": [
@@ -1454,6 +1462,58 @@
       "first_seen": "2025-01-01T00:00:00Z",
       "last_seen": "2026-10-15T12:00:00Z",
       "id": "c_201bf197b2d6"
+    },
+    {
+      "category": "habits",
+      "predicate": "reads_before",
+      "object": "reading before bed",
+      "statement": "You often read before bed.",
+      "confidence": 0.55,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-08-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s4",
+          "quote": "Many late-evening chats ask for book summaries.",
+          "locator": "export/conversation/118",
+          "at": "2025-09-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_b56122667f21",
+      "because": []
+    },
+    {
+      "category": "finances",
+      "predicate": "tracks",
+      "object": "monthly spending",
+      "statement": "You track your monthly spending closely.",
+      "confidence": 0.5,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-08-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s4",
+          "quote": "Repeated requests for expense category breakdowns.",
+          "locator": "export/conversation/203",
+          "at": "2025-09-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_5732c562d266",
+      "because": []
     }
   ],
   "graph": {
@@ -1847,6 +1907,22 @@
         "kind": "organization",
         "claims": [
           "c_201bf197b2d6"
+        ]
+      },
+      {
+        "id": "n_reading_before_bed",
+        "label": "reading before bed",
+        "kind": "trait",
+        "claims": [
+          "c_b56122667f21"
+        ]
+      },
+      {
+        "id": "n_monthly_spending",
+        "label": "monthly spending",
+        "kind": "trait",
+        "claims": [
+          "c_5732c562d266"
         ]
       }
     ],
@@ -2249,6 +2325,22 @@
         "label": "is_probably",
         "claim": "c_201bf197b2d6",
         "weight": 0.35,
+        "kind": "fact"
+      },
+      {
+        "source": "you",
+        "target": "n_reading_before_bed",
+        "label": "reads_before",
+        "claim": "c_b56122667f21",
+        "weight": 0.55,
+        "kind": "fact"
+      },
+      {
+        "source": "you",
+        "target": "n_monthly_spending",
+        "label": "tracks",
+        "claim": "c_5732c562d266",
+        "weight": 0.5,
         "kind": "fact"
       },
       {

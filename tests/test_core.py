@@ -5,7 +5,7 @@ from pathlib import Path
 
 from aidossier import chains, graph, merge, report
 from aidossier.extract import heuristic, llm
-from aidossier.extract.provider import FakeProvider, ProviderError, check_local_url
+from aidossier.extract.provider import FakeProvider, ProviderError, ProviderTruncated, check_local_url
 from aidossier.extract.sensitive import classify
 from aidossier.schema import Claim, Conversation, Dossier, Evidence, Message, claim_key, finalize, to_dict
 
@@ -68,6 +68,56 @@ class HeuristicTests(unittest.TestCase):
     def test_health_flag(self):
         c = self.run_h('user', "I'm allergic to shellfish.")[0]
         self.assertEqual(c.sensitive, 'health')
+
+
+class MemorySummaryTests(unittest.TestCase):
+    def test_second_person_claims_from_summary(self):
+        from aidossier.importers import memory_text
+        fix = Path(__file__).parent / 'fixtures' / 'importers' / 'chatgpt_memory_summary.md'
+        r = memory_text.load(fix, 's1')
+        claims = heuristic.extract(r.conversations, 's1')
+        self.assertGreaterEqual(len(claims), 10)
+        st = {c.statement for c in claims}
+        for expected in ('Your name is Sam Rivera.', 'You are a Canadian citizen.', 'You live in Lisbon.',
+                         'You speak English.', 'You speak Portuguese.', 'You work at Acme Corp.',
+                         'You work as a Staff Data Scientist.', 'You have a dog named Pixel.'):
+            self.assertIn(expected, st)
+        fin = [c for c in claims if c.category == 'finances']
+        self.assertTrue(fin and fin[0].sensitive == 'finances')
+        self.assertTrue(all(len(c.object) <= 60 for c in claims))
+
+    def _mem(self, text):
+        c = heuristic.extract([Conversation(assistant='chatgpt', title='t', locator='c',
+                                            messages=[Message(role='memory', text=text, locator='l')])], 's')
+        return {(x.predicate, x.object): x for x in c}
+
+    def test_list_junk_rejected(self):
+        self.assertEqual(set(self._mem('You have explored composers and works including Mozart, Beethoven and Dvořák.')),
+                         {('interested_in', n) for n in ('Mozart', 'Beethoven', 'Dvořák')})
+        self.assertEqual(self._mem('You’ve asked for practical meals with high-quality carbohydrates from Pantry Co.'), {})
+        got = self._mem('You enjoy simple, neutral, indie, young, hiking and from the sea.')
+        self.assertEqual(set(got), {('likes', 'hiking')})
+
+    def test_residency_work_history_compensation(self):
+        got = self._mem('You are Sam Rivera, a Canadian citizen and U.S. permanent resident based in Lisbon.')
+        self.assertIn(('nationality', 'Canadian'), got)
+        self.assertIn(('lives_in', 'Lisbon'), got)
+        self.assertEqual(got[('permanent_resident_of', 'U.S.')].sensitive, 'legal')
+        got = self._mem('You joined Acme as a Staff Data Scientist in March 2025 after nearly six years as a Senior Analyst at Globex.')
+        for k in (('works_at', 'Acme'), ('works_as', 'Staff Data Scientist'),
+                  ('previously_worked_at', 'Globex'), ('previously_worked_as', 'Senior Analyst')):
+            self.assertIn(k, got)
+        got = self._mem('You’ve discussed compensation around $250,000–$260,000 in your Acme role and investing.')
+        self.assertEqual(got[('compensation', '$250,000–$260,000')].sensitive, 'finances')
+        self.assertEqual(got[('interested_in', 'investing')].sensitive, 'finances')
+
+    def test_curly_apostrophe_and_user_messages_unaffected(self):
+        c = heuristic.extract([Conversation(assistant='chatgpt', title='t', locator='c',
+                                            messages=[Message(role='memory', text='You’re based in Porto, where you work.', locator='l')])], 's')
+        self.assertIn('You live in Porto.', {x.statement for x in c})
+        u = heuristic.extract([Conversation(assistant='chatgpt', title='t', locator='c',
+                                            messages=[Message(role='user', text='Can you live in Paris?', locator='l')])], 's')
+        self.assertEqual(u, [])
 
 
 class SensitiveTests(unittest.TestCase):
@@ -324,6 +374,30 @@ class LlmTests(unittest.TestCase):
                           'statement': 'You live in Lisbon.', 'quote': 'I live in Lisbon'}]}
         claims, stats = llm.extract([c], 's1', FakeProvider([ProviderError('boom'), {'claims': []}, ok]))
         self.assertEqual((stats['failed'], stats['chunks'], len(claims)), (1, 3, 1))
+
+    def test_truncated_output_is_salvaged(self):
+        c = conv(('memory', 'You live in Lisbon.'), ('memory', 'You have a dog named Pixel.'))
+        one = ('{"category":"location","predicate":"lives_in","object":"Lisbon","statement":"You live in Lisbon.",'
+               '"quote":"You live in Lisbon."}')
+        partial = '{"claims":[' + one + ',{"category":"relationships","predicate":"has_dog","object":"Pi'
+        claims, stats = llm.extract([c], 's1', FakeProvider([ProviderTruncated('cut', partial)]))
+        self.assertEqual([x.object for x in claims], ['Lisbon'])
+        self.assertEqual((stats['truncated'], stats['failed']), (1, 0))
+
+    def test_quote_spanning_sentences_and_chunk_size(self):
+        c = conv(('memory', 'You live in Lisbon.'), ('memory', 'You have a dog named Pixel.'))
+        reply = {'claims': [{'category': 'location', 'predicate': 'lives_in', 'object': 'Lisbon',
+                             'statement': 'You live in Lisbon.', 'quote': 'You live in Lisbon. You have a dog'}]}
+        claims, stats = llm.extract([c], 's1', FakeProvider(reply))
+        self.assertEqual((len(claims), stats['dropped']), (1, 0))
+        big = conv(*[('memory', 'You like thing number %d. ' % i + 'x' * 300) for i in range(10)])
+        self.assertGreater(len(llm.chunk_messages(big)), 2)
+        self.assertEqual(len(llm.chunk_messages(big, 100000, 100000)), 1)
+
+    def test_failed_chunk_reports_first_error(self):
+        c = conv(('user', 'I live in Lisbon.'))
+        _, stats = llm.extract([c], 's1', FakeProvider([ProviderError('boom')]))
+        self.assertEqual((stats['failed'], stats['first_error']), (1, 'boom'))
 
     def test_local_url_only(self):
         self.assertEqual(check_local_url('http://localhost:11434/'), 'http://localhost:11434')

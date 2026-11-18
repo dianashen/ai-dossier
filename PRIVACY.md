@@ -11,15 +11,28 @@ AI Dossier reads very personal data. This page explains what it reads, what it s
 
 ## What AI Dossier sends
 
-Nothing.
+Nothing, unless you opt in to a cloud extractor (see below).
 
-- The code makes no network calls. It has no telemetry and no CDN files.
+- By default the code makes no network calls. It has no telemetry and no CDN files.
 - The web app works from `file://`.
 - The one allowed HTTP call goes to a local model server: `localhost`, `127.0.0.1`, or `::1`. You start that server yourself (for example, Ollama).
 - `aidossier serve` listens on `127.0.0.1` only.
 - Verdicts save in your browser `localStorage`. They stay on your device.
 
 You can check this. The project uses the Python standard library only. Search the code for network use. Or run it with your network off.
+
+## Optional: cloud extractor
+
+This part applies only if you run `build` with `--provider openai` or `--provider anthropic`. The default sends nothing.
+
+- **What is sent.** The text of your own messages and memory lines from the sources you approve, in chunks of about 12,000 characters. The extraction instructions go with them.
+- **Where it goes.** To the API host of that provider, through the provider's official SDK. OpenAI: `api.openai.com`. Anthropic: `api.anthropic.com`. The consent prompt shows the host before the first request.
+- **What is never sent.** Assistant replies. Prompt replies. Sources that the same-provider rule blocks, unless you add `--allow-cross-provider`. Your API key goes only to the provider, as the SDK does it. AI Dossier does not store, print, or log it.
+- **Your control.** You see each source, its size, and the host before anything is sent. You must answer `y`, or pass `--yes`. Without a terminal and without `--yes`, nothing is sent.
+- **Provider terms.** The provider's own data policy applies to what you send. AI Dossier does not control it. Read it first:
+  - [OpenAI API data usage policy](https://platform.openai.com/docs/guides/your-data)
+  - [Anthropic API data usage policy](https://privacy.anthropic.com/)
+- **Output.** `dossier.json` records what read each source in `extractor`. Example: `heuristic+anthropic:claude-opus-5-5`.
 
 ## Share cards
 
