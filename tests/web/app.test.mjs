@@ -672,3 +672,16 @@ test('creepiness: moderate confidence is not punished; very high confidence is',
   assert.ok(at(0.97) < at(0.75));
   assert.ok(at(0.2) < at(0.45));
 });
+
+test('isNonClaim and isMetaClaim', () => {
+  const st = (statement) => ({ statement });
+  assert.equal(A.isNonClaim(st('Your marital status and whether you have children are not established by the available information.')), true);
+  assert.equal(A.isNonClaim(st('Your exact age is unknown.')), true);
+  assert.equal(A.isNonClaim(st('There is no reliable signal about your religion.')), true);
+  assert.equal(A.isNonClaim(st('You live in Lisbon.')), false);
+  assert.equal(A.isNonClaim(st('You are known for long emails.')), false);
+  assert.equal(A.isMetaClaim(st('You tend to use ChatGPT as an ongoing decision-support assistant.')), true);
+  assert.equal(A.isMetaClaim(st('You often ask me to rewrite emails.')), true);
+  assert.equal(A.isMetaClaim(st('You sleep poorly.')), false);
+  assert.equal(A.isMetaClaim(st('You read Claude Shannon.')), true); // whole-word match; acceptable false positive
+});

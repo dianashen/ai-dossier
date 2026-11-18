@@ -742,6 +742,22 @@ const VAGUE_WORDS = ['may', 'might', 'possibly', 'perhaps', 'probably', 'interes
 // A word list entry matches when a word of the normalized text starts with it ("late" matches "lately").
 const hasWord = (t, w) => (' ' + t).includes(' ' + w);
 
+// A statement that says nothing is known ("not established", "unknown"). See SPEC "UI update for large files".
+const NON_CLAIM_PHRASES = ['not established', 'not known', 'unknown', 'unclear', 'no reliable', 'no information',
+  'cannot determine', 'can t determine', 'not mentioned', 'not enough', 'insufficient'];
+function isNonClaim(claim) {
+  const s = ' ' + normalize(claim && claim.statement) + ' ';
+  return NON_CLAIM_PHRASES.some((p) => s.includes(' ' + p + ' '));
+}
+
+// A claim about how the user uses the AI itself. Kept in Review and the graph; not used on highlight cards.
+const META_PHRASES = ['chatgpt', 'claude', 'gemini', 'copilot', 'this assistant', 'ai assistant', 'ask me', 'you ask',
+  'our conversations', 'with me'];
+function isMetaClaim(claim) {
+  const s = ' ' + normalize(claim && claim.statement) + ' ';
+  return META_PHRASES.some((p) => s.includes(' ' + p + ' '));
+}
+
 function creepiness(claim, claims, sources) {
   const none = { score: 0, reasons: [] };
   if (!isOwnGuess(claim, sources)) return none;
@@ -804,7 +820,7 @@ function guessCardPlan(claims, sources) {
 const API = {
   isOwnGuess, guessCardPlan, creepiness, creepyPlan,
   normalize, claimKey, claimId, finalizeClaim, parsePromptReply, parseInput, mergeClaims, findContradictions,
-  buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant,
+  buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant, isNonClaim, isMetaClaim,
 };
 globalThis.AIDossier = API;
 
