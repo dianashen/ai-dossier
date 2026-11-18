@@ -80,12 +80,34 @@ def _s(value: Any) -> str:
     return value.strip() if isinstance(value, str) else ('' if value is None else str(value))
 
 
+def _num(value: Any) -> int | None:
+    """Accept 3, 3.0, "3", "#3", " # 3 ". Anything else is None."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, float):
+        return int(value) if value.is_integer() else None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        m = re.fullmatch(r'\s*#?\s*(\d+)\s*', value)
+        return int(m.group(1)) if m else None
+    return None
+
+
+def _because_refs(value: Any) -> list[int]:
+    if not isinstance(value, list):
+        value = [] if value is None else [value]
+    return [n for n in (_num(v) for v in value) if n is not None]
+
+
 def parse_prompt_reply(text: str, source_id: str, assistant_hint: str | None = None) -> list[Claim]:
     data = extract_json(text)
     raw = data.get('claims') if isinstance(data, dict) else data
     assistant = (_assistant(data.get('assistant')) if isinstance(data, dict) else None) \
         or _assistant(assistant_hint) or 'other'
     claims: list[Claim] = []
+    numbers: list[int] = []
+    refs: list[list[int]] = []
     for i, c in enumerate(raw):
         if not isinstance(c, dict):
             continue
@@ -105,6 +127,15 @@ def parse_prompt_reply(text: str, source_id: str, assistant_hint: str | None = N
             confidence=c.get('confidence', 0.5), basis=c.get('basis'), subject=_s(c.get('subject')) or 'you',
             sensitive=c.get('sensitive'), assistants=[assistant], first_seen=first, last_seen=None,
             evidence=ev)))
+        n = _num(c.get('n'))
+        numbers.append(i + 1 if n is None else n)
+        refs.append(_because_refs(c.get('because')))
+    by_n: dict[int, str] = {}
+    for n, claim in zip(numbers, claims):
+        by_n.setdefault(n, claim.id)
+    for claim, ns in zip(claims, refs):
+        claim.because = [by_n[n] for n in ns if n in by_n]
+        finalize(claim)  # sorts, drops duplicates and self
     return claims
 
 

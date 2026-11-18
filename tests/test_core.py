@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from aidossier import graph, merge, report
+from aidossier import chains, graph, merge, report
 from aidossier.extract import heuristic, llm
 from aidossier.extract.provider import FakeProvider, ProviderError, check_local_url
 from aidossier.extract.sensitive import classify
@@ -146,6 +146,123 @@ class GraphTests(unittest.TestCase):
         self.assertEqual((e['source'], e['target'], e['label'], e['weight']), ('you', 'n_lisbon', 'lives_in', 0.9))
 
 
+def ch(obj, conf=0.5, because=(), sensitive=None, pred='is'):
+    c = mk(obj, pred, 'other', conf=conf, sensitive=sensitive)
+    c.because = list(because)
+    return c
+
+
+def link(c, *premises):
+    c.because = sorted(p.id for p in premises)
+    return c
+
+
+class ChainTests(unittest.TestCase):
+    def by_id(self, *cs):
+        return {c.id: c for c in cs}
+
+    def test_chain_basic_and_single(self):
+        a, b, c = ch('a'), ch('b'), ch('c')
+        link(b, a)
+        link(c, b)
+        m = self.by_id(a, b, c)
+        self.assertEqual(chains.chain_for(m, c.id), [a.id, b.id, c.id])
+        self.assertEqual(chains.chain_for(m, a.id), [a.id])
+
+    def test_longest_wins_then_confidence_then_ids(self):
+        r, x, y, z = ch('r', 0.5), ch('x', 0.5), ch('y', 0.9), ch('z', 0.5)
+        link(x, r)
+        link(z, x, y)  # r -> x -> z (len 3) beats y -> z (len 2)
+        m = self.by_id(r, x, y, z)
+        self.assertEqual(chains.chain_for(m, z.id), [r.id, x.id, z.id])
+        # equal length: higher confidence sum wins
+        p, q, t = ch('p', 0.2), ch('q', 0.8), ch('t', 0.5)
+        link(t, p, q)
+        self.assertEqual(chains.chain_for(self.by_id(p, q, t), t.id), [q.id, t.id])
+        # equal length and sum: smaller root id wins
+        p, q, t = ch('p2', 0.5), ch('q2', 0.5), ch('t2', 0.5)
+        link(t, p, q)
+        self.assertEqual(chains.chain_for(self.by_id(p, q, t), t.id), [min(p.id, q.id), t.id])
+        # equal length and sum, same root: smaller second id wins
+        r, m1, m2, t = ch('r3', 0.5), ch('m1', 0.5), ch('m2', 0.5), ch('t3', 0.5)
+        link(m1, r)
+        link(m2, r)
+        link(t, m1, m2)
+        self.assertEqual(chains.chain_for(self.by_id(r, m1, m2, t), t.id), [r.id, min(m1.id, m2.id), t.id])
+
+    def test_max_six_and_cycles(self):
+        cs = [ch(f'n{i}') for i in range(8)]
+        for i in range(1, 8):
+            link(cs[i], cs[i - 1])
+        m = self.by_id(*cs)
+        got = chains.chain_for(m, cs[7].id)
+        self.assertEqual(got, [c.id for c in cs[2:]])
+        a, b = ch('ca'), ch('cb')
+        link(a, b)
+        link(b, a)
+        m = self.by_id(a, b)
+        self.assertEqual(len(chains.chain_for(m, a.id)), 2)
+        self.assertEqual(chains.reach([a, b], a.id), 1)
+        self.assertEqual(chains.leaves([a, b]), [])
+
+    def test_dangling_ignored(self):
+        a = ch('lonely')
+        a.because = ['c_missing']
+        self.assertEqual(chains.chain_for(self.by_id(a), a.id), [a.id])
+
+    def test_leaves_and_reach(self):
+        a, b, c, d = ch('a'), ch('b'), ch('c'), ch('d')
+        link(b, a)
+        link(c, b)
+        link(d, a)
+        cl = [a, b, c, d]
+        self.assertEqual(chains.leaves(cl), [c.id, d.id])
+        self.assertEqual(chains.reach(cl, a.id), 3)
+        self.assertEqual(chains.reach(cl, b.id), 1)
+        self.assertEqual(chains.reach(cl, c.id), 0)
+
+    def test_top_chains_order(self):
+        a, b, c = ch('a', 0.5), ch('b', 0.5), ch('c', 0.5)
+        link(b, a)
+        link(c, b)                                   # leaf c, len 3
+        x, y = ch('x', 0.9), ch('y', 0.4, sensitive='health')
+        link(y, x)                                   # sensitive leaf, len 2
+        p, q = ch('p', 0.9), ch('q', 0.7)
+        link(q, p)                                   # len 2, conf 0.7
+        lone = ch('lone')                            # no because: not a leaf
+        got = chains.top_chains([a, b, c, x, y, p, q, lone])
+        self.assertEqual(got, [[x.id, y.id], [a.id, b.id, c.id], [p.id, q.id]])
+        self.assertEqual(len(chains.top_chains([a, b, c, x, y, p, q], k=1)), 1)
+
+    def test_merge_union_and_dangling(self):
+        a = ch('a')
+        b1 = ch('b')
+        link(b1, a)
+        b2 = ch('b')
+        b2.because = ['c_gone']
+        c = ch('c')
+        link(c, b1)
+        m = merge.merge_claims([b1, b2, a, c])
+        mb = next(x for x in m if x.object == 'b')
+        self.assertEqual(mb.because, [a.id])
+        b3 = ch('b')
+        link(b3, c)
+        m = merge.merge_claims([b1, b3, a, c])
+        self.assertEqual(next(x for x in m if x.object == 'b').because, sorted([a.id, c.id]))
+
+    def test_graph_inference_edges_and_kind(self):
+        a, b = ch('night owl'), ch('poor sleep', 0.6)
+        link(b, a)
+        same = ch('night owl', pred='likes')
+        same.because = [a.id]            # same node as premise: skipped
+        g = graph.build_graph([a, b, same, mk('Ana', 'knows_x', 'relationships', subject='Ana')])
+        inf = [e for e in g['edges'] if e['kind'] == 'inference']
+        self.assertEqual(inf, [{'source': 'n_night_owl', 'target': 'n_poor_sleep', 'label': 'led_to',
+                                'claim': b.id, 'weight': 0.6, 'kind': 'inference'}])
+        self.assertTrue(all('kind' in e for e in g['edges']))
+        self.assertEqual({e['kind'] for e in g['edges']} - {'inference'}, {'fact', 'knows'})
+
+
 class ReportTests(unittest.TestCase):
     def make_web(self, tmp):
         web = Path(tmp)
@@ -189,6 +306,17 @@ class LlmTests(unittest.TestCase):
         self.assertEqual(next(x for x in claims if x.object == 'Biscuit').basis, 'remembered')
         self.assertEqual(calls, [(1, 1)])
 
+    def test_because_resolved_in_chunk(self):
+        text = 'I stay up late. I am tired a lot.'
+        reply = {'claims': [
+            {'category': 'habits', 'predicate': 'sleeps', 'object': 'late', 'statement': 'You sleep late.',
+             'quote': 'I stay up late.'},
+            {'category': 'health', 'predicate': 'is', 'object': 'tired', 'statement': 'You are tired.',
+             'quote': 'I am tired a lot.', 'because': [1, 7, 2]}]}
+        c = conv(('user', text))
+        got, _ = llm.extract([c], 's1', FakeProvider([reply]))
+        self.assertEqual(got[1].because, [got[0].id])
+
     def test_failed_chunk_is_skipped(self):
         c = conv(('user', 'a' * 2500), ('user', 'b' * 2990), ('user', 'I live in Lisbon.'))
         self.assertEqual(len(llm.chunk_messages(c)), 3)
@@ -223,6 +351,13 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual([c.object for c in lives[0]['claims']], ['Denver', 'Lisbon'])
         self.assertIn('n_lisbon', {n['id'] for n in d.graph['nodes']})
         json.dumps(to_dict(d))
+        by_id = {c.id: c for c in d.claims}
+        for c in d.claims:
+            self.assertTrue(all(b in by_id for b in c.because))
+        long_chains = [x for x in chains.top_chains(d.claims, k=100) if len(x) >= 3]
+        self.assertGreaterEqual(len(long_chains), 3)
+        self.assertTrue(by_id[chains.top_chains(d.claims)[0][-1]].sensitive)
+        self.assertTrue(any(e['kind'] == 'inference' for e in d.graph['edges']))
 
 
 if __name__ == '__main__':

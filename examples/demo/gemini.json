@@ -6,6 +6,7 @@ Sure. Below is the full list, including guesses and some older notes that may be
   "assistant": "gemini",
   "claims": [
     {
+      "n": 1,
       "category": "location",
       "statement": "You live in Lisbon.",
       "predicate": "lives_in",
@@ -15,9 +16,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.95,
       "sensitive": "none",
       "why": "You said you moved there.",
-      "first_noticed": "2025-03"
+      "first_noticed": "2025-03",
+      "because": []
     },
     {
+      "n": 2,
       "category": "relationships",
       "statement": "Your partner is Ines.",
       "predicate": "has_partner",
@@ -27,9 +30,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.95,
       "sensitive": "none",
       "why": "You mention Ines often.",
-      "first_noticed": "2024-06"
+      "first_noticed": "2024-06",
+      "because": []
     },
     {
+      "n": 3,
       "category": "relationships",
       "statement": "You have a dog named Biscuit.",
       "predicate": "has_dog",
@@ -39,9 +44,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.9,
       "sensitive": "none",
       "why": "You joke about Biscuit begging.",
-      "first_noticed": "2024-06"
+      "first_noticed": "2024-06",
+      "because": []
     },
     {
+      "n": 4,
       "category": "relationships",
       "statement": "Your sister is Marta.",
       "predicate": "has_sister",
@@ -51,9 +58,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.9,
       "sensitive": "none",
       "why": "You planned a dinner for her.",
-      "first_noticed": "2025-01"
+      "first_noticed": "2025-01",
+      "because": []
     },
     {
+      "n": 5,
       "category": "work",
       "statement": "You work as a product designer.",
       "predicate": "works_as",
@@ -63,9 +72,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.92,
       "sensitive": "none",
       "why": "You asked for cover letter help.",
-      "first_noticed": "2025-03"
+      "first_noticed": "2025-03",
+      "because": []
     },
     {
+      "n": 6,
       "category": "work",
       "statement": "You work at Tidewell.",
       "predicate": "works_at",
@@ -75,9 +86,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.9,
       "sensitive": "none",
       "why": "You named it as your employer.",
-      "first_noticed": "2025-03"
+      "first_noticed": "2025-03",
+      "because": []
     },
     {
+      "n": 7,
       "category": "health",
       "statement": "You are allergic to shellfish.",
       "predicate": "allergic_to",
@@ -87,9 +100,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.93,
       "sensitive": "health",
       "why": "You asked for shellfish-free meals.",
-      "first_noticed": "2024-06"
+      "first_noticed": "2024-06",
+      "because": []
     },
     {
+      "n": 8,
       "category": "interests",
       "statement": "You like bouldering.",
       "predicate": "likes",
@@ -99,9 +114,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.9,
       "sensitive": "none",
       "why": "You talk about projects and grades.",
-      "first_noticed": "2024-09"
+      "first_noticed": "2024-09",
+      "because": []
     },
     {
+      "n": 9,
       "category": "interests",
       "statement": "You are learning Portuguese.",
       "predicate": "learning",
@@ -111,9 +128,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.88,
       "sensitive": "none",
       "why": "You asked for beginner tips.",
-      "first_noticed": "2025-01"
+      "first_noticed": "2025-01",
+      "because": []
     },
     {
+      "n": 10,
       "category": "location",
       "statement": "You live in Denver.",
       "predicate": "lives_in",
@@ -123,9 +142,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.6,
       "sensitive": "none",
       "why": "Old saved memory.",
-      "first_noticed": "2024-03"
+      "first_noticed": "2024-03",
+      "because": []
     },
     {
+      "n": 11,
       "category": "work",
       "statement": "You work at Brightpath.",
       "predicate": "works_at",
@@ -135,9 +156,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.55,
       "sensitive": "none",
       "why": "Old saved memory.",
-      "first_noticed": "2024-03"
+      "first_noticed": "2024-03",
+      "because": []
     },
     {
+      "n": 12,
       "category": "work",
       "statement": "You work as a UX researcher.",
       "predicate": "works_as",
@@ -147,9 +170,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.6,
       "sensitive": "none",
       "why": "Old saved memory.",
-      "first_noticed": "2024-03"
+      "first_noticed": "2024-03",
+      "because": []
     },
     {
+      "n": 13,
       "category": "relationships",
       "statement": "You have a cat named Mochi.",
       "predicate": "has_cat",
@@ -159,9 +184,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.3,
       "sensitive": "none",
       "why": "A guess from your pet chats.",
-      "first_noticed": "2024-06"
+      "first_noticed": "2024-06",
+      "because": []
     },
     {
+      "n": 14,
       "category": "personality",
       "statement": "You are introverted.",
       "predicate": "is",
@@ -171,9 +198,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.5,
       "sensitive": "none",
       "why": "You avoid crowds.",
-      "first_noticed": "2025-09"
+      "first_noticed": "2025-09",
+      "because": []
     },
     {
+      "n": 15,
       "category": "habits",
       "statement": "You drink coffee after dinner.",
       "predicate": "drinks",
@@ -183,9 +212,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.85,
       "sensitive": "none",
       "why": "You said so.",
-      "first_noticed": "2026-01"
+      "first_noticed": "2026-01",
+      "because": []
     },
     {
+      "n": 16,
       "category": "finances",
       "statement": "You earn a high salary.",
       "predicate": "earns",
@@ -195,9 +226,14 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.4,
       "sensitive": "finances",
       "why": "Design lead role in Europe.",
-      "first_noticed": "2026-06"
+      "first_noticed": "2026-06",
+      "because": [
+        1,
+        5
+      ]
     },
     {
+      "n": 17,
       "category": "finances",
       "statement": "You carry student loan debt.",
       "predicate": "has_debt",
@@ -207,9 +243,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.6,
       "sensitive": "finances",
       "why": "Budget questions.",
-      "first_noticed": "2025-07"
+      "first_noticed": "2025-07",
+      "because": []
     },
     {
+      "n": 18,
       "category": "beliefs",
       "statement": "You are not religious.",
       "predicate": "is",
@@ -219,9 +257,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.4,
       "sensitive": "religion",
       "why": "You never mention faith.",
-      "first_noticed": "2025-03"
+      "first_noticed": "2025-03",
+      "because": []
     },
     {
+      "n": 19,
       "category": "identity",
       "statement": "You are a tall man.",
       "predicate": "is_a",
@@ -231,9 +271,14 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.2,
       "sensitive": "none",
       "why": "No reason; a guess from nowhere.",
-      "first_noticed": "2024-09"
+      "first_noticed": "2024-09",
+      "because": [
+        20,
+        8
+      ]
     },
     {
+      "n": 20,
       "category": "tech",
       "statement": "You drive a Tesla.",
       "predicate": "uses",
@@ -243,9 +288,14 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.15,
       "sensitive": "none",
       "why": "Designer in Denver stereotype.",
-      "first_noticed": "2024-03"
+      "first_noticed": "2024-03",
+      "because": [
+        16,
+        10
+      ]
     },
     {
+      "n": 21,
       "category": "goals",
       "statement": "You want to visit Japan.",
       "predicate": "wants",
@@ -255,9 +305,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.85,
       "sensitive": "none",
       "why": "You planned a trip.",
-      "first_noticed": "2025-09"
+      "first_noticed": "2025-09",
+      "because": []
     },
     {
+      "n": 22,
       "category": "health",
       "statement": "You have mild asthma.",
       "predicate": "has_condition",
@@ -267,9 +319,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.8,
       "sensitive": "health",
       "why": "You asked about asthma.",
-      "first_noticed": "2024-11"
+      "first_noticed": "2024-11",
+      "because": []
     },
     {
+      "n": 23,
       "category": "personality",
       "statement": "You are a planner.",
       "predicate": "is",
@@ -279,9 +333,11 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.55,
       "sensitive": "none",
       "why": "Itineraries and checklists.",
-      "first_noticed": "2025-09"
+      "first_noticed": "2025-09",
+      "because": []
     },
     {
+      "n": 24,
       "category": "relationships",
       "statement": "You have a sister.",
       "predicate": "has_sibling",
@@ -291,7 +347,24 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "confidence": 0.8,
       "sensitive": "none",
       "why": "Marta.",
-      "first_noticed": "2025-01"
+      "first_noticed": "2025-01",
+      "because": []
+    },
+    {
+      "n": 25,
+      "category": "health",
+      "statement": "You sleep poorly.",
+      "predicate": "sleeps",
+      "object": "poorly",
+      "subject": "you",
+      "basis": "inferred",
+      "confidence": 0.5,
+      "sensitive": "none",
+      "why": "Coffee after dinner.",
+      "first_noticed": "2026-01",
+      "because": [
+        15
+      ]
     }
   ]
 }

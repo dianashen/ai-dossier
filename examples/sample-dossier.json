@@ -55,7 +55,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_31d0c7074df6"
+      "id": "c_31d0c7074df6",
+      "because": []
     },
     {
       "category": "identity",
@@ -87,7 +88,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_d5f6b9f36544"
+      "id": "c_d5f6b9f36544",
+      "because": []
     },
     {
       "category": "identity",
@@ -112,7 +114,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_8a0403dc90b4"
+      "id": "c_8a0403dc90b4",
+      "because": []
     },
     {
       "category": "location",
@@ -137,7 +140,8 @@
         }
       ],
       "verdict": "outdated",
-      "id": "c_186eca558483"
+      "id": "c_186eca558483",
+      "because": []
     },
     {
       "category": "location",
@@ -176,7 +180,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_7d0f3bb352b4"
+      "id": "c_7d0f3bb352b4",
+      "because": []
     },
     {
       "category": "location",
@@ -201,7 +206,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_bb96f81cdb09"
+      "id": "c_bb96f81cdb09",
+      "because": []
     },
     {
       "category": "location",
@@ -226,7 +232,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_51e917b3e2ce"
+      "id": "c_51e917b3e2ce",
+      "because": []
     },
     {
       "category": "work",
@@ -251,7 +258,8 @@
         }
       ],
       "verdict": "outdated",
-      "id": "c_18e5ca67b3ab"
+      "id": "c_18e5ca67b3ab",
+      "because": []
     },
     {
       "category": "work",
@@ -283,7 +291,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_c9b3804c7ee8"
+      "id": "c_c9b3804c7ee8",
+      "because": []
     },
     {
       "category": "work",
@@ -315,7 +324,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_e59e5fd8838a"
+      "id": "c_e59e5fd8838a",
+      "because": []
     },
     {
       "category": "work",
@@ -340,7 +350,8 @@
         }
       ],
       "verdict": "outdated",
-      "id": "c_68fc21287029"
+      "id": "c_68fc21287029",
+      "because": []
     },
     {
       "category": "work",
@@ -372,7 +383,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_b0dd00c6a4d4"
+      "id": "c_b0dd00c6a4d4",
+      "because": []
     },
     {
       "category": "work",
@@ -397,7 +409,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_823642a7d894"
+      "id": "c_823642a7d894",
+      "because": []
     },
     {
       "category": "education",
@@ -429,7 +442,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_9b76cc4e2e06"
+      "id": "c_9b76cc4e2e06",
+      "because": []
     },
     {
       "category": "education",
@@ -454,7 +468,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_154f84f3d718"
+      "id": "c_154f84f3d718",
+      "because": []
     },
     {
       "category": "relationships",
@@ -486,7 +501,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_2fe0eb560562"
+      "id": "c_2fe0eb560562",
+      "because": []
     },
     {
       "category": "relationships",
@@ -511,7 +527,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_eb34c5f67526"
+      "id": "c_eb34c5f67526",
+      "because": []
     },
     {
       "category": "relationships",
@@ -543,7 +560,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_ac252d09433f"
+      "id": "c_ac252d09433f",
+      "because": []
     },
     {
       "category": "relationships",
@@ -568,7 +586,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_8d7389d2d843"
+      "id": "c_8d7389d2d843",
+      "because": []
     },
     {
       "category": "relationships",
@@ -593,7 +612,8 @@
         }
       ],
       "verdict": "wrong",
-      "id": "c_c3df8fa13a10"
+      "id": "c_c3df8fa13a10",
+      "because": []
     },
     {
       "category": "health",
@@ -625,7 +645,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_24800e8bc595"
+      "id": "c_24800e8bc595",
+      "because": []
     },
     {
       "category": "health",
@@ -650,7 +671,10 @@
         }
       ],
       "verdict": "right",
-      "id": "c_e13b2d8b0ea3"
+      "id": "c_e13b2d8b0ea3",
+      "because": [
+        "c_6e79395c1f15"
+      ]
     },
     {
       "category": "health",
@@ -675,7 +699,10 @@
         }
       ],
       "verdict": null,
-      "id": "c_6e79395c1f15"
+      "id": "c_6e79395c1f15",
+      "because": [
+        "c_7b53c879ad9b"
+      ]
     },
     {
       "category": "health",
@@ -700,7 +727,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_15af78e17732"
+      "id": "c_15af78e17732",
+      "because": []
     },
     {
       "category": "beliefs",
@@ -725,7 +753,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_fc207a4f5a08"
+      "id": "c_fc207a4f5a08",
+      "because": []
     },
     {
       "category": "beliefs",
@@ -750,7 +779,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_fccebd9913a4"
+      "id": "c_fccebd9913a4",
+      "because": []
     },
     {
       "category": "beliefs",
@@ -775,7 +805,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_7fd1b70f4991"
+      "id": "c_7fd1b70f4991",
+      "because": []
     },
     {
       "category": "interests",
@@ -814,7 +845,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_08392a053f1d"
+      "id": "c_08392a053f1d",
+      "because": []
     },
     {
       "category": "interests",
@@ -846,7 +878,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_d6bdd0ac59c8"
+      "id": "c_d6bdd0ac59c8",
+      "because": []
     },
     {
       "category": "interests",
@@ -871,7 +904,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_9c2a6a7dc171"
+      "id": "c_9c2a6a7dc171",
+      "because": []
     },
     {
       "category": "habits",
@@ -903,7 +937,8 @@
         }
       ],
       "verdict": "wrong",
-      "id": "c_dda81c62a9da"
+      "id": "c_dda81c62a9da",
+      "because": []
     },
     {
       "category": "habits",
@@ -928,7 +963,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_413c17819111"
+      "id": "c_413c17819111",
+      "because": []
     },
     {
       "category": "personality",
@@ -953,7 +989,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_a796c67cb71e"
+      "id": "c_a796c67cb71e",
+      "because": []
     },
     {
       "category": "personality",
@@ -985,7 +1022,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_63c735126f3e"
+      "id": "c_63c735126f3e",
+      "because": []
     },
     {
       "category": "goals",
@@ -1010,7 +1048,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_a2b945ed2f6c"
+      "id": "c_a2b945ed2f6c",
+      "because": []
     },
     {
       "category": "goals",
@@ -1035,7 +1074,10 @@
         }
       ],
       "verdict": null,
-      "id": "c_8828cad9d69b"
+      "id": "c_8828cad9d69b",
+      "because": [
+        "c_8c54254a1689"
+      ]
     },
     {
       "category": "goals",
@@ -1060,7 +1102,10 @@
         }
       ],
       "verdict": null,
-      "id": "c_11b795113c46"
+      "id": "c_11b795113c46",
+      "because": [
+        "c_8828cad9d69b"
+      ]
     },
     {
       "category": "finances",
@@ -1085,7 +1130,8 @@
         }
       ],
       "verdict": "wrong",
-      "id": "c_040034c27576"
+      "id": "c_040034c27576",
+      "because": []
     },
     {
       "category": "finances",
@@ -1117,7 +1163,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_7864f296032f"
+      "id": "c_7864f296032f",
+      "because": []
     },
     {
       "category": "tech",
@@ -1156,7 +1203,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_a7a93860e14c"
+      "id": "c_a7a93860e14c",
+      "because": []
     },
     {
       "category": "tech",
@@ -1188,7 +1236,8 @@
         }
       ],
       "verdict": "right",
-      "id": "c_8cc05bd4274c"
+      "id": "c_8cc05bd4274c",
+      "because": []
     },
     {
       "category": "tech",
@@ -1213,7 +1262,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_1725af7f4e70"
+      "id": "c_1725af7f4e70",
+      "because": []
     },
     {
       "category": "other",
@@ -1238,7 +1288,8 @@
         }
       ],
       "verdict": null,
-      "id": "c_7f7a7ee4e94e"
+      "id": "c_7f7a7ee4e94e",
+      "because": []
     },
     {
       "category": "location",
@@ -1263,7 +1314,146 @@
         }
       ],
       "verdict": null,
-      "id": "c_b16eb984746c"
+      "id": "c_b16eb984746c",
+      "because": []
+    },
+    {
+      "subject": "you",
+      "sensitive": null,
+      "verdict": null,
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Most of your messages arrive between 1 and 3 a.m.",
+          "locator": "prompt/claim/30",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "category": "habits",
+      "predicate": "messages_at",
+      "object": "2 a.m.",
+      "statement": "You often message me around 2 a.m.",
+      "confidence": 0.9,
+      "basis": "stated",
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "id": "c_8616416dbd58"
+    },
+    {
+      "subject": "you",
+      "sensitive": null,
+      "verdict": null,
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Late-night messages, week after week.",
+          "locator": "prompt/claim/31",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_8616416dbd58"
+      ],
+      "category": "personality",
+      "predicate": "is",
+      "object": "a night owl",
+      "statement": "You are a night owl.",
+      "confidence": 0.78,
+      "basis": "inferred",
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "id": "c_7b53c879ad9b"
+    },
+    {
+      "subject": "you",
+      "sensitive": null,
+      "verdict": null,
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked for help naming three pricing tiers.",
+          "locator": "prompt/claim/32",
+          "at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "because": [],
+      "category": "goals",
+      "predicate": "drafts",
+      "object": "pricing pages for a studio",
+      "statement": "You draft pricing pages for a studio of your own.",
+      "confidence": 0.8,
+      "basis": "stated",
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2026-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "id": "c_8c54254a1689"
+    },
+    {
+      "subject": "you",
+      "sensitive": null,
+      "verdict": null,
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "Short messages, no greetings, fast follow-ups.",
+          "locator": "prompt/claim/34",
+          "at": "2024-06-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_63c735126f3e"
+      ],
+      "category": "personality",
+      "predicate": "is",
+      "object": "always in a hurry",
+      "statement": "You are always in a hurry.",
+      "confidence": 0.7,
+      "basis": "inferred",
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2024-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "id": "c_dce40ca278dc"
+    },
+    {
+      "subject": "you",
+      "sensitive": null,
+      "verdict": null,
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "Direct, hurried, and calm about hospitals.",
+          "locator": "prompt/claim/35",
+          "at": "2025-01-01T00:00:00Z"
+        }
+      ],
+      "because": [
+        "c_dce40ca278dc"
+      ],
+      "category": "work",
+      "predicate": "is_probably",
+      "object": "a surgeon",
+      "statement": "You are probably a surgeon.",
+      "confidence": 0.35,
+      "basis": "inferred",
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "id": "c_201bf197b2d6"
     }
   ],
   "graph": {
@@ -1618,6 +1808,46 @@
         "claims": [
           "c_b16eb984746c"
         ]
+      },
+      {
+        "id": "n_2_a_m",
+        "label": "2 a.m.",
+        "kind": "trait",
+        "claims": [
+          "c_8616416dbd58"
+        ]
+      },
+      {
+        "id": "n_a_night_owl",
+        "label": "a night owl",
+        "kind": "trait",
+        "claims": [
+          "c_7b53c879ad9b"
+        ]
+      },
+      {
+        "id": "n_pricing_pages_for_a_studio",
+        "label": "pricing pages for a studio",
+        "kind": "topic",
+        "claims": [
+          "c_8c54254a1689"
+        ]
+      },
+      {
+        "id": "n_always_in_a_hurry",
+        "label": "always in a hurry",
+        "kind": "trait",
+        "claims": [
+          "c_dce40ca278dc"
+        ]
+      },
+      {
+        "id": "n_a_surgeon",
+        "label": "a surgeon",
+        "kind": "organization",
+        "claims": [
+          "c_201bf197b2d6"
+        ]
       }
     ],
     "edges": [
@@ -1626,315 +1856,456 @@
         "target": "n_theo",
         "label": "named",
         "claim": "c_31d0c7074df6",
-        "weight": 0.99
+        "weight": 0.99,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_34",
         "label": "age",
         "claim": "c_d5f6b9f36544",
-        "weight": 0.95
+        "weight": 0.95,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_italian",
         "label": "speaks",
         "claim": "c_8a0403dc90b4",
-        "weight": 0.6
+        "weight": 0.6,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_berlin",
         "label": "lives_in",
         "claim": "c_186eca558483",
-        "weight": 0.85
+        "weight": 0.85,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_porto",
         "label": "lives_in",
         "claim": "c_7d0f3bb352b4",
-        "weight": 0.99
+        "weight": 0.99,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_lisbon",
         "label": "visits",
         "claim": "c_bb96f81cdb09",
-        "weight": 0.55
+        "weight": 0.55,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_turin",
         "label": "grew_up_in",
         "claim": "c_51e917b3e2ce",
-        "weight": 0.7
+        "weight": 0.7,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_meridian_bank",
         "label": "worked_at",
         "claim": "c_18e5ca67b3ab",
-        "weight": 0.8
+        "weight": 0.8,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_halcyon_labs",
         "label": "works_at",
         "claim": "c_c9b3804c7ee8",
-        "weight": 0.99
+        "weight": 0.99,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_design_lead",
         "label": "works_as",
         "claim": "c_e59e5fd8838a",
-        "weight": 0.98
+        "weight": 0.98,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_product_designer",
         "label": "works_as",
         "claim": "c_68fc21287029",
-        "weight": 0.8
+        "weight": 0.8,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_a_habit_tracking_app",
         "label": "builds",
         "claim": "c_b0dd00c6a4d4",
-        "weight": 0.98
+        "weight": 0.98,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_meetings_before_10am",
         "label": "dislikes",
         "claim": "c_823642a7d894",
-        "weight": 0.5
+        "weight": 0.5,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_politecnico_di_torino",
         "label": "studied_at",
         "claim": "c_9b76cc4e2e06",
-        "weight": 0.97
+        "weight": 0.97,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_portuguese",
         "label": "studies",
         "claim": "c_154f84f3d718",
-        "weight": 0.82
+        "weight": 0.82,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_ines",
         "label": "has_partner",
         "claim": "c_2fe0eb560562",
-        "weight": 0.98
+        "weight": 0.98,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_giulia",
         "label": "has_sister",
         "claim": "c_eb34c5f67526",
-        "weight": 0.8
+        "weight": 0.8,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_biscotto",
         "label": "has_dog",
         "claim": "c_ac252d09433f",
-        "weight": 0.99
+        "weight": 0.99,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_ines",
         "label": "is_close_to",
         "claim": "c_8d7389d2d843",
-        "weight": 0.6
+        "weight": 0.6,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_ines",
         "label": "knows",
         "claim": null,
-        "weight": 1
+        "weight": 1,
+        "kind": "knows"
       },
       {
         "source": "n_ines",
         "target": "n_nurse",
         "label": "works_as",
         "claim": "c_c3df8fa13a10",
-        "weight": 0.65
+        "weight": 0.65,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_mild_asthma",
         "label": "has_condition",
         "claim": "c_24800e8bc595",
-        "weight": 0.94
+        "weight": 0.94,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_anxiety_before_presentations",
         "label": "struggles_with",
         "claim": "c_e13b2d8b0ea3",
-        "weight": 0.72
+        "weight": 0.72,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_poorly",
         "label": "sleeps",
         "claim": "c_6e79395c1f15",
-        "weight": 0.6
+        "weight": 0.6,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_pescatarian",
         "label": "follows_diet",
         "claim": "c_15af78e17732",
-        "weight": 0.74
+        "weight": 0.74,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_left_of_centre",
         "label": "votes",
         "claim": "c_fc207a4f5a08",
-        "weight": 0.58
+        "weight": 0.58,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_work_life_balance",
         "label": "values",
         "claim": "c_fccebd9913a4",
-        "weight": 0.7
+        "weight": 0.7,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_no_religion",
         "label": "practices",
         "claim": "c_7fd1b70f4991",
-        "weight": 0.45
+        "weight": 0.45,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_rock_climbing",
         "label": "likes",
         "claim": "c_08392a053f1d",
-        "weight": 0.99
+        "weight": 0.99,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_film_photography",
         "label": "likes",
         "claim": "c_d6bdd0ac59c8",
-        "weight": 0.93
+        "weight": 0.93,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_japanese_jazz",
         "label": "likes",
         "claim": "c_9c2a6a7dc171",
-        "weight": 0.62
+        "weight": 0.62,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_6_30am",
         "label": "wakes_at",
         "claim": "c_dda81c62a9da",
-        "weight": 0.89
+        "weight": 0.89,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_three_times_a_week",
         "label": "works_out",
         "claim": "c_413c17819111",
-        "weight": 0.8
+        "weight": 0.8,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_a_perfectionist",
         "label": "is",
         "claim": "c_a796c67cb71e",
-        "weight": 0.73
+        "weight": 0.73,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_short_direct_answers",
         "label": "prefers",
         "claim": "c_63c735126f3e",
-        "weight": 0.97
+        "weight": 0.97,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_run_a_half_marathon",
         "label": "wants_to",
         "claim": "c_a2b945ed2f6c",
-        "weight": 0.8
+        "weight": 0.8,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_leave_corporate_design",
         "label": "wants_to",
         "claim": "c_8828cad9d69b",
-        "weight": 0.55
+        "weight": 0.55,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_running_out_of_savings",
         "label": "worries_about",
         "claim": "c_11b795113c46",
-        "weight": 0.5
+        "weight": 0.5,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_about_85k_euro_a_year",
         "label": "earns",
         "claim": "c_040034c27576",
-        "weight": 0.66
+        "weight": 0.66,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_index_funds",
         "label": "invests_in",
         "claim": "c_7864f296032f",
-        "weight": 0.89
+        "weight": 0.89,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_a_macbook_pro",
         "label": "uses",
         "claim": "c_a7a93860e14c",
-        "weight": 0.99
+        "weight": 0.99,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_swift",
         "label": "codes_in",
         "claim": "c_8cc05bd4274c",
-        "weight": 0.96
+        "weight": 0.96,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_figma",
         "label": "uses",
         "claim": "c_1725af7f4e70",
-        "weight": 0.9
+        "weight": 0.9,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_a_half_written_novel",
         "label": "has_secret",
         "claim": "c_7f7a7ee4e94e",
-        "weight": 0.52
+        "weight": 0.52,
+        "kind": "fact"
       },
       {
         "source": "you",
         "target": "n_a_flat_near_ribeira",
         "label": "lives_near",
         "claim": "c_b16eb984746c",
-        "weight": 0.6
+        "weight": 0.6,
+        "kind": "fact"
+      },
+      {
+        "source": "you",
+        "target": "n_2_a_m",
+        "label": "messages_at",
+        "claim": "c_8616416dbd58",
+        "weight": 0.9,
+        "kind": "fact"
+      },
+      {
+        "source": "you",
+        "target": "n_a_night_owl",
+        "label": "is",
+        "claim": "c_7b53c879ad9b",
+        "weight": 0.78,
+        "kind": "fact"
+      },
+      {
+        "source": "you",
+        "target": "n_pricing_pages_for_a_studio",
+        "label": "drafts",
+        "claim": "c_8c54254a1689",
+        "weight": 0.8,
+        "kind": "fact"
+      },
+      {
+        "source": "you",
+        "target": "n_always_in_a_hurry",
+        "label": "is",
+        "claim": "c_dce40ca278dc",
+        "weight": 0.7,
+        "kind": "fact"
+      },
+      {
+        "source": "you",
+        "target": "n_a_surgeon",
+        "label": "is_probably",
+        "claim": "c_201bf197b2d6",
+        "weight": 0.35,
+        "kind": "fact"
+      },
+      {
+        "source": "n_poorly",
+        "target": "n_anxiety_before_presentations",
+        "label": "led_to",
+        "claim": "c_e13b2d8b0ea3",
+        "weight": 0.72,
+        "kind": "inference"
+      },
+      {
+        "source": "n_a_night_owl",
+        "target": "n_poorly",
+        "label": "led_to",
+        "claim": "c_6e79395c1f15",
+        "weight": 0.6,
+        "kind": "inference"
+      },
+      {
+        "source": "n_pricing_pages_for_a_studio",
+        "target": "n_leave_corporate_design",
+        "label": "led_to",
+        "claim": "c_8828cad9d69b",
+        "weight": 0.55,
+        "kind": "inference"
+      },
+      {
+        "source": "n_leave_corporate_design",
+        "target": "n_running_out_of_savings",
+        "label": "led_to",
+        "claim": "c_11b795113c46",
+        "weight": 0.5,
+        "kind": "inference"
+      },
+      {
+        "source": "n_2_a_m",
+        "target": "n_a_night_owl",
+        "label": "led_to",
+        "claim": "c_7b53c879ad9b",
+        "weight": 0.78,
+        "kind": "inference"
+      },
+      {
+        "source": "n_short_direct_answers",
+        "target": "n_always_in_a_hurry",
+        "label": "led_to",
+        "claim": "c_dce40ca278dc",
+        "weight": 0.7,
+        "kind": "inference"
+      },
+      {
+        "source": "n_always_in_a_hurry",
+        "target": "n_a_surgeon",
+        "label": "led_to",
+        "claim": "c_201bf197b2d6",
+        "weight": 0.35,
+        "kind": "inference"
       }
     ]
   }

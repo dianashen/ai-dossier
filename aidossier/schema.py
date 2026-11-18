@@ -77,6 +77,7 @@ class Claim:
     first_seen: str | None = None
     last_seen: str | None = None
     evidence: list[Evidence] = field(default_factory=list)
+    because: list[str] = field(default_factory=list)      # ids of the claims this one was inferred from
     verdict: str | None = None     # set by the user in the web app; one of VERDICTS
     id: str = ''                   # claim_id(); filled by finalize()
 
@@ -193,6 +194,7 @@ def finalize(c: Claim) -> Claim:
     for e in c.evidence:
         e.quote = (e.quote or '').strip()[:280]
     c.id = claim_id(c)
+    c.because = sorted({b for b in c.because if isinstance(b, str) and b.startswith('c_') and b != c.id})
     return c
 
 

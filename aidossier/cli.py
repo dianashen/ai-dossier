@@ -18,6 +18,7 @@ from .extract import heuristic
 from .extract import llm as llm_extract
 from .extract.provider import DEFAULT_MODEL, DEFAULT_URL, LocalHTTPProvider, ProviderError
 from .extract.sensitive import classify
+from .chains import top_chains
 from .graph import build_graph
 from .merge import merge_claims
 from .report import render_html
@@ -91,6 +92,13 @@ def summarize(d: Dossier) -> str:
              'By basis: ' + ', '.join(f'{k} {basis.get(k, 0)}' for k in ('stated', 'inferred', 'remembered')),
              'By assistant: ' + (', '.join(f'{k} {v}' for k, v in sorted(who.items())) or 'none'),
              f'Sensitive: {sensitive}']
+    chains = [c for c in (top_chains(d.claims, k=10_000)) if c]
+    if chains:
+        by_id = {c.id: c for c in d.claims}
+        lines.append(f'Inference chains: {len(chains)} (longest: {max(len(c) for c in chains)} steps)')
+        lines.append('Top chain: ' + ' → '.join(by_id[i].statement for i in top_chains(d.claims, k=1)[0]))
+    else:
+        lines.append('Inference chains: 0')
     return '\n'.join(lines)
 
 

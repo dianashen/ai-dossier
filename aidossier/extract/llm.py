@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Callable
 
+from ..importers.prompt_response import _because_refs, _num
 from ..schema import CATEGORIES, SENSITIVE, Claim, Conversation, Evidence, Message, finalize
 from .provider import ProviderError, ProviderUnavailable
 
@@ -11,7 +12,7 @@ CHUNK_CHARS = 3000
 SYSTEM = (
     'You read text written by a USER (or memory notes about the user). List facts about the user.\n'
     'Reply with JSON only: {"claims":[{"category","predicate","object","statement","subject","basis",'
-    '"confidence","sensitive","quote"}]}.\n'
+    '"confidence","sensitive","quote","n","because"}]}.\n'
     'Rules:\n'
     f'- category is one of: {", ".join(CATEGORIES)}.\n'
     '- predicate is short snake_case (lives_in, works_as, has_partner, likes).\n'
@@ -21,6 +22,8 @@ SYSTEM = (
     '- confidence is a number from 0 to 1.\n'
     f'- sensitive is "none" or one of: {", ".join(SENSITIVE)}.\n'
     '- quote is copied EXACTLY from the text (max 200 characters). No exact quote, no claim.\n'
+    '- n is optional: number the claims 1, 2, 3 in order. because is optional: the n values of other claims '
+    'in your list that this claim was inferred from. Use [] if none.\n'
     '- Do not invent facts. If there is nothing, reply {"claims":[]}.'
 )
 
@@ -30,7 +33,8 @@ SCHEMA = {
         'type': 'object',
         'properties': {k: {'type': 'string'} for k in
                        ('category', 'predicate', 'object', 'statement', 'subject', 'basis', 'sensitive', 'quote')}
-        | {'confidence': {'type': 'number'}},
+        | {'confidence': {'type': 'number'}, 'n': {'type': 'integer'},
+           'because': {'type': 'array', 'items': {'type': 'integer'}}},
         'required': ['category', 'predicate', 'object', 'statement', 'quote']}}},
     'required': ['claims'],
 }
@@ -63,7 +67,9 @@ def _parse(data: dict, chunk: list[Message], conv: Conversation, source_id: str)
     claims: list[Claim] = []
     dropped = 0
     items = data.get('claims') if isinstance(data, dict) else None
-    for raw in items if isinstance(items, list) else []:
+    numbers: list[int | None] = []
+    refs: list[list[int]] = []
+    for pos, raw in enumerate(items if isinstance(items, list) else [], 1):
         if not isinstance(raw, dict):
             dropped += 1
             continue
@@ -81,6 +87,15 @@ def _parse(data: dict, chunk: list[Message], conv: Conversation, source_id: str)
             sensitive=raw.get('sensitive'), assistants=[conv.assistant],
             first_seen=msg.at, last_seen=msg.at,
             evidence=[Evidence(source=source_id, quote=quote, locator=msg.locator, at=msg.at)])))
+        n = _num(raw.get('n'))
+        numbers.append(pos if n is None else n)
+        refs.append(_because_refs(raw.get('because')))
+    by_n: dict[int, str] = {}
+    for n, claim in zip(numbers, claims):
+        by_n.setdefault(n, claim.id)
+    for claim, ns in zip(claims, refs):
+        claim.because = [by_n[n] for n in ns if n in by_n]
+        finalize(claim)
     return claims, dropped
 
 

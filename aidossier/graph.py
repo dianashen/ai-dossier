@@ -22,8 +22,21 @@ def build_graph(claims: list[Claim]) -> dict:
             nodes.setdefault(sid, {'id': sid, 'label': c.subject, 'kind': 'person', 'claims': []})
             if sid not in knows:
                 knows.add(sid)
-                edges.append({'source': 'you', 'target': sid, 'label': 'knows', 'claim': None, 'weight': 1.0})
-            edges.append({'source': sid, 'target': nid, 'label': c.predicate, 'claim': c.id, 'weight': c.confidence})
+                edges.append({'source': 'you', 'target': sid, 'label': 'knows', 'claim': None, 'weight': 1.0,
+                              'kind': 'knows'})
+            edges.append({'source': sid, 'target': nid, 'label': c.predicate, 'claim': c.id, 'weight': c.confidence,
+                          'kind': 'fact'})
         else:
-            edges.append({'source': 'you', 'target': nid, 'label': c.predicate, 'claim': c.id, 'weight': c.confidence})
+            edges.append({'source': 'you', 'target': nid, 'label': c.predicate, 'claim': c.id, 'weight': c.confidence,
+                          'kind': 'fact'})
+    by_id = {c.id: c for c in claims}
+    for c in claims:
+        for pid in c.because:
+            p = by_id.get(pid)
+            if p is None:
+                continue
+            src, dst = _node_id(p.object), _node_id(c.object)
+            if src != dst:
+                edges.append({'source': src, 'target': dst, 'label': 'led_to', 'claim': c.id,
+                              'weight': c.confidence, 'kind': 'inference'})
     return {'nodes': list(nodes.values()), 'edges': edges}

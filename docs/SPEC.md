@@ -53,6 +53,44 @@ Both the Python importer and the web app must accept it. They must also accept:
 `why` becomes one evidence item: `{source, quote: why, locator: "prompt/claim/<index>"}`.
 `first_noticed` becomes `first_seen` (`YYYY-MM` → `YYYY-MM-01T00:00:00Z`).
 
+## Inference chains (Python `aidossier.chains` and JS `chainFor` / `topChains` must agree)
+
+A claim may list `because`: the ids of the claims it was inferred from. This makes a directed graph
+premise → conclusion. It shows how a small fact turns into a big (often sensitive) guess.
+
+Sources of `because`:
+- Prompt replies: each claim has `n` (int) and `because` (list of `n`). Accept ints, numeric strings, and `"#3"`.
+  The importer resolves each `n` to the final claim id of that claim in the same reply. It drops unknown `n`,
+  self references, and duplicates. A reply without `n` uses 1-based list position as `n`.
+- LLM extractor: same `n`/`because` fields, resolved within one chunk. Optional; small models may leave it empty.
+- Heuristic extractor, exports, memory text: no `because`.
+
+Rules (all deterministic):
+- `finalize()` sorts `because`, drops duplicates and the claim's own id.
+- Merge: `because` = union of the merged claims' lists. After the whole merge, drop ids that are not in the final claim set.
+- Cycles are allowed in data. Every walk keeps a visited set and never revisits a claim.
+- `chain_for(id)`: the longest path that ends at `id` and walks back through `because`, max 6 claims.
+  Return it root first: `[root_id, ..., id]`. Tie break: higher sum of confidence, then smaller root id
+  (string compare), then smaller second id, and so on. A claim with empty `because` gives `[id]`.
+- Leaf = a claim with non-empty `because` that no other claim lists in its `because`.
+- `top_chains(claims, k=3)`: `chain_for` of every leaf, keep chains of length ≥ 2, sort by
+  (leaf is sensitive DESC, length DESC, leaf confidence DESC, leaf id ASC), return the first k.
+- `reach(id)`: the number of distinct claims reachable forward (claims that list it, then their dependents).
+  "Your 2 a.m. messages led to 5 guesses."
+
+Graph: for each claim C and each premise P in `C.because`, add edge
+`{source: node(P.object), target: node(C.object), label: "led_to", claim: C.id, weight: C.confidence, kind: "inference"}`.
+Skip it when both nodes are the same. All other edges get `kind: "fact"` (you → object, subject → object) or `kind: "knows"` (you → person).
+
+Web app:
+- New Wrapped card **"How it got there"** after "You never said this": the first of `top_chains`, drawn as steps
+  joined by arrows, each with its statement and basis. A sensitive leaf is behind the tap-to-reveal bar.
+  If there are 2–3 chains, the card can cycle between them. Skip the card if there are none.
+- Graph view: inference edges are dashed and have arrowheads. The node panel shows "Led to" and "Came from" lists.
+  A toggle "Show reasoning only" hides fact edges.
+- Review view: show the chain for the current claim as one line ("2 a.m. messages → night owl → poor sleep").
+- Share card: the user may pick one chain as the card body instead of 3 claims. Sensitive steps follow the same toggle.
+
 ## Merge rule (Python `aidossier.merge` and JS `mergeClaims` must agree)
 
 Key = `claim_key()` in schema.py: `subject|category|normalize(predicate)|normalize(object)`.

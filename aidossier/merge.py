@@ -39,6 +39,7 @@ def _merge_group(group: list[Claim]) -> Claim:
                 seen.add((e.source, e.quote))
                 evidence.append(copy.deepcopy(e))
     out.evidence = evidence[:MAX_EVIDENCE]
+    out.because = sorted({b for c in group for b in c.because})
     out.id = claim_id(out)
     return out
 
@@ -47,7 +48,11 @@ def merge_claims(claims: list[Claim]) -> list[Claim]:
     groups: dict[str, list[Claim]] = defaultdict(list)
     for c in claims:
         groups[claim_key(c)].append(c)
-    return [_merge_group(g) for g in groups.values()]
+    merged = [_merge_group(g) for g in groups.values()]
+    ids = {c.id for c in merged}
+    for c in merged:
+        c.because = [b for b in c.because if b in ids and b != c.id]
+    return merged
 
 
 def find_contradictions(claims: list[Claim]) -> list[dict]:

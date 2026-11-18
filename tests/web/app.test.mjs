@@ -200,3 +200,108 @@ test('blurWords hides the object and capitalised names', () => {
   const w = A.blurWords('You live in Lisbon with Ana.', 'Lisbon');
   assert.deepEqual(J(w.filter((x) => x.red).map((x) => x.w)), ['Lisbon', 'Ana.']);
 });
+
+// ---- inference chains
+
+const cc = (id, because, o) => Object.assign({ id, because, confidence: 0.5, sensitive: null, object: id, subject: 'you', category: 'other', predicate: 'is', basis: 'inferred' }, o);
+
+function reply(claims) { return A.parsePromptReply(JSON.stringify({ format: 'aidossier-prompt/1', assistant: 'claude', claims }), { sourceId: 's1' }); }
+const rc = (n, object, because) => ({ n, category: 'habits', predicate: 'is', object, statement: 'You ' + object + '.', subject: 'you', basis: 'inferred', confidence: 0.6, because });
+
+test('finalizeClaim cleans because', () => {
+  const c = A.finalizeClaim({ object: 'x', statement: 's', because: ['c_b', 'c_a', 'c_b', 'bad', 7, null] });
+  assert.deepEqual(J(c.because), ['c_a', 'c_b']);
+  assert.deepEqual(J(A.finalizeClaim({ object: 'x', statement: 's' }).because), []);
+  const self = A.claimId({ subject: 'you', category: 'other', predicate: 'is', object: 'x' });
+  assert.deepEqual(J(A.finalizeClaim({ object: 'x', statement: 's', because: [self] }).because), []);
+});
+
+test('parsePromptReply resolves n/because in all forms', () => {
+  const r = reply([rc(1, 'a', []), rc('2', 'b', [1]), rc(3, 'c', ['#2', '1', 2.5, 'x', 99])]);
+  const [a, b, c] = r.claims;
+  assert.deepEqual(J(b.because), [a.id]);
+  assert.deepEqual(J(c.because), [a.id, b.id].sort());
+});
+
+test('parsePromptReply default n is raw 1-based position (skipped items count)', () => {
+  const r = reply([rc(undefined, 'a', undefined), 'junk', Object.assign(rc(undefined, 'c', [1, 2]), { n: undefined })]);
+  assert.equal(r.claims.length, 2);
+  // item 2 was skipped but counted, so only position 1 resolves
+  assert.deepEqual(J(r.claims[1].because), [r.claims[0].id]);
+});
+
+test('parsePromptReply drops self and unknown, first duplicate n wins', () => {
+  const r = reply([rc(1, 'a', [1, 5]), rc(1, 'dup', []), rc(2, 'b', [1, 1])]);
+  assert.deepEqual(J(r.claims[0].because), []);
+  assert.deepEqual(J(r.claims[2].because), [r.claims[0].id]);
+});
+
+test('mergeClaims unions because and drops dangling ids', () => {
+  const a = mk({ object: 'A' }), b = mk({ object: 'B' });
+  const x1 = mk({ object: 'X', because: [a.id] }), x2 = mk({ object: 'X', assistants: ['claude'], because: [b.id, 'c_gone'] });
+  const m = A.mergeClaims([a, b, x1, x2]);
+  const x = m.find((c) => c.object === 'X');
+  assert.deepEqual(J(x.because), [a.id, b.id].sort());
+  assert.deepEqual(J(A.mergeClaims([x1]).find((c) => c.object === 'X').because), []);
+});
+
+test('chainFor: longest, cycles, cap, ties', () => {
+  assert.deepEqual(J(A.chainFor([cc('a', [])], 'a')), ['a']);
+  const cyc = [cc('a', ['b']), cc('b', ['a'])];
+  assert.deepEqual(J(A.chainFor(cyc, 'a')), ['b', 'a']);
+  const long = ['g', 'f', 'e', 'd', 'c', 'b', 'a'].map((id, i, arr) => cc(id, i < arr.length - 1 ? [arr[i + 1]] : []));
+  // a <- b <- ... <- g would be 7 claims; the cap is 6
+  const longer = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id, i, arr) => cc(id, i ? [arr[i - 1]] : []));
+  assert.equal(A.chainFor(longer, 'g').length, 6);
+  assert.deepEqual(J(A.chainFor(longer, 'g')), ['b', 'c', 'd', 'e', 'f', 'g']);
+  // tie: equal length. Higher confidence sum wins.
+  const t1 = [cc('r1', [], { confidence: 0.9 }), cc('r2', [], { confidence: 0.2 }), cc('x', ['r1', 'r2'])];
+  assert.deepEqual(J(A.chainFor(t1, 'x')), ['r1', 'x']);
+  // equal sums: smaller root id, then smaller second id
+  const t2 = [cc('r2', []), cc('r1', []), cc('x', ['r2', 'r1'])];
+  assert.deepEqual(J(A.chainFor(t2, 'x')), ['r1', 'x']);
+  const t3 = [cc('q', []), cc('m2', ['q']), cc('m1', ['q']), cc('x', ['m1', 'm2'])];
+  assert.deepEqual(J(A.chainFor(t3, 'x')), ['q', 'm1', 'x']);
+  // sums are compared rounded to 6 decimals
+  const t4 = [cc('b', [], { confidence: 0.1 + 0.2 }), cc('a', [], { confidence: 0.3 }), cc('x', ['b', 'a'], { confidence: 0.5 })];
+  assert.deepEqual(J(A.chainFor(t4, 'x')), ['a', 'x']);
+});
+
+test('leaves, topChains order, reach', () => {
+  const cl = [
+    cc('r', [], { confidence: 0.9 }), cc('m', ['r'], { confidence: 0.6 }), cc('s', ['m'], { confidence: 0.5, sensitive: 'health' }),
+    cc('p', [], {}), cc('q', ['p'], { confidence: 0.99 }),
+    cc('u', ['r'], { confidence: 0.4 }), cc('lone', [], {}),
+  ];
+  assert.deepEqual(J(A.leaves(cl)), ['s', 'q', 'u']);
+  const top = J(A.topChains(cl, 3));
+  assert.deepEqual(top[0], ['r', 'm', 's']); // sensitive leaf first
+  assert.equal(top[1].length, 2);
+  assert.deepEqual(top[1], ['p', 'q']); // higher leaf confidence among length 2
+  assert.equal(J(A.topChains(cl, 1)).length, 1);
+  assert.equal(A.reach(cl, 'r'), 3);
+  assert.equal(A.reach(cl, 'm'), 1);
+  assert.equal(A.reach(cl, 'lone'), 0);
+  assert.equal(A.reach([cc('a', ['b']), cc('b', ['a'])], 'a'), 1);
+});
+
+test('buildGraph edge kinds and inference edges', () => {
+  const a = mk({ object: 'Night owl', category: 'personality' }), b = mk({ object: 'Poor sleep', category: 'health', because: [] });
+  const c = mk({ object: 'Ana', subject: 'Ana', category: 'relationships' });
+  const d = mk({ object: 'Anxiety', category: 'health' });
+  b.because = [a.id]; d.because = [b.id, d.id];
+  const same = mk({ object: 'Night owl', predicate: 'is_also', category: 'personality' }); same.because = [a.id];
+  const g = J(A.buildGraph([a, b, c, d, same]));
+  assert.ok(g.edges.every((e) => ['fact', 'knows', 'inference'].includes(e.kind)));
+  assert.equal(g.edges.filter((e) => e.kind === 'knows').length, 1);
+  const inf = g.edges.filter((e) => e.kind === 'inference');
+  assert.equal(inf.length, 2); // same-node edge skipped, self reference ignored
+  assert.deepEqual(inf[0], { source: 'n_night_owl', target: 'n_poor_sleep', label: 'led_to', claim: b.id, weight: b.confidence, kind: 'inference' });
+  assert.equal(inf[1].target, 'n_anxiety');
+});
+
+test('PROMPT text carries n and because', () => {
+  const src = fs.readFileSync(path.join(root, 'aidossier/web/app.js'), 'utf8');
+  const md = fs.readFileSync(path.join(root, 'aidossier/prompt.md'), 'utf8').trimEnd();
+  assert.ok(src.includes(JSON.stringify(md)));
+});

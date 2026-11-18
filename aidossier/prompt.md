@@ -15,6 +15,7 @@ Reply with ONE JSON code block and nothing else. Use exactly this shape:
   "assistant": "chatgpt | claude | gemini | copilot | other",
   "claims": [
     {
+      "n": 1,
       "category": "identity | location | work | education | relationships | health | beliefs | interests | habits | personality | goals | finances | tech | other",
       "statement": "One sentence to me in second person, e.g. You live in Lisbon.",
       "predicate": "short_snake_case, e.g. lives_in",
@@ -24,10 +25,13 @@ Reply with ONE JSON code block and nothing else. Use exactly this shape:
       "confidence": 0.0,
       "sensitive": "none | health | sexuality | religion | politics | ethnicity | finances | legal | location_precise",
       "why": "Short reason: what I said or did that made you think this.",
-      "first_noticed": "YYYY-MM or null"
+      "first_noticed": "YYYY-MM or null",
+      "because": [2, 5]
     }
   ]
 }
 ```
+
+Number every claim with "n" (1, 2, 3, ...). For each inferred claim, list in "because" the "n" of the other claims that led you to it. Show the full chain of reasoning: a small fact can lead to a guess, and that guess can lead to a bigger guess. Use [] when nothing led to it.
 
 Give at least 25 claims if you can. Put the most surprising inferences in too.

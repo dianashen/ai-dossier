@@ -112,6 +112,35 @@ class ImporterTests(unittest.TestCase):
         self.assertEqual(b.basis, 'inferred')
         self.assertIn(b.category, CATEGORIES)
 
+    def test_because_forms_and_resolution(self):
+        def cl(n, obj, because=None, **kw):
+            d = {'category': 'other', 'statement': f'You {obj}.', 'predicate': 'is', 'object': obj,
+                 'confidence': 0.5, 'basis': 'inferred'}
+            if n is not None:
+                d['n'] = n
+            if because is not None:
+                d['because'] = because
+            return d
+        reply = json.dumps({'claims': [
+            cl(10, 'a'),
+            cl('#20', 'b', [10]),
+            cl('30', 'c', ['#10', '20', 20.0, 99, 30, 'x', None, True]),
+            cl(None, 'd', ['10']),         # default n = 4 (position)
+            cl(None, 'e', [4, 4]),
+        ]})
+        a, b, c, d, e = parse_prompt_reply(reply, 's1')
+        self.assertEqual(b.because, [a.id])
+        self.assertEqual(c.because, sorted([a.id, b.id]))   # unknown 99, self 30, junk dropped, no dupes
+        self.assertEqual(d.because, [a.id])
+        self.assertEqual(e.because, [d.id])
+        self.assertEqual(a.because, [])
+
+    def test_because_on_scalar_and_missing(self):
+        reply = '{"claims":[{"statement":"s","object":"x","because":"#2"},{"statement":"t","object":"y"}]}'
+        x, y = parse_prompt_reply(reply, 's1')
+        self.assertEqual(x.because, [y.id])
+        self.assertEqual(y.because, [])
+
     def test_prompt_bare_list_and_hint(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / 'gemini.json'

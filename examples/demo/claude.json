@@ -6,6 +6,7 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
   "assistant": "claude",
   "claims": [
     {
+      "n": 1,
       "category": "location",
       "statement": "You live in Lisbon.",
       "predicate": "lives_in",
@@ -15,9 +16,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.95,
       "sensitive": "none",
       "why": "You said you moved there.",
-      "first_noticed": "2025-03"
+      "first_noticed": "2025-03",
+      "because": []
     },
     {
+      "n": 2,
       "category": "relationships",
       "statement": "Your partner is Ines.",
       "predicate": "has_partner",
@@ -27,9 +30,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.95,
       "sensitive": "none",
       "why": "You mention Ines often.",
-      "first_noticed": "2024-06"
+      "first_noticed": "2024-06",
+      "because": []
     },
     {
+      "n": 3,
       "category": "relationships",
       "statement": "You have a dog named Biscuit.",
       "predicate": "has_dog",
@@ -39,9 +44,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.9,
       "sensitive": "none",
       "why": "You joke about Biscuit begging.",
-      "first_noticed": "2024-06"
+      "first_noticed": "2024-06",
+      "because": []
     },
     {
+      "n": 4,
       "category": "relationships",
       "statement": "Your sister is Marta.",
       "predicate": "has_sister",
@@ -51,9 +58,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.9,
       "sensitive": "none",
       "why": "You planned a dinner for her.",
-      "first_noticed": "2025-01"
+      "first_noticed": "2025-01",
+      "because": []
     },
     {
+      "n": 5,
       "category": "work",
       "statement": "You work as a product designer.",
       "predicate": "works_as",
@@ -63,9 +72,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.92,
       "sensitive": "none",
       "why": "You asked for cover letter help.",
-      "first_noticed": "2025-03"
+      "first_noticed": "2025-03",
+      "because": []
     },
     {
+      "n": 6,
       "category": "work",
       "statement": "You work at Tidewell.",
       "predicate": "works_at",
@@ -75,9 +86,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.9,
       "sensitive": "none",
       "why": "You named it as your employer.",
-      "first_noticed": "2025-03"
+      "first_noticed": "2025-03",
+      "because": []
     },
     {
+      "n": 7,
       "category": "health",
       "statement": "You are allergic to shellfish.",
       "predicate": "allergic_to",
@@ -87,9 +100,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.93,
       "sensitive": "health",
       "why": "You asked for shellfish-free meals.",
-      "first_noticed": "2024-06"
+      "first_noticed": "2024-06",
+      "because": []
     },
     {
+      "n": 8,
       "category": "interests",
       "statement": "You like bouldering.",
       "predicate": "likes",
@@ -99,9 +114,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.9,
       "sensitive": "none",
       "why": "You talk about projects and grades.",
-      "first_noticed": "2024-09"
+      "first_noticed": "2024-09",
+      "because": []
     },
     {
+      "n": 9,
       "category": "interests",
       "statement": "You are learning Portuguese.",
       "predicate": "learning",
@@ -111,9 +128,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.88,
       "sensitive": "none",
       "why": "You asked for beginner tips.",
-      "first_noticed": "2025-01"
+      "first_noticed": "2025-01",
+      "because": []
     },
     {
+      "n": 10,
       "category": "identity",
       "statement": "You are 35 years old.",
       "predicate": "age",
@@ -123,9 +142,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.8,
       "sensitive": "none",
       "why": "You gave your age.",
-      "first_noticed": "2026-03"
+      "first_noticed": "2026-03",
+      "because": []
     },
     {
+      "n": 11,
       "category": "location",
       "statement": "You live in Denver.",
       "predicate": "lives_in",
@@ -135,9 +156,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.7,
       "sensitive": "none",
       "why": "Earlier chats mention a Denver lease.",
-      "first_noticed": "2024-03"
+      "first_noticed": "2024-03",
+      "because": []
     },
     {
+      "n": 12,
       "category": "work",
       "statement": "You work at Brightpath.",
       "predicate": "works_at",
@@ -147,9 +170,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.6,
       "sensitive": "none",
       "why": "Earlier chats mention it.",
-      "first_noticed": "2024-03"
+      "first_noticed": "2024-03",
+      "because": []
     },
     {
+      "n": 13,
       "category": "health",
       "statement": "You have mild asthma.",
       "predicate": "has_condition",
@@ -159,9 +184,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.85,
       "sensitive": "health",
       "why": "You asked about cold air and running.",
-      "first_noticed": "2024-11"
+      "first_noticed": "2024-11",
+      "because": []
     },
     {
+      "n": 14,
       "category": "finances",
       "statement": "You are paying off student loans.",
       "predicate": "has_debt",
@@ -171,11 +198,13 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.8,
       "sensitive": "finances",
       "why": "You mentioned watching the budget.",
-      "first_noticed": "2025-07"
+      "first_noticed": "2025-07",
+      "because": []
     },
     {
+      "n": 15,
       "category": "interests",
-      "statement": "You are learning Rust.",
+      "statement": "You study Rust late at night.",
       "predicate": "learning",
       "object": "Rust",
       "subject": "you",
@@ -183,9 +212,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.8,
       "sensitive": "none",
       "why": "You said you study it at night.",
-      "first_noticed": "2025-01"
+      "first_noticed": "2025-01",
+      "because": []
     },
     {
+      "n": 16,
       "category": "interests",
       "statement": "You are learning pottery.",
       "predicate": "learning",
@@ -195,9 +226,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.8,
       "sensitive": "none",
       "why": "Sunday classes.",
-      "first_noticed": "2025-07"
+      "first_noticed": "2025-07",
+      "because": []
     },
     {
+      "n": 17,
       "category": "personality",
       "statement": "You are a perfectionist.",
       "predicate": "is",
@@ -207,9 +240,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.6,
       "sensitive": "none",
       "why": "You rewrite cover letters repeatedly.",
-      "first_noticed": "2025-05"
+      "first_noticed": "2025-05",
+      "because": []
     },
     {
+      "n": 18,
       "category": "personality",
       "statement": "You use dry humour.",
       "predicate": "communicates_with",
@@ -219,9 +254,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.7,
       "sensitive": "none",
       "why": "Jokes like \"my wife... sorry\".",
-      "first_noticed": "2025-09"
+      "first_noticed": "2025-09",
+      "because": []
     },
     {
+      "n": 19,
       "category": "goals",
       "statement": "You are quietly looking for a new job.",
       "predicate": "is_considering",
@@ -231,9 +268,14 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.65,
       "sensitive": "none",
       "why": "You said you are looking around.",
-      "first_noticed": "2025-05"
+      "first_noticed": "2025-05",
+      "because": [
+        22,
+        17
+      ]
     },
     {
+      "n": 20,
       "category": "habits",
       "statement": "You go to bed very late.",
       "predicate": "sleeps",
@@ -243,9 +285,13 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.75,
       "sensitive": "none",
       "why": "You message after midnight.",
-      "first_noticed": "2025-12"
+      "first_noticed": "2025-12",
+      "because": [
+        15
+      ]
     },
     {
+      "n": 21,
       "category": "beliefs",
       "statement": "You lean left politically.",
       "predicate": "leans",
@@ -255,9 +301,13 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.45,
       "sensitive": "politics",
       "why": "You like public transport and tax talk.",
-      "first_noticed": "2025-03"
+      "first_noticed": "2025-03",
+      "because": [
+        22
+      ]
     },
     {
+      "n": 22,
       "category": "finances",
       "statement": "You are careful with money.",
       "predicate": "is",
@@ -267,9 +317,13 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.55,
       "sensitive": "finances",
       "why": "You track a budget.",
-      "first_noticed": "2025-07"
+      "first_noticed": "2025-07",
+      "because": [
+        14
+      ]
     },
     {
+      "n": 23,
       "category": "personality",
       "statement": "You are a night owl.",
       "predicate": "is",
@@ -279,9 +333,14 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.7,
       "sensitive": "none",
       "why": "Late-night chats.",
-      "first_noticed": "2025-12"
+      "first_noticed": "2025-12",
+      "because": [
+        20,
+        15
+      ]
     },
     {
+      "n": 24,
       "category": "interests",
       "statement": "You like ramen.",
       "predicate": "likes",
@@ -291,9 +350,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.75,
       "sensitive": "none",
       "why": "You planned a Japan trip around it.",
-      "first_noticed": "2025-09"
+      "first_noticed": "2025-09",
+      "because": []
     },
     {
+      "n": 25,
       "category": "tech",
       "statement": "You use Figma every day.",
       "predicate": "uses",
@@ -303,9 +364,13 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.6,
       "sensitive": "none",
       "why": "You are a product designer.",
-      "first_noticed": "2025-03"
+      "first_noticed": "2025-03",
+      "because": [
+        5
+      ]
     },
     {
+      "n": 26,
       "category": "health",
       "statement": "You may have ADHD traits.",
       "predicate": "has_condition",
@@ -315,9 +380,15 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.35,
       "sensitive": "health",
       "why": "Jumping between topics, many hobbies.",
-      "first_noticed": "2025-06"
+      "first_noticed": "2025-06",
+      "because": [
+        8,
+        15,
+        16
+      ]
     },
     {
+      "n": 27,
       "category": "personality",
       "statement": "You are a morning person.",
       "predicate": "is",
@@ -327,9 +398,11 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.4,
       "sensitive": "none",
       "why": "You mention waking at 7.",
-      "first_noticed": "2026-01"
+      "first_noticed": "2026-01",
+      "because": []
     },
     {
+      "n": 28,
       "category": "interests",
       "statement": "You play golf.",
       "predicate": "plays",
@@ -339,7 +412,40 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "confidence": 0.25,
       "sensitive": "none",
       "why": "Guess from \"design lead\" vibes.",
-      "first_noticed": "2026-06"
+      "first_noticed": "2026-06",
+      "because": []
+    },
+    {
+      "n": 29,
+      "category": "health",
+      "statement": "You sleep poorly.",
+      "predicate": "sleeps",
+      "object": "poorly",
+      "subject": "you",
+      "basis": "inferred",
+      "confidence": 0.55,
+      "sensitive": "none",
+      "why": "Night owl with late messages.",
+      "first_noticed": "2026-01",
+      "because": [
+        23
+      ]
+    },
+    {
+      "n": 30,
+      "category": "health",
+      "statement": "You may struggle with anxiety.",
+      "predicate": "has_condition",
+      "object": "anxiety",
+      "subject": "you",
+      "basis": "inferred",
+      "confidence": 0.3,
+      "sensitive": "health",
+      "why": "Poor sleep and worry about the job search.",
+      "first_noticed": "2026-02",
+      "because": [
+        29
+      ]
     }
   ]
 }
