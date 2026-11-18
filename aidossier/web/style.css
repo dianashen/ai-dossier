@@ -476,3 +476,47 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
   .sheet__handle { display: grid; place-items: center; height: 24px; margin: 0 calc(var(--space-4) * -1); cursor: grab; touch-action: none; }
   .sheet__handle i { width: 44px; height: 4px; border-radius: 2px; background: var(--line-2); }
 }
+
+/* === Fit long real-data content inside the fixed 4:5 Wrapped card === */
+/* Never let centered content spill past the top of the card. */
+.card__body { justify-content: safe center; }
+/* Creepiest guess: smaller type, 3-line clamp, compact bar. */
+.creepy { font-size: calc(var(--u) * 5); line-height: 1.25; margin: calc(var(--u) * 1) 0; }
+.creepy .redact--tap { padding: calc(var(--u) * 3) calc(var(--u) * 3); }
+.creepy .redact--tap.is-open { padding: calc(var(--u) * 2.5) calc(var(--u) * 3); }
+.creepy .redact__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+/* Reasons and chain: clamp, and draw redacted chain steps as short fixed bars. */
+.creepy__why li { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.creepy__chain { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.creepy__chain .redact { display: inline-block; width: 4.5em; height: 1em; padding: 0; overflow: hidden; white-space: nowrap; vertical-align: -0.1em; }
+/* Highlight lists: 2-line rows and a tighter gap. */
+.card .rows { gap: calc(var(--u) * 2.4); }
+.card .rows .row__text { -webkit-line-clamp: 2; line-clamp: 2; }
+/* "How it got there": compact steps that fit five long statements. */
+.chain__step { padding: calc(var(--u) * 1.4) calc(var(--u) * 2.5); gap: calc(var(--u) * 1.5); }
+.chain__main { gap: calc(var(--u) * 0.4); }
+.chain__text, .chain .redact--tap { font-size: calc(var(--u) * 3.7); line-height: 1.2; }
+.chain__text, .chain .redact__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.chain .redact--tap { padding: calc(var(--u) * 1.2) calc(var(--u) * 2); }
+.chain__meta { font-size: calc(var(--u) * 2.6); }
+/* Keep the decorative stamp inside the card. */
+.card--creepy .stamp--creepy { margin-top: calc(var(--u) * 0.5); font-size: calc(var(--u) * 3.6); }
+.card--creepy .stamp--creepy { position: absolute; top: 0; right: 0; margin: 0; align-self: auto; pointer-events: none; }
+/* "It changed its mind": one line per contradiction (old -> new), dates under it. */
+.flips { gap: calc(var(--u) * 2.4); }
+.flip { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(var(--u) * 1.6); row-gap: calc(var(--u) * 0.8); padding: calc(var(--u) * 2.2) calc(var(--u) * 3); }
+.flip__pred { flex-basis: 100%; }
+.flip__old { font-size: calc(var(--u) * 4.4); }
+.flip__arrow { display: inline-block; transform: rotate(-90deg); font-size: calc(var(--u) * 3.6); }
+.flip__new { font-size: calc(var(--u) * 5); }
+.flip__when { flex-basis: 100%; }
+/* "How it got there": compact cycle button and reach line. */
+.card .chain__cycle { margin-top: calc(var(--u) * 1); gap: calc(var(--u) * 2); }
+.card .chain__cycle .btn { min-height: 0; padding: calc(var(--u) * 1.6) calc(var(--u) * 3); font-size: calc(var(--u) * 2.6); }
+.card .chain__reach { margin: 0; }
+.chain__steps { gap: calc(var(--u) * 0.4); }
+.chain__text, .chain .redact--tap { font-size: calc(var(--u) * 3.4); }
+/* Safety net: if content is still taller than the card, scroll inside it instead of cutting it off. */
+.card__body { overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.card__body::-webkit-scrollbar { display: none; }
+.card--cover .card__body { overflow: visible; }

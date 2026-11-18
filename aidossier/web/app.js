@@ -773,6 +773,14 @@ const VAGUE_WORDS = ['may', 'might', 'possibly', 'perhaps', 'probably', 'interes
 // A word list entry matches when a word of the normalized text starts with it ("late" matches "lately").
 const hasWord = (t, w) => (' ' + t).includes(' ' + w);
 
+const FIT_MIN = 0.75, FIT_STEP = 0.05;
+function fitScaleFor(overflowAt) {
+  // Pure: returns the largest scale in [FIT_MIN, 1] (5% steps) for which overflowAt(scale) is false, else FIT_MIN.
+  for (let s = 1; s >= FIT_MIN - 1e-9; s = Math.round((s - FIT_STEP) * 100) / 100) {
+    if (!overflowAt(s)) return s;
+  }
+  return FIT_MIN;
+}
 // A statement that says nothing is known ("not established", "unknown"). See SPEC "UI update for large files".
 const NON_CLAIM_PHRASES = ['not established', 'not known', 'unknown', 'unclear', 'no reliable', 'no information',
   'cannot determine', 'can t determine', 'not mentioned', 'not enough', 'insufficient'];
@@ -916,7 +924,7 @@ function applyBulkVerdict(verdicts, ids, v) {
 const API = {
   isOwnGuess, guessCardPlan, creepiness, creepyPlan,
   normalize, claimKey, claimId, finalizeClaim, parsePromptReply, parseInput, mergeClaims, findContradictions,
-  buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant, isNonClaim, isMetaClaim, cardPicks, statementSize, reviewList, reviewDefaults, applyBulkVerdict, REVIEW_SORTS, drawnEdges, regionLabel, headerMode, ringScale,
+  buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant, isNonClaim, isMetaClaim, fitScaleFor, cardPicks, statementSize, reviewList, reviewDefaults, applyBulkVerdict, REVIEW_SORTS, drawnEdges, regionLabel, headerMode, ringScale,
 };
 globalThis.AIDossier = API;
 
@@ -1518,10 +1526,19 @@ function viewWrapped() {
     const el = cards[i].render();
     el.classList.add(dir > 0 ? 'enter-next' : 'enter-prev');
     stage.append(el);
+    fitCard(el);
+    // Refit when the card changes itself (reveal, "Next chain", "Not creepy? Next").
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => requestAnimationFrame(() => fitCard(el)))
+        .observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'class'] });
+    }
     Array.from(bars.children).forEach((b, k) => b.classList.toggle('is-done', k <= i));
     prev.disabled = i === 0;
     next.disabled = i === cards.length - 1;
     counter.textContent = 'Card ' + (i + 1) + ' of ' + cards.length + '. ' + cards[i].label;
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('resize', () => { const el = stage.firstElementChild; if (el) fitCard(el); });
   }
   function step(d) {
     const n = Math.min(cards.length - 1, Math.max(0, state.storyIndex + d));
@@ -1562,6 +1579,17 @@ const KIND_COLOR = { self: '#f1ead4', person: '#e8b04b', place: '#52b8a8', organ
 const SENS_RED = '#e0412f';
 const catColor = (cat) => CATEGORY_COLOR[cat] || CATEGORY_COLOR.other;
 function catDot(cat) { return h('i', { class: 'cdot', style: 'background:' + catColor(cat), title: cat, 'aria-hidden': 'true' }); }
+
+// Shrink a Wrapped card's type scale (--u) in 5% steps, down to 75%, until its body stops overflowing.
+// Every size in a card is a multiple of --u, so the whole card scales together.
+function fitCard(card) {
+  const body = card && card.querySelector('.card__body');
+  if (!body || card.classList.contains('card--cover')) return;
+  const cq = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('container-type: size');
+  const set = (s) => card.style.setProperty('--u', cq ? 'calc(1cqw * ' + s + ')' : (4 * s) + 'px');
+  const s = fitScaleFor((x) => { set(x); return body.scrollHeight > body.clientHeight + 1; });
+  set(s);
+}
 
 function appendKids(el, ...kids) { el.append(...kids.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false)); }
 
