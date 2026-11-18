@@ -685,3 +685,84 @@ test('isNonClaim and isMetaClaim', () => {
   assert.equal(A.isMetaClaim(st('You sleep poorly.')), false);
   assert.equal(A.isMetaClaim(st('You read Claude Shannon.')), true); // whole-word match; acceptable false positive
 });
+
+// === UI B: graph + layout ===
+
+const infEdge = (s, t, count, weight = 0.5) => ({ source: s, target: t, kind: 'inference', count, weight });
+
+test('drawnEdges: top 8 inference edges by count, plus edges touching the active node', () => {
+  const edges = [{ source: 'you', target: 'cat:a', kind: 'group' }, { source: 'cat:a', target: 'x', kind: 'fact' }];
+  for (let i = 0; i < 12; i++) edges.push(infEdge('cat:a' + i, 'cat:b' + i, i + 1));
+  const inf = (list) => list.filter((e) => e.kind === 'inference');
+  const base = A.drawnEdges(edges, new Set(), false);
+  assert.equal(inf(base).length, 8);
+  assert.deepEqual(J(inf(base).map((e) => e.count).sort((a, b) => b - a)), [12, 11, 10, 9, 8, 7, 6, 5]);
+  assert.equal(base.filter((e) => e.kind !== 'inference').length, 2); // non-inference edges always stay
+  const hot = A.drawnEdges(edges, new Set(['cat:a0']), false); // count-1 edge touching the hovered node
+  assert.equal(inf(hot).length, 9);
+  assert.ok(inf(hot).some((e) => e.count === 1));
+  assert.equal(inf(A.drawnEdges(edges, new Set(), true)).length, 12);
+  assert.equal(inf(A.drawnEdges(edges.slice(0, 8), new Set(), false)).length, 6);
+  // runtime edges carry node objects in s/t
+  const rt = edges.map((e) => Object.assign({}, e, { s: { id: e.source }, t: { id: e.target } }));
+  assert.equal(inf(A.drawnEdges(rt, ['cat:b0'], false)).length, 9);
+  // ties on count: higher weight, then input order
+  const ties = Array.from({ length: 10 }, (_, i) => infEdge('a' + i, 'b' + i, 2, i === 9 ? 0.9 : 0.5));
+  const kept = inf(A.drawnEdges(ties, new Set(), false)).map((e) => e.source);
+  assert.equal(kept.length, 8);
+  assert.ok(kept.includes('a9') && kept.includes('a0') && !kept.includes('a8'));
+});
+
+test('regionLabel: name and count; all sensitive only when every claim is', () => {
+  assert.deepEqual(J(A.regionLabel('Health', 26, 5)), { text: 'Health 26', allSensitive: false });
+  assert.deepEqual(J(A.regionLabel('Health', 26, 0)), { text: 'Health 26', allSensitive: false });
+  assert.deepEqual(J(A.regionLabel('Finances', 12, 12)), { text: 'Finances 12', allSensitive: true });
+  assert.equal(A.regionLabel('X', 0, 0).allSensitive, false);
+});
+
+test('viewGraph drops non-claims from hubs, counts and inference edges', () => {
+  const a = mk({ category: 'location', object: 'Lisbon' });
+  const nc = mk({ category: 'location', predicate: 'status', object: 'unknown', statement: 'Your exact address is not established.' });
+  const b = mk({ category: 'work', predicate: 'works_as', object: 'nurse', statement: 'You are a nurse.', because: [a.id, nc.id], basis: 'inferred' });
+  const g = A.viewGraph([a, nc, b], [], [], {});
+  const hub = g.nodes.find((n) => n.id === 'cat:location');
+  assert.equal(hub.count, 1);
+  assert.ok(!hub.claims.includes(nc.id));
+  const inf = g.edges.filter((e) => e.kind === 'inference');
+  assert.equal(inf.length, 1);
+  assert.equal(inf[0].count, 1);
+  const only = A.viewGraph([nc], [], [], {});
+  assert.equal(only.nodes.length, 1); // just "You"
+});
+
+test('headerMode: menu below 640, file number hidden below 420', () => {
+  assert.deepEqual(J(A.headerMode(1100)), { menu: false, caseno: true });
+  assert.deepEqual(J(A.headerMode(640)), { menu: false, caseno: true });
+  assert.deepEqual(J(A.headerMode(639)), { menu: true, caseno: true });
+  assert.deepEqual(J(A.headerMode(420)), { menu: true, caseno: true });
+  assert.deepEqual(J(A.headerMode(419)), { menu: true, caseno: false });
+  assert.deepEqual(J(A.headerMode(375)), { menu: true, caseno: false });
+});
+
+test('ringScale follows min(width, height)', () => {
+  assert.equal(A.ringScale(1000, 800), 1);
+  assert.equal(A.ringScale(375, 700), 375 / 600);
+  assert.equal(A.ringScale(900, 300), 0.55); // floor
+  assert.ok(A.ringScale(500, 400) < A.ringScale(500, 500));
+  assert.equal(A.ringScale(500, 600), A.ringScale(600, 500));
+});
+
+test('examples/large-dossier.json: loads, large, and exercises the graph rules', () => {
+  const d = JSON.parse(fs.readFileSync(path.join(root, 'examples/large-dossier.json'), 'utf8'));
+  assert.equal(d.format, 'aidossier/1');
+  assert.ok(d.claims.length >= 180);
+  assert.equal(new Set(d.claims.flatMap((c) => c.assistants)).size, 3);
+  const cl = d.claims.map((c) => A.finalizeClaim(J(c)));
+  assert.ok(cl.some(A.isNonClaim) && cl.some(A.isMetaClaim));
+  const g = A.viewGraph(cl, d.sources, [], {});
+  const hubs = g.nodes.filter((n) => n.kind === 'category');
+  assert.ok(hubs.length >= 13);
+  assert.ok(hubs.some((h) => h.sensitive === h.count)); // a region that is entirely sensitive
+  assert.ok(g.edges.some((e) => e.kind === 'inference' && e.count > 1));
+  assert.ok(A.drawnEdges(g.edges, new Set(), false).filter((e) => e.kind === 'inference').length <= 8);
+});
