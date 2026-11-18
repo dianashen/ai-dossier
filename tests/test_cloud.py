@@ -26,13 +26,12 @@ GOOD = json.dumps({'claims': [{
 def make_sdk(kind, responder):
     """Return a fake SDK module. `responder(kwargs)` returns a response or raises."""
     mod = types.ModuleType(kind)
-    for name in ('APIError', 'APIStatusError', 'AuthenticationError', 'PermissionDeniedError', 'NotFoundError',
-                 'RateLimitError', 'APIConnectionError'):
-        setattr(mod, name, type(name, (Exception,), {}))
-    mod.APIStatusError.__bases__ = (mod.APIError,)
+    # Build the hierarchy with the right parents up front. Reassigning __bases__ later fails on some CPython builds.
+    mod.APIError = type('APIError', (Exception,), {})
+    mod.APIStatusError = type('APIStatusError', (mod.APIError,), {})
+    mod.APIConnectionError = type('APIConnectionError', (mod.APIError,), {})
     for name in ('AuthenticationError', 'PermissionDeniedError', 'NotFoundError', 'RateLimitError'):
-        getattr(mod, name).__bases__ = (mod.APIStatusError,)
-    mod.APIConnectionError.__bases__ = (mod.APIError,)
+        setattr(mod, name, type(name, (mod.APIStatusError,), {}))
     mod.calls = []
 
     def create(**kwargs):

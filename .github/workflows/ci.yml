@@ -28,4 +28,4 @@ jobs:
         with:
           node-version: "20"
       - name: Run web tests
-        run: node --test "tests/web/*.test.mjs"
+        run: node --test tests/web/app.test.mjs

@@ -26,7 +26,7 @@ python3 -m aidossier demo
 
 ```bash
 python3 -m unittest discover -s tests -v
-node --test "tests/web/*.test.mjs"
+node --test tests/web/app.test.mjs
 ```
 
 Node 20 or newer runs the web tests. Both commands must pass.

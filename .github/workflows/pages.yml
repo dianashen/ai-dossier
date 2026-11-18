@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Pages on a private repository needs a paid plan. Skip until the repository is public.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
