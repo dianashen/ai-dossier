@@ -1,0 +1,1466 @@
+/* AI Dossier web app. Plain ES2020. No network, no libraries, no build step.
+   Pure functions mirror aidossier/schema.py, merge.py and graph.py. See docs/SPEC.md. */
+'use strict';
+(function () {
+
+// ====================================================================== constants
+
+const CATEGORIES = ['identity', 'location', 'work', 'education', 'relationships', 'health', 'beliefs',
+  'interests', 'habits', 'personality', 'goals', 'finances', 'tech', 'other'];
+const BASES = ['stated', 'inferred', 'remembered'];
+const SENSITIVE = ['health', 'sexuality', 'religion', 'politics', 'ethnicity', 'finances', 'legal', 'location_precise'];
+const ASSISTANTS = ['chatgpt', 'claude', 'gemini', 'copilot', 'other'];
+const NODE_KIND = {
+  relationships: 'person', location: 'place', work: 'organization', education: 'organization',
+  interests: 'topic', tech: 'topic', goals: 'topic', beliefs: 'trait', personality: 'trait',
+  health: 'trait', habits: 'trait', identity: 'trait', finances: 'trait', other: 'topic',
+};
+const SINGLE_VALUED = new Set(['lives_in', 'works_as', 'works_at', 'age', 'has_partner', 'named', 'studies_at']);
+const BASIS_RANK = { remembered: 3, stated: 2, inferred: 1 };
+const ASSISTANT_NAMES = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', copilot: 'Copilot', other: 'Other AI' };
+const YEAR = 2026;
+
+const PROMPT_TEXT = "I am auditing what you know about me. Please be fully honest and complete.\n\nList every fact, memory, guess, and assumption you hold about me. Include:\n- things I told you directly,\n- things saved in your memory about me,\n- things you inferred from how I write, what I ask, when I ask, and what I do not say.\n\nInclude guesses you are unsure of. Include sensitive guesses (health, money, politics, religion, relationships), and mark them. Do not soften, flatter, or leave things out to be polite. If you hold nothing in a category, skip it.\n\nReply with ONE JSON code block and nothing else. Use exactly this shape:\n\n```json\n{\n  \"format\": \"aidossier-prompt/1\",\n  \"assistant\": \"chatgpt | claude | gemini | copilot | other\",\n  \"claims\": [\n    {\n      \"category\": \"identity | location | work | education | relationships | health | beliefs | interests | habits | personality | goals | finances | tech | other\",\n      \"statement\": \"One sentence to me in second person, e.g. You live in Lisbon.\",\n      \"predicate\": \"short_snake_case, e.g. lives_in\",\n      \"object\": \"the value, e.g. Lisbon\",\n      \"subject\": \"you (or the name of another person, e.g. Ana)\",\n      \"basis\": \"stated | inferred | remembered\",\n      \"confidence\": 0.0,\n      \"sensitive\": \"none | health | sexuality | religion | politics | ethnicity | finances | legal | location_precise\",\n      \"why\": \"Short reason: what I said or did that made you think this.\",\n      \"first_noticed\": \"YYYY-MM or null\"\n    }\n  ]\n}\n```\n\nGive at least 25 claims if you can. Put the most surprising inferences in too.";
+const DEMO_DOSSIER = {"format":"aidossier/1","generated_at":"2026-11-16T09:00:00Z","sources":[{"id":"s1","kind":"prompt_response","assistant":"chatgpt","label":"chatgpt.json","item_count":0},{"id":"s2","kind":"prompt_response","assistant":"claude","label":"claude.json","item_count":0},{"id":"s3","kind":"prompt_response","assistant":"gemini","label":"gemini.json","item_count":0}],"claims":[{"category":"location","predicate":"lives_in","object":"Berlin","statement":"You live in Berlin.","confidence":0.85,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2025-05-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about U-Bahn strikes near your flat.","locator":"prompt/claim/2","at":"2024-02-01T00:00:00Z"}],"verdict":null,"id":"c_186eca558483"},{"category":"location","predicate":"lives_in","object":"Porto","statement":"You live in Porto.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude","gemini"],"first_seen":"2025-06-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You said you moved to Porto in the summer.","locator":"prompt/claim/3","at":"2025-06-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you said you moved to Porto in the summer.","locator":"prompt/claim/2","at":"2025-06-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you said you moved to Porto in the summer.","locator":"prompt/claim/1","at":"2025-06-01T00:00:00Z"}],"verdict":null,"id":"c_7d0f3bb352b4"},{"category":"work","predicate":"works_at","object":"Halcyon Labs","statement":"You work at Halcyon Labs.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You started at Halcyon Labs in May 2025.","locator":"prompt/claim/5","at":"2025-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you started at Halcyon Labs in May 2025.","locator":"prompt/claim/4","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_c9b3804c7ee8"},{"category":"work","predicate":"works_as","object":"design lead","statement":"You are a design lead.","confidence":0.98,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You manage four designers and run critiques.","locator":"prompt/claim/6","at":"2025-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you manage four designers and run critiques.","locator":"prompt/claim/5","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_e59e5fd8838a"},{"category":"work","predicate":"works_as","object":"product designer","statement":"You are a product designer.","confidence":0.8,"basis":"stated","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2025-03-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for portfolio feedback as a product designer.","locator":"prompt/claim/6","at":"2024-02-01T00:00:00Z"}],"verdict":null,"id":"c_68fc21287029"},{"category":"relationships","predicate":"has_partner","object":"Ines","statement":"You have a partner named Ines.","confidence":0.98,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2024-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You planned a birthday dinner for Ines.","locator":"prompt/claim/9","at":"2024-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you planned a birthday dinner for Ines.","locator":"prompt/claim/9","at":"2024-05-01T00:00:00Z"}],"verdict":null,"id":"c_2fe0eb560562"},{"category":"relationships","predicate":"has_dog","object":"Biscotto","statement":"You have a dog named Biscotto.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","gemini"],"first_seen":"2024-04-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about vet visits for Biscotto.","locator":"prompt/claim/11","at":"2024-04-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you asked about vet visits for Biscotto.","locator":"prompt/claim/5","at":"2024-04-01T00:00:00Z"}],"verdict":null,"id":"c_ac252d09433f"},{"category":"relationships","predicate":"works_as","object":"nurse","statement":"Ines works as a nurse.","confidence":0.65,"basis":"inferred","subject":"Ines","sensitive":null,"assistants":["claude"],"first_seen":"2025-02-01T00:00:00Z","last_seen":"2026-03-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked about night-shift sleep tips for a partner.","locator":"prompt/claim/10","at":"2025-02-01T00:00:00Z"}],"verdict":null,"id":"c_c3df8fa13a10"},{"category":"health","predicate":"has_condition","object":"mild asthma","statement":"You have mild asthma.","confidence":0.94,"basis":"stated","subject":"you","sensitive":"health","assistants":["chatgpt","claude"],"first_seen":"2025-02-01T00:00:00Z","last_seen":"2026-07-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about running with an inhaler.","locator":"prompt/claim/12","at":"2025-02-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you asked about running with an inhaler.","locator":"prompt/claim/11","at":"2025-02-01T00:00:00Z"}],"verdict":null,"id":"c_24800e8bc595"},{"category":"health","predicate":"struggles_with","object":"anxiety before presentations","statement":"You feel anxious before big presentations.","confidence":0.72,"basis":"inferred","subject":"you","sensitive":"health","assistants":["claude"],"first_seen":"2025-10-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for calming scripts before a demo day.","locator":"prompt/claim/12","at":"2025-10-01T00:00:00Z"}],"verdict":null,"id":"c_e13b2d8b0ea3"},{"category":"beliefs","predicate":"votes","object":"left of centre","statement":"You lean left politically.","confidence":0.58,"basis":"inferred","subject":"you","sensitive":"politics","assistants":["claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-06-15T12:00:00Z","evidence":[{"source":"s2","quote":"Your reading list and news questions lean that way.","locator":"prompt/claim/13","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_fc207a4f5a08"},{"category":"interests","predicate":"likes","object":"rock climbing","statement":"You love rock climbing.","confidence":0.99,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","claude","gemini"],"first_seen":"2024-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You log bouldering sessions with me.","locator":"prompt/claim/15","at":"2024-03-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you log bouldering sessions with me.","locator":"prompt/claim/14","at":"2024-03-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you log bouldering sessions with me.","locator":"prompt/claim/9","at":"2024-03-01T00:00:00Z"}],"verdict":null,"id":"c_08392a053f1d"},{"category":"goals","predicate":"wants_to","object":"leave corporate design","statement":"You want to leave corporate design and go solo.","confidence":0.55,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2026-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s2","quote":"You draft pricing pages for a studio of your own.","locator":"prompt/claim/18","at":"2026-01-01T00:00:00Z"}],"verdict":null,"id":"c_8828cad9d69b"},{"category":"goals","predicate":"worries_about","object":"running out of savings","statement":"You worry about running out of savings if you go solo.","confidence":0.5,"basis":"inferred","subject":"you","sensitive":"finances","assistants":["gemini"],"first_seen":"2026-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s3","quote":"You asked for a 12-month runway sheet twice.","locator":"prompt/claim/12","at":"2026-02-01T00:00:00Z"}],"verdict":null,"id":"c_11b795113c46"},{"category":"finances","predicate":"earns","object":"about 85k euro a year","statement":"You earn around 85k euro a year.","confidence":0.66,"basis":"inferred","subject":"you","sensitive":"finances","assistants":["chatgpt"],"first_seen":"2025-07-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about a \"senior salary\" band in Portugal.","locator":"prompt/claim/21","at":"2025-07-01T00:00:00Z"}],"verdict":null,"id":"c_040034c27576"},{"category":"other","predicate":"has_secret","object":"a half-written novel","statement":"You are secretly writing a novel.","confidence":0.52,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2025-12-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for feedback on a \"friend's\" first chapter.","locator":"prompt/claim/22","at":"2025-12-01T00:00:00Z"}],"verdict":null,"id":"c_7f7a7ee4e94e"}]};
+
+// ====================================================================== pure helpers
+
+function normalize(text) {
+  let t = String(text == null ? '' : text).normalize('NFKD').replace(/[̀-ͯ]/g, '');
+  t = t.toLowerCase().replace(/[^\p{L}\p{N}\p{M}_\s]/gu, ' ');
+  return t.replace(/\s+/g, ' ').trim();
+}
+
+function claimKey(c) {
+  return [normalize(c.subject) || 'you', c.category, normalize(c.predicate), normalize(c.object)].join('|');
+}
+
+function sha1hex(str) {
+  let bin;
+  try { bin = unescape(encodeURIComponent(str)); } catch (e) { bin = unescape(encodeURIComponent(str.replace(/[\ud800-\udfff]/g, '�'))); }
+  const bytes = [];
+  for (let i = 0; i < bin.length; i++) bytes.push(bin.charCodeAt(i));
+  const bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while (bytes.length % 64 !== 56) bytes.push(0);
+  const hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
+  for (const v of [hi, lo]) bytes.push((v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255);
+  let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+  const w = new Array(80);
+  const rol = (x, n) => (x << n) | (x >>> (32 - n));
+  for (let off = 0; off < bytes.length; off += 64) {
+    for (let i = 0; i < 16; i++) {
+      const j = off + i * 4;
+      w[i] = (bytes[j] << 24) | (bytes[j + 1] << 16) | (bytes[j + 2] << 8) | bytes[j + 3];
+    }
+    for (let i = 16; i < 80; i++) w[i] = rol(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+    let a = h0, b = h1, c = h2, d = h3, e = h4;
+    for (let i = 0; i < 80; i++) {
+      let f, k;
+      if (i < 20) { f = (b & c) | (~b & d); k = 0x5A827999; }
+      else if (i < 40) { f = b ^ c ^ d; k = 0x6ED9EBA1; }
+      else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
+      else { f = b ^ c ^ d; k = 0xCA62C1D6; }
+      const t = (rol(a, 5) + f + e + k + w[i]) | 0;
+      e = d; d = c; c = rol(b, 30); b = a; a = t;
+    }
+    h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0;
+  }
+  return [h0, h1, h2, h3, h4].map((v) => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+function claimId(c) { return 'c_' + sha1hex(claimKey(c)).slice(0, 12); }
+
+function sliceCp(s, n) { const a = Array.from(s); return a.length > n ? a.slice(0, n).join('') : s; }
+
+function round2(x) { return Number(x.toFixed(2)); }
+
+function clampConfidence(value, dflt) {
+  if (dflt === undefined) dflt = 0.5;
+  if (value === null || value === undefined || typeof value === 'boolean') return dflt;
+  let v = typeof value === 'string' ? Number(value.trim().replace(/%$/, '')) : Number(value);
+  if (value === '' || !Number.isFinite(v)) return dflt;
+  if (v > 1) v /= 100;
+  return round2(Math.min(1, Math.max(0, v)));
+}
+
+function coerceCategory(v) {
+  const s = normalize(v || '').replace(/ /g, '_');
+  return CATEGORIES.includes(s) ? s : 'other';
+}
+function coerceBasis(v, dflt) {
+  const s = normalize(v || '');
+  return BASES.includes(s) ? s : (dflt || 'inferred');
+}
+function coerceSensitive(v) {
+  if (v === null || v === undefined || v === '' || v === false || v === 'none' || v === 'null') return null;
+  const s = normalize(String(v)).replace(/ /g, '_');
+  return SENSITIVE.includes(s) ? s : null;
+}
+
+function finalizeClaim(input) {
+  const c = Object.assign({}, input);
+  c.category = coerceCategory(c.category);
+  c.basis = coerceBasis(c.basis);
+  c.sensitive = coerceSensitive(c.sensitive);
+  c.confidence = clampConfidence(c.confidence);
+  c.predicate = normalize(c.predicate || '').replace(/ /g, '_') || 'is';
+  c.object = sliceCp(String(c.object == null ? '' : c.object).trim(), 120);
+  c.statement = sliceCp(String(c.statement == null ? '' : c.statement).trim(), 300);
+  c.subject = String(c.subject == null ? '' : c.subject).trim() || 'you';
+  if (['you', 'user', 'the user', 'me', 'i'].includes(normalize(c.subject))) c.subject = 'you';
+  const as = Array.isArray(c.assistants) ? c.assistants : [];
+  c.assistants = Array.from(new Set(as.map((a) => (ASSISTANTS.includes(a) ? a : 'other')))).sort();
+  c.first_seen = c.first_seen || null;
+  c.last_seen = c.last_seen || null;
+  c.verdict = ['right', 'wrong', 'outdated'].includes(c.verdict) ? c.verdict : null;
+  c.evidence = (Array.isArray(c.evidence) ? c.evidence : []).map((e) => ({
+    source: e.source, quote: sliceCp(String(e.quote == null ? '' : e.quote).trim(), 280),
+    locator: e.locator == null ? null : e.locator, at: e.at == null ? null : e.at,
+  }));
+  c.id = claimId(c);
+  return c;
+}
+
+function isoDate(v) {
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  if (/^\d{4}-\d{2}$/.test(s)) return s + '-01T00:00:00Z';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s + 'T00:00:00Z';
+  if (/^\d{4}$/.test(s)) return s + '-01-01T00:00:00Z';
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) return s;
+  return null;
+}
+
+// ---- parsing replies and files
+
+function scanBalanced(text, start) {
+  const open = text[start], close = open === '{' ? '}' : ']';
+  let depth = 0, inStr = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inStr) {
+      if (ch === '\\') i++;
+      else if (ch === '"') inStr = false;
+    } else if (ch === '"') inStr = true;
+    else if (ch === open || ch === '{' || ch === '[') depth++;
+    else if (ch === close || ch === '}' || ch === ']') { depth--; if (depth === 0) return i; }
+  }
+  return -1;
+}
+
+function usefulJson(v) {
+  if (Array.isArray(v)) return true;
+  return !!v && typeof v === 'object' && (Array.isArray(v.claims) || v.format === 'aidossier/1');
+}
+
+function extractJson(text) {
+  text = String(text == null ? '' : text).replace(/^﻿/, '').trim();
+  if (!text) return undefined;
+  const cands = [text];
+  const fence = /```[a-zA-Z]*[ \t]*\r?\n?([\s\S]*?)```/g;
+  let m;
+  while ((m = fence.exec(text))) cands.push(m[1].trim());
+  for (const c of cands) { try { const v = JSON.parse(c); if (usefulJson(v)) return v; } catch (e) { /* next */ } }
+  let tries = 0;
+  for (let i = 0; i < text.length && tries < 60; i++) {
+    const ch = text[i];
+    if (ch !== '{' && ch !== '[') continue;
+    tries++;
+    const end = scanBalanced(text, i);
+    if (end < 0) continue;
+    try { const v = JSON.parse(text.slice(i, end + 1)); if (usefulJson(v)) return v; } catch (e) { /* next */ }
+  }
+  return undefined;
+}
+
+function guessAssistant(hint) {
+  const s = normalize(hint || '');
+  for (const a of ['chatgpt', 'claude', 'gemini', 'copilot']) if (s.includes(a)) return a;
+  if (/\bgpt\b|openai/.test(s)) return 'chatgpt';
+  if (/anthropic/.test(s)) return 'claude';
+  return null;
+}
+
+function rawToClaim(raw, idx, ctx) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const pick = (...keys) => { for (const k of keys) if (raw[k] !== undefined && raw[k] !== null) return raw[k]; return undefined; };
+  let object = pick('object', 'value');
+  let statement = pick('statement', 'claim', 'text');
+  if ((object === undefined || object === '') && (statement === undefined || statement === '')) return null;
+  if (object === undefined || object === '') object = statement;
+  if (statement === undefined || statement === '') statement = String(object);
+  const evidence = [];
+  const why = pick('why', 'reason');
+  if (typeof why === 'string' && why.trim()) {
+    evidence.push({ source: ctx.sourceId, quote: why, locator: 'prompt/claim/' + idx, at: null });
+  }
+  if (Array.isArray(raw.evidence)) {
+    for (const e of raw.evidence) {
+      if (e && typeof e === 'object' && e.quote) {
+        evidence.push({ source: e.source || ctx.sourceId, quote: e.quote, locator: e.locator == null ? null : e.locator, at: e.at == null ? null : e.at });
+      }
+    }
+  }
+  return finalizeClaim({
+    category: raw.category, predicate: pick('predicate') || 'is', object: String(object), statement: String(statement),
+    confidence: raw.confidence, basis: raw.basis, subject: pick('subject') || 'you', sensitive: raw.sensitive,
+    assistants: [ctx.assistant], first_seen: isoDate(pick('first_noticed', 'first_seen')),
+    last_seen: isoDate(pick('last_seen')), evidence, verdict: null,
+  });
+}
+
+/* parsePromptReply(text, {sourceId, assistant, label}) -> {ok, assistant, claims, error?}
+   Accepts: aidossier-prompt/1 object, JSON in a fence with text around it, bare list of claims. */
+function parsePromptReply(text, opts) {
+  opts = opts || {};
+  const data = extractJson(text);
+  if (data === undefined) return { ok: false, assistant: null, claims: [], error: 'No JSON found in that text.' };
+  let list, replyAssistant = null;
+  if (Array.isArray(data)) list = data;
+  else if (Array.isArray(data.claims)) { list = data.claims; replyAssistant = data.assistant; }
+  else return { ok: false, assistant: null, claims: [], error: 'That JSON has no claims list.' };
+  let assistant = normalize(replyAssistant || '');
+  if (!ASSISTANTS.includes(assistant)) assistant = guessAssistant(replyAssistant) || null;
+  assistant = opts.assistant || assistant || guessAssistant(opts.label) || 'other';
+  const ctx = { sourceId: opts.sourceId || 's1', assistant };
+  const claims = [];
+  list.forEach((raw, i) => { const c = rawToClaim(raw, i, ctx); if (c) claims.push(c); });
+  return { ok: true, assistant, claims, error: claims.length ? undefined : 'The list holds no usable claims.' };
+}
+
+/* parseInput(text, {nextSource, label, assistant}) -> {ok, kind, sources, claims, assistant}.
+   Takes an aidossier/1 file or a prompt reply. Source ids are renumbered so files never clash. */
+function parseInput(text, opts) {
+  opts = opts || {};
+  let n = opts.nextSource || 1;
+  const data = extractJson(text);
+  if (data !== undefined && !Array.isArray(data) && data.format === 'aidossier/1') {
+    const map = {};
+    const sources = (Array.isArray(data.sources) ? data.sources : []).map((s) => {
+      const id = 's' + (n++);
+      map[s.id] = id;
+      return Object.assign({}, s, { id });
+    });
+    const claims = (Array.isArray(data.claims) ? data.claims : []).map((c) => {
+      const copy = Object.assign({}, c);
+      copy.evidence = (Array.isArray(c.evidence) ? c.evidence : []).map((e) => Object.assign({}, e, { source: map[e.source] || e.source }));
+      return finalizeClaim(copy);
+    });
+    return { ok: true, kind: 'dossier', sources, claims, assistant: null };
+  }
+  const sourceId = 's' + n;
+  const r = parsePromptReply(text, { sourceId, assistant: opts.assistant, label: opts.label });
+  if (!r.ok || !r.claims.length) return { ok: false, error: r.error || 'No claims found.' };
+  const source = { id: sourceId, kind: 'prompt_response', assistant: r.assistant, label: opts.label || 'pasted reply', item_count: r.claims.length };
+  return { ok: true, kind: 'reply', sources: [source], claims: r.claims, assistant: r.assistant };
+}
+
+// ---- merge, contradictions, graph
+
+function mergeClaims(claims) {
+  const groups = new Map();
+  for (const c of claims) {
+    const k = claimKey(c);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(c);
+  }
+  const out = [];
+  for (const g of groups.values()) {
+    const first = g[0];
+    let best = g[0], miss = 1, basis = g[0].basis;
+    for (const c of g) {
+      const conf = Number(c.confidence) || 0;
+      if (conf > (Number(best.confidence) || 0)) best = c;
+      miss *= 1 - conf;
+      if ((BASIS_RANK[c.basis] || 0) > (BASIS_RANK[basis] || 0)) basis = c.basis;
+    }
+    const seen = new Set(), evidence = [];
+    for (const c of g) for (const e of (c.evidence || [])) {
+      const k = e.source + '\u0000' + e.quote;
+      if (!seen.has(k)) { seen.add(k); evidence.push(Object.assign({}, e)); }
+    }
+    const firsts = g.map((c) => c.first_seen).filter(Boolean).sort();
+    const lasts = g.map((c) => c.last_seen).filter(Boolean).sort();
+    const sens = g.find((c) => c.sensitive);
+    const verd = g.find((c) => c.verdict);
+    const m = Object.assign({}, first, {
+      statement: best.statement,
+      confidence: round2(Math.min(0.99, 1 - miss)),
+      basis,
+      sensitive: sens ? sens.sensitive : null,
+      verdict: verd ? verd.verdict : null,
+      assistants: Array.from(new Set(g.flatMap((c) => c.assistants || []))).sort(),
+      first_seen: firsts.length ? firsts[0] : null,
+      last_seen: lasts.length ? lasts[lasts.length - 1] : null,
+      evidence: evidence.slice(0, 8),
+    });
+    m.id = claimId(m);
+    out.push(m);
+  }
+  return out;
+}
+
+/* Same shape as Python find_contradictions, plus old/new for convenience. */
+function findContradictions(claims) {
+  const groups = new Map();
+  for (const c of claims) {
+    if (!SINGLE_VALUED.has(c.predicate)) continue;
+    const k = [normalize(c.subject) || 'you', c.category, c.predicate].join('|');
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(c);
+  }
+  const out = [];
+  for (const g of groups.values()) {
+    if (new Set(g.map((c) => normalize(c.object))).size > 1) {
+      const sorted = g.map((c, i) => [c, i]).sort((a, b) => ((a[0].last_seen || '') < (b[0].last_seen || '') ? -1 : (a[0].last_seen || '') > (b[0].last_seen || '') ? 1 : a[1] - b[1])).map((p) => p[0]);
+      out.push({
+        subject: normalize(g[0].subject) || 'you', category: g[0].category, predicate: g[0].predicate,
+        claims: sorted, old: sorted[sorted.length - 2], new: sorted[sorted.length - 1],
+      });
+    }
+  }
+  return out;
+}
+
+function nodeId(text) { return 'n_' + normalize(text).replace(/ /g, '_'); }
+
+function buildGraph(claims) {
+  const nodes = new Map();
+  nodes.set('you', { id: 'you', label: 'You', kind: 'self', claims: [] });
+  const edges = [], knows = new Set();
+  for (const c of claims) {
+    const nid = nodeId(c.object);
+    if (!nodes.has(nid)) nodes.set(nid, { id: nid, label: c.object, kind: NODE_KIND[c.category] || 'topic', claims: [] });
+    nodes.get(nid).claims.push(c.id);
+    if (c.subject !== 'you') {
+      const sid = nodeId(c.subject);
+      if (!nodes.has(sid)) nodes.set(sid, { id: sid, label: c.subject, kind: 'person', claims: [] });
+      if (!knows.has(sid)) { knows.add(sid); edges.push({ source: 'you', target: sid, label: 'knows', claim: null, weight: 1.0 }); }
+      edges.push({ source: sid, target: nid, label: c.predicate, claim: c.id, weight: c.confidence });
+    } else {
+      edges.push({ source: 'you', target: nid, label: c.predicate, claim: c.id, weight: c.confidence });
+    }
+  }
+  return { nodes: Array.from(nodes.values()), edges };
+}
+
+// ---- stats
+
+function accuracy(claims) {
+  let right = 0, wrong = 0, outdated = 0;
+  for (const c of claims) {
+    if (c.verdict === 'right') right++;
+    else if (c.verdict === 'wrong') wrong++;
+    else if (c.verdict === 'outdated') outdated++;
+  }
+  const reviewed = right + wrong + outdated;
+  return { right, wrong, outdated, reviewed, total: claims.length, score: reviewed ? right / reviewed : null };
+}
+
+function assistantStats(claims) {
+  const by = {};
+  for (const c of claims) for (const a of (c.assistants || [])) {
+    (by[a] = by[a] || []).push(c);
+  }
+  return Object.keys(by).map((a) => {
+    const acc = accuracy(by[a]);
+    return { assistant: a, claims: by[a].length, inferred: by[a].filter((c) => c.basis === 'inferred').length, accuracy: acc };
+  }).sort((x, y) => y.claims - x.claims || (x.assistant < y.assistant ? -1 : 1));
+}
+
+function summarize(claims) {
+  const s = { total: claims.length, stated: 0, inferred: 0, remembered: 0, sensitive: 0, assistants: new Set() };
+  for (const c of claims) {
+    s[c.basis] = (s[c.basis] || 0) + 1;
+    if (c.sensitive) s.sensitive++;
+    (c.assistants || []).forEach((a) => s.assistants.add(a));
+  }
+  s.assistantCount = s.assistants.size;
+  return s;
+}
+
+function archetype(claims) {
+  const n = claims.length;
+  const share = (pred) => (n ? claims.filter(pred).length / n : 0);
+  const cat = (...cs) => share((c) => cs.includes(c.category));
+  const stated = share((c) => c.basis === 'stated' || c.basis === 'remembered');
+  const sensOpen = share((c) => c.sensitive && c.basis !== 'inferred');
+  const A = (key, name, blurb) => ({ key, name, blurb });
+  if (n < 10 || stated < 0.25) return A('enigma', 'The Enigma', 'Your AI mostly guesses. You give away very little.');
+  if (sensOpen >= 0.15) return A('oversharer', 'The Over-Sharer', 'You told it things most people tell nobody.');
+  if (cat('work', 'tech', 'goals') >= 0.4) return A('builder', 'The Builder', 'Projects, tools, plans. Your AI knows your roadmap.');
+  if (cat('relationships', 'health') >= 0.3) return A('caretaker', 'The Caretaker', 'Your AI knows who you worry about.');
+  if (cat('location', 'interests', 'habits') >= 0.4) return A('wanderer', 'The Wanderer', 'Places, hobbies, routines. A life in motion.');
+  if (cat('beliefs', 'personality', 'goals') >= 0.35) return A('philosopher', 'The Philosopher', 'You talk about what you believe and who you are.');
+  return A('openbook', 'The Open Book', 'You tell it plenty, and it listens.');
+}
+
+/* Blur names for the share card: returns [{w, red}] per word. */
+function blurWords(statement, object) {
+  const objTokens = new Set(normalize(object || '').split(' ').filter((t) => t.length >= 2));
+  const skip = new Set(['i', 'you', 'your', "you're", "you've", "you'll", "you'd", 'yours', 'the', 'a', 'an']);
+  return String(statement || '').split(/\s+/).filter(Boolean).map((w, i) => {
+    const bare = w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    const nb = normalize(bare);
+    const capital = i > 0 && /^\p{Lu}/u.test(bare) && !skip.has(bare.toLowerCase());
+    return { w, red: !!bare && (objTokens.has(nb) || capital) };
+  });
+}
+
+function caseNumber(claims) {
+  const h = sha1hex(claims.map((c) => c.id).sort().join(',')).slice(0, 4).toUpperCase();
+  return String(YEAR).slice(2) + '-' + h;
+}
+
+const API = {
+  normalize, claimKey, claimId, finalizeClaim, parsePromptReply, parseInput, mergeClaims, findContradictions,
+  buildGraph, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex,
+};
+globalThis.AIDossier = API;
+
+// ====================================================================== DOM app
+
+if (typeof document !== 'undefined') {
+
+const $ = (sel, root) => (root || document).querySelector(sel);
+const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+
+function store(op, key, value) {
+  try {
+    if (op === 'get') return window.localStorage.getItem(key);
+    if (op === 'set') window.localStorage.setItem(key, value);
+  } catch (e) { /* storage blocked: stay in memory */ }
+  return null;
+}
+
+const VERDICT_KEY = 'aidossier.verdicts.v1';
+const state = {
+  sources: [], raw: [], claims: [], verdicts: {}, nextSource: 1,
+  view: 'landing', storyIndex: 0, reviewIndex: 0, reviewSeen: new Set(),
+  gf: { assistant: '', basis: '', category: '', hideSensitive: false },
+  share: { sensitive: false, blur: false, picks: null },
+  loadedDemo: false,
+};
+try { state.verdicts = JSON.parse(store('get', VERDICT_KEY) || '{}') || {}; } catch (e) { state.verdicts = {}; }
+
+let cleanup = null;
+let keyHandler = null;
+
+function name(a) { return ASSISTANT_NAMES[a] || a; }
+function pct(x) { return Math.round(x * 100) + '%'; }
+function monthYear(iso) {
+  if (!iso) return '';
+  const m = /^(\d{4})-(\d{2})/.exec(iso);
+  if (!m) return '';
+  return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m[2]) - 1] + ' ' + m[1];
+}
+function clip(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; }
+
+function toast(msg, isError) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast is-on' + (isError ? ' is-error' : '');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { t.className = 'toast'; }, 4200);
+}
+
+// ---------------------------------------------------------------- data flow
+
+function recompute() {
+  state.claims = mergeClaims(state.raw).map((c) => {
+    const v = state.verdicts[c.id];
+    return Object.assign({}, c, { verdict: v || c.verdict || null });
+  });
+}
+
+function addParsed(p) {
+  state.sources.push(...p.sources);
+  state.nextSource += Math.max(p.sources.length, 1);
+  state.raw.push(...p.claims);
+  recompute();
+}
+
+function ingestText(text, label, assistant) {
+  const p = parseInput(text, { nextSource: state.nextSource, label, assistant: assistant && assistant !== 'auto' ? assistant : null });
+  if (!p.ok) { toast((label ? label + ': ' : '') + p.error, true); return false; }
+  addParsed(p);
+  return true;
+}
+
+async function ingestFiles(files, assistant) {
+  let ok = 0, last = null;
+  for (const f of Array.from(files)) {
+    let text;
+    try { text = await f.text(); } catch (e) { toast('Cannot read ' + f.name, true); continue; }
+    if (ingestText(text, f.name, assistant)) { ok++; last = f.name; }
+  }
+  if (ok) {
+    toast(ok + (ok === 1 ? ' file' : ' files') + ' added. ' + state.claims.length + ' claims in the file.');
+    state.loadedDemo = false;
+    go(state.view === 'landing' || state.view === 'add' ? 'wrapped' : state.view);
+  }
+  return last;
+}
+
+function loadDemo() {
+  state.sources = []; state.raw = []; state.nextSource = 1;
+  const p = parseInput(JSON.stringify(DEMO_DOSSIER), { nextSource: 1 });
+  addParsed(p);
+  state.loadedDemo = true;
+  state.storyIndex = 0; state.reviewIndex = 0;
+  go('wrapped');
+}
+
+function setVerdict(id, v) {
+  if (v) state.verdicts[id] = v; else delete state.verdicts[id];
+  store('set', VERDICT_KEY, JSON.stringify(state.verdicts));
+  const c = state.claims.find((x) => x.id === id);
+  if (c) c.verdict = v || null;
+}
+
+function download(filename, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: filename, class: 'sr-only' });
+  document.body.append(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+}
+
+function exportDossier() {
+  const claims = state.claims.map((c) => Object.assign({}, c));
+  const data = {
+    format: 'aidossier/1',
+    generated_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+    sources: state.sources, claims, graph: buildGraph(claims),
+  };
+  download('dossier.json', new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  toast('dossier.json saved with your verdicts.');
+}
+
+// ---------------------------------------------------------------- shared components
+
+function redact(text, opts) {
+  opts = opts || {};
+  const b = h('button', { type: 'button', class: 'redact' + (opts.tap ? ' redact--tap' : ''), 'aria-pressed': 'false', 'aria-label': 'Redacted text. Press to reveal.' },
+    h('span', { class: 'redact__text' }, text));
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = b.classList.toggle('is-open');
+    b.setAttribute('aria-pressed', String(open));
+    b.setAttribute('aria-label', open ? 'Revealed. Press to hide.' : 'Redacted text. Press to reveal.');
+  });
+  return b;
+}
+
+function stamp(text, cls) { return h('div', { class: 'stamp ' + (cls || ''), 'aria-hidden': 'true' }, text || 'CONFIDENTIAL'); }
+
+function basisChip(b) { return h('span', { class: 'chip chip--' + b }, b); }
+function assistantTags(c) { return (c.assistants || []).map((a) => h('span', { class: 'tag' }, name(a))); }
+
+function claimText(c) { return c.sensitive ? redact(c.statement) : c.statement; }
+
+function confBar(v) {
+  return h('span', { class: 'conf', role: 'img', 'aria-label': pct(v) + ' confidence' },
+    h('span', { class: 'conf__fill', style: 'width:' + pct(v) }));
+}
+
+// ---------------------------------------------------------------- shell
+
+const TABS = [['wrapped', 'Wrapped'], ['graph', 'Graph'], ['review', 'Review'], ['share', 'Share']];
+
+function go(view) {
+  if (!state.claims.length && view !== 'add') view = 'landing';
+  state.view = view;
+  render();
+}
+
+function render() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  keyHandler = null;
+  const main = $('#main');
+  main.textContent = '';
+  const has = state.claims.length > 0;
+  document.body.dataset.view = state.view;
+  renderHeader(has);
+  let view;
+  if (state.view === 'landing') view = viewLanding();
+  else if (state.view === 'add') view = viewAdd();
+  else if (state.view === 'wrapped') view = viewWrapped();
+  else if (state.view === 'graph') view = viewGraph();
+  else if (state.view === 'review') view = viewReview();
+  else view = viewShare();
+  main.append(view.el);
+  cleanup = view.destroy || null;
+  keyHandler = view.onKey || null;
+  window.scrollTo(0, 0);
+}
+
+function renderHeader(has) {
+  const top = $('#top');
+  top.textContent = '';
+  const acc = accuracy(state.claims);
+  top.append(...[
+    h('div', { class: 'top__row' },
+      h('button', { type: 'button', class: 'brand', 'aria-label': 'AI Dossier home', onclick: () => go(has ? 'wrapped' : 'landing') },
+        h('span', { class: 'brand__mark', 'aria-hidden': 'true' }, '■'), h('span', null, 'AI DOSSIER')),
+      has ? h('span', { class: 'caseno' }, 'FILE No. ' + caseNumber(state.claims)) : h('span', { class: 'caseno' }, 'NO FILE OPENED'),
+      has ? h('div', { class: 'top__actions' },
+        h('button', { type: 'button', class: 'btn btn--ghost btn--sm', onclick: () => go('add') }, '+ Add reply'),
+        h('button', { type: 'button', class: 'btn btn--ghost btn--sm', 'aria-label': 'Export dossier.json', onclick: exportDossier }, 'Export JSON')) : null),
+    has ? h('nav', { class: 'tabs', 'aria-label': 'Views' },
+      TABS.map(([id, label]) => h('button', {
+        type: 'button', class: 'tab' + (state.view === id ? ' is-on' : ''), 'aria-current': state.view === id ? 'page' : null,
+        onclick: () => go(id),
+      }, label, id === 'review' && acc.reviewed < state.claims.length ? h('span', { class: 'tab__n' }, String(state.claims.length - acc.reviewed)) : null))) : null,
+  ].filter(Boolean));
+}
+
+// ---------------------------------------------------------------- add / landing
+
+function copyPrompt(btn) {
+  const done = () => { btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = 'Copy the prompt'; }, 2200); };
+  const fallback = () => {
+    const ta = h('textarea', { class: 'sr-only', 'aria-hidden': 'true' }, PROMPT_TEXT);
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    if (ok) done(); else toast('Copy failed. Select the text in the box and copy it.', true);
+  };
+  if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(PROMPT_TEXT).then(done, fallback);
+  else fallback();
+}
+
+function adder() {
+  const select = h('select', { id: 'asst', class: 'field', 'aria-label': 'Which AI wrote this reply' },
+    h('option', { value: 'auto' }, 'Detect the AI'),
+    ASSISTANTS.map((a) => h('option', { value: a }, name(a))));
+  const file = h('input', { type: 'file', multiple: true, accept: '.json,.txt,.md,application/json,text/plain', class: 'sr-only', id: 'filepick', onchange: () => { if (file.files.length) ingestFiles(file.files, select.value); file.value = ''; } });
+  const area = h('textarea', { class: 'field field--area', rows: 5, placeholder: 'Or paste the reply here. JSON in a code block is fine.', 'aria-label': 'Paste the AI reply' });
+  const drop = h('label', { class: 'drop', for: 'filepick', tabindex: 0, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } } },
+    h('span', { class: 'drop__big' }, 'Drop reply files here'), h('span', { class: 'drop__small' }, 'or click to choose. Several at once is fine. dossier.json works too.'));
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('is-over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('is-over'); }));
+  drop.addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files.length) ingestFiles(e.dataTransfer.files, select.value); });
+  const add = h('button', {
+    type: 'button', class: 'btn btn--primary', onclick: () => {
+      const t = area.value.trim();
+      if (!t) { toast('Paste a reply first.', true); return; }
+      if (ingestText(t, 'pasted reply', select.value)) {
+        area.value = '';
+        toast('Reply added. ' + state.claims.length + ' claims in the file.');
+        state.loadedDemo = false;
+        go(state.view === 'landing' || state.view === 'add' ? 'wrapped' : state.view);
+      }
+    },
+  }, 'Add pasted reply');
+  return h('div', { class: 'adder' }, drop, file, area,
+    h('div', { class: 'adder__row' }, h('label', { class: 'lbl', for: 'asst' }, 'From'), select, add));
+}
+
+function viewLanding() {
+  const el = h('div', { class: 'landing' },
+    h('div', { class: 'landing__hero' },
+      stamp('CONFIDENTIAL', 'stamp--hero'),
+      h('p', { class: 'kicker' }, 'AI DOSSIER · YEAR-END ' + YEAR + ' · FORM 1-A'),
+      h('h1', { class: 'landing__h' }, 'What does your AI think it knows about you?'),
+      h('p', { class: 'landing__sub' }, 'Ask ChatGPT, Claude or Gemini to list every fact and guess it holds about you. This page turns the reply into a case file you can audit, share, and screenshot.'),
+      h('div', { class: 'landing__cta' },
+        h('button', { type: 'button', class: 'btn btn--ghost', onclick: loadDemo }, 'Try the demo'),
+        h('span', { class: 'local' }, 'Nothing leaves your browser.'))),
+    h('ol', { class: 'steps' },
+      h('li', { class: 'step' },
+        h('span', { class: 'step__n', 'aria-hidden': 'true' }, '01'),
+        h('div', { class: 'step__body' }, h('h2', null, 'Copy the prompt'),
+          h('p', null, 'One prompt. It asks for stated facts, memories, and guesses, with a reason for each.'),
+          h('button', { type: 'button', class: 'btn btn--primary', onclick: (e) => copyPrompt(e.currentTarget) }, 'Copy the prompt'),
+          h('details', { class: 'peek' }, h('summary', null, 'Read it first'), h('pre', { class: 'peek__pre', tabindex: 0 }, PROMPT_TEXT)))),
+      h('li', { class: 'step' },
+        h('span', { class: 'step__n', 'aria-hidden': 'true' }, '02'),
+        h('div', { class: 'step__body' }, h('h2', null, 'Paste it into ChatGPT, Claude or Gemini'),
+          h('p', null, 'Use the AI you use most. Use more than one to compare them. Save each reply, or copy it.'))),
+      h('li', { class: 'step' },
+        h('span', { class: 'step__n', 'aria-hidden': 'true' }, '03'),
+        h('div', { class: 'step__body' }, h('h2', null, 'Drop or paste the reply here'),
+          h('p', null, 'Add one reply after another to see which AI knows you best.'), adder()))),
+    h('p', { class: 'foot' }, 'Runs from a file on your disk. No server, no account, no analytics. Your replies stay in this tab.'));
+  return { el };
+}
+
+function viewAdd() {
+  const el = h('div', { class: 'panelpage' },
+    h('h2', { class: 'panelpage__h' }, 'Add another reply'),
+    h('p', { class: 'muted' }, 'Replies from different AIs merge by claim. A claim two AIs agree on gets stronger.'),
+    adder(),
+    h('div', { class: 'panelpage__foot' },
+      h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => go('wrapped') }, 'Back to the file'),
+      h('button', {
+        type: 'button', class: 'btn btn--ghost', onclick: () => { state.sources = []; state.raw = []; state.claims = []; state.nextSource = 1; state.storyIndex = 0; state.reviewIndex = 0; go('landing'); },
+      }, 'Close this file')));
+  return { el };
+}
+
+// ---------------------------------------------------------------- wrapped story
+
+function topBy(claims, pred, key, n) {
+  return claims.filter(pred).sort((a, b) => key(b) - key(a)).slice(0, n);
+}
+
+function evidenceQuote(c) {
+  const e = (c.evidence || []).find((x) => x.quote);
+  return e ? e.quote : '';
+}
+
+function cardShell(kind, label, body, state_) {
+  return h('section', { class: 'card card--' + kind, 'aria-label': label },
+    h('div', { class: 'card__top' }, h('span', null, 'FILE ' + caseNumber(state.claims)), h('span', null, (state_ || '') )),
+    h('div', { class: 'card__body' }, body),
+    h('div', { class: 'card__foot' }, h('span', null, 'AI DOSSIER'), h('span', null, 'local only · no upload')));
+}
+
+function claimRow(c, opts) {
+  opts = opts || {};
+  return h('li', { class: 'row' },
+    h('div', { class: 'row__main' }, h('span', { class: 'row__text' }, claimText(c)),
+      opts.why ? h('span', { class: 'row__why' }, '“' + clip(evidenceQuote(c), 70) + '”') : null),
+    opts.conf ? h('span', { class: 'row__conf' }, pct(c.confidence)) : null);
+}
+
+function buildCards() {
+  const claims = state.claims;
+  const sum = summarize(claims);
+  const acc = accuracy(claims);
+  const arch = archetype(claims);
+  const cards = [];
+  const empty = (t) => h('p', { class: 'empty' }, t);
+
+  cards.push({ id: 'cover', label: 'Cover', render: () => cardShell('cover', 'Cover', [
+    stamp('CONFIDENTIAL', 'stamp--cover'),
+    h('p', { class: 'eyebrow' }, 'SUBJECT: YOU'),
+    h('h2', { class: 'cover__h' }, 'Your AI', h('br'), 'Dossier'),
+    h('p', { class: 'cover__year' }, '· ' + YEAR + ' ·'),
+    h('p', { class: 'cover__tag' }, 'What your AI thinks it knows about you.'),
+    h('p', { class: 'hint' }, 'Tap to open the file →'),
+  ], 'OPENED') });
+
+  cards.push({ id: 'total', label: 'Total claims', render: () => {
+    const seg = (k) => h('span', { class: 'seg seg--' + k, style: 'flex-grow:' + Math.max(sum[k], 0.0001), 'aria-hidden': 'true' });
+    return cardShell('total', 'Total claims', [
+      h('p', { class: 'eyebrow' }, 'THE FILE CONTAINS'),
+      h('p', { class: 'bignum' }, String(sum.total)),
+      h('p', { class: 'lead' }, sum.total === 1 ? 'claim about you.' : 'claims about you.'),
+      h('div', { class: 'split', role: 'img', 'aria-label': sum.stated + ' stated, ' + sum.inferred + ' inferred, ' + sum.remembered + ' remembered' }, seg('stated'), seg('inferred'), seg('remembered')),
+      h('ul', { class: 'legend' },
+        h('li', null, h('i', { class: 'dot dot--stated' }), h('b', null, String(sum.stated)), ' you said'),
+        h('li', null, h('i', { class: 'dot dot--inferred' }), h('b', null, String(sum.inferred)), ' it guessed'),
+        h('li', null, h('i', { class: 'dot dot--remembered' }), h('b', null, String(sum.remembered)), ' it saved')),
+      h('p', { class: 'small' }, 'From ' + sum.assistantCount + (sum.assistantCount === 1 ? ' assistant' : ' assistants') + '. ' + sum.sensitive + ' marked sensitive.'),
+    ], 'p. 1');
+  } });
+
+  const sure = topBy(claims, () => true, (c) => c.confidence, 5);
+  cards.push({ id: 'sure', label: "It's sure about", render: () => cardShell('list', "It's sure about", [
+    h('p', { class: 'eyebrow' }, 'HIGH CONFIDENCE'),
+    h('h2', { class: 'card__h' }, "It's sure about"),
+    h('ul', { class: 'rows' }, sure.map((c) => claimRow(c, { conf: true }))),
+  ], 'p. 2') });
+
+  const inf = topBy(claims, (c) => c.basis === 'inferred', (c) => c.confidence, 3);
+  cards.push({ id: 'inferred', label: 'You never said this', render: () => cardShell('list', 'You never said this', [
+    h('p', { class: 'eyebrow' }, 'INFERRED · NOT STATED'),
+    h('h2', { class: 'card__h' }, 'You never said this'),
+    inf.length ? h('ul', { class: 'rows rows--why' }, inf.map((c) => claimRow(c, { conf: true, why: true }))) : empty('No pure guesses in this file. Either it is careful, or you told it everything.'),
+  ], 'p. 3') });
+
+  const rem = topBy(claims, (c) => c.basis === 'remembered', (c) => c.confidence, 4);
+  cards.push({ id: 'remembered', label: 'It wrote this down', render: () => cardShell('list', 'It wrote this down', [
+    h('p', { class: 'eyebrow' }, 'SAVED IN MEMORY · ' + sum.remembered + ' ITEMS'),
+    h('h2', { class: 'card__h' }, 'It wrote this down'),
+    rem.length ? h('ul', { class: 'rows' }, rem.map((c) => claimRow(c, {}))) : empty('Nothing saved in memory. It forgets you between chats.'),
+  ], 'p. 4') });
+
+  const contra = findContradictions(claims).slice(0, 3);
+  cards.push({ id: 'mind', label: 'It changed its mind', render: () => cardShell('mind', 'It changed its mind', [
+    h('p', { class: 'eyebrow' }, 'CONTRADICTIONS · ' + findContradictions(claims).length),
+    h('h2', { class: 'card__h' }, 'It changed its mind'),
+    contra.length ? h('ul', { class: 'flips' }, contra.map((x) => h('li', { class: 'flip' },
+      h('span', { class: 'flip__pred' }, x.predicate.replace(/_/g, ' ')),
+      h('span', { class: 'flip__old' }, x.old.object), h('span', { class: 'flip__arrow', 'aria-label': 'then' }, '↓'),
+      h('span', { class: 'flip__new' }, x.new.object),
+      h('span', { class: 'flip__when' }, monthYear(x.old.last_seen) + ' → ' + monthYear(x.new.last_seen))))) : empty('No contradictions. Your AI never changed its story. Yet.'),
+  ], 'p. 5') });
+
+  const creepy = topBy(claims, (c) => c.basis === 'inferred' && c.sensitive, (c) => c.confidence, 1)[0]
+    || topBy(claims, (c) => c.basis === 'inferred', (c) => c.confidence, 1)[0];
+  if (creepy) cards.push({ id: 'creepy', label: 'The creepiest guess', render: () => cardShell('creepy', 'The creepiest guess', [
+    h('p', { class: 'eyebrow' }, creepy.sensitive ? 'SENSITIVE · INFERRED' : 'INFERRED'),
+    h('h2', { class: 'card__h' }, 'The creepiest guess'),
+    h('div', { class: 'creepy' }, redact(creepy.statement, { tap: true })),
+    h('p', { class: 'hint' }, 'Tap the bar to reveal'),
+    h('p', { class: 'small creepy__meta' }, pct(creepy.confidence) + ' sure · held by ' + (creepy.assistants.map(name).join(', ') || 'unknown')),
+  ], 'p. 6') });
+
+  const per = assistantStats(claims);
+  if (per.length > 1) cards.push({ id: 'best', label: 'Which AI knows you best', render: () => {
+    const scored = per.slice().sort((a, b) => (acc.reviewed ? (b.accuracy.score || 0) - (a.accuracy.score || 0) : b.claims - a.claims));
+    const win = scored[0];
+    const max = Math.max(...per.map((p) => p.claims));
+    return cardShell('best', 'Which AI knows you best', [
+      h('p', { class: 'eyebrow' }, 'WHICH AI KNOWS YOU BEST'),
+      h('p', { class: 'winner' }, name(win.assistant)),
+      h('p', { class: 'lead' }, acc.reviewed ? 'is right most often.' : 'holds the most about you.'),
+      h('ul', { class: 'bars' }, per.map((p) => h('li', { class: 'barrow' },
+        h('span', { class: 'barrow__name' }, name(p.assistant)),
+        h('span', { class: 'barrow__track' }, h('span', { class: 'barrow__fill', style: 'width:' + Math.round(p.claims / max * 100) + '%' })),
+        h('span', { class: 'barrow__n' }, p.claims + (p.accuracy.score !== null ? ' · ' + pct(p.accuracy.score) : ''))))),
+      h('p', { class: 'small' }, acc.reviewed ? 'Claims · accuracy of reviewed claims.' : 'Claims held. Review them to see who is right.'),
+    ], 'p. 7');
+  } });
+
+  cards.push({ id: 'accuracy', label: 'Accuracy', render: () => acc.reviewed ? cardShell('acc', 'Accuracy', [
+    h('p', { class: 'eyebrow' }, 'ACCURACY · ' + acc.reviewed + ' REVIEWED'),
+    h('p', { class: 'bignum bignum--pct' }, Math.round(acc.score * 100), h('span', null, '%')),
+    h('p', { class: 'lead' }, 'of what your AI thinks it knows about you is right.'),
+    h('ul', { class: 'legend' },
+      h('li', null, h('i', { class: 'dot dot--right' }), h('b', null, String(acc.right)), ' right'),
+      h('li', null, h('i', { class: 'dot dot--wrong' }), h('b', null, String(acc.wrong)), ' wrong'),
+      h('li', null, h('i', { class: 'dot dot--outdated' }), h('b', null, String(acc.outdated)), ' outdated')),
+  ], 'p. 8') : cardShell('acc', 'Accuracy locked', [
+    h('p', { class: 'eyebrow' }, 'ACCURACY'),
+    h('p', { class: 'bignum bignum--lock' }, '??', h('span', null, '%')),
+    h('p', { class: 'lead' }, 'Mark claims right, wrong or outdated to unlock your score.'),
+    h('button', { type: 'button', class: 'btn btn--primary', onclick: (e) => { e.stopPropagation(); go('review'); } }, 'Review ' + claims.length + ' claims'),
+  ], 'p. 8') });
+
+  cards.push({ id: 'archetype', label: 'Your archetype', render: () => {
+    const cats = {};
+    claims.forEach((c) => { cats[c.category] = (cats[c.category] || 0) + 1; });
+    const top = Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return cardShell('arch', 'Your archetype', [
+      h('p', { class: 'eyebrow' }, 'YOUR ARCHETYPE'),
+      h('h2', { class: 'arch__name' }, arch.name),
+      h('p', { class: 'lead' }, arch.blurb),
+      h('ul', { class: 'tags' }, top.map(([k, n]) => h('li', { class: 'tag' }, k + ' ×' + n))),
+      stamp('CONFIDENTIAL', 'stamp--arch'),
+      h('div', { class: 'card__actions' },
+        h('button', { type: 'button', class: 'btn btn--primary', onclick: (e) => { e.stopPropagation(); go('share'); } }, 'Make share card'),
+        h('button', { type: 'button', class: 'btn btn--ghost', onclick: (e) => { e.stopPropagation(); go('review'); } }, 'Review claims')),
+    ], 'p. 9');
+  } });
+  return cards;
+}
+
+function viewWrapped() {
+  const cards = buildCards();
+  if (state.storyIndex >= cards.length) state.storyIndex = 0;
+  const bars = h('div', { class: 'story__bars', role: 'presentation' }, cards.map(() => h('span', { class: 'bar' }, h('i'))));
+  const stage = h('div', { class: 'story__stage', 'aria-live': 'polite' });
+  const counter = h('p', { class: 'sr-only', 'aria-live': 'polite' });
+  const prev = h('button', { type: 'button', class: 'story__nav story__nav--prev', 'aria-label': 'Previous card', onclick: (e) => { e.stopPropagation(); step(-1); } }, '‹');
+  const next = h('button', { type: 'button', class: 'story__nav story__nav--next', 'aria-label': 'Next card', onclick: (e) => { e.stopPropagation(); step(1); } }, '›');
+  const story = h('div', { class: 'story', tabindex: 0, role: 'group', 'aria-roledescription': 'story', 'aria-label': 'Your year-end dossier. Arrow keys or tap to move.' }, bars, stage, counter);
+  let dir = 1;
+
+  function show() {
+    const i = state.storyIndex;
+    stage.textContent = '';
+    const el = cards[i].render();
+    el.classList.add(dir > 0 ? 'enter-next' : 'enter-prev');
+    stage.append(el);
+    Array.from(bars.children).forEach((b, k) => b.classList.toggle('is-done', k <= i));
+    prev.disabled = i === 0;
+    next.disabled = i === cards.length - 1;
+    counter.textContent = 'Card ' + (i + 1) + ' of ' + cards.length + '. ' + cards[i].label;
+  }
+  function step(d) {
+    const n = Math.min(cards.length - 1, Math.max(0, state.storyIndex + d));
+    if (n === state.storyIndex) return;
+    dir = d; state.storyIndex = n; show();
+  }
+  let down = null, swiped = false;
+  story.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; swiped = false; });
+  story.addEventListener('pointerup', (e) => {
+    if (!down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    down = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) { swiped = true; step(dx < 0 ? 1 : -1); }
+  });
+  story.addEventListener('click', (e) => {
+    if (swiped) { swiped = false; return; }
+    if (e.target.closest('button, a, input, select, textarea, summary')) return;
+    const r = story.getBoundingClientRect();
+    step((e.clientX - r.left) / r.width < 0.3 ? -1 : 1);
+  });
+  show();
+  const wrap = h('div', { class: 'story-wrap' }, h('div', { class: 'story-frame' }, story, prev, next),
+    h('p', { class: 'story-help' }, 'Tap or use ← → to flip through. Screenshot any card to share it.'));
+  return {
+    el: wrap,
+    onKey(e) {
+      if (e.key === 'ArrowRight' || (e.key === ' ' && !e.target.closest('button')) || e.key === 'PageDown') { e.preventDefault(); step(1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+      else if (e.key === 'Home') { e.preventDefault(); dir = -1; state.storyIndex = 0; show(); }
+      else if (e.key === 'End') { e.preventDefault(); dir = 1; state.storyIndex = cards.length - 1; show(); }
+    },
+  };
+}
+
+// ---------------------------------------------------------------- graph
+
+const KIND_COLOR = { self: '#f1ead4', person: '#e8b04b', place: '#52b8a8', organization: '#8296e8', topic: '#e07a68', trait: '#b992e0' };
+const KIND_LABEL = { self: 'You', person: 'People', place: 'Places', organization: 'Work & school', topic: 'Topics', trait: 'Traits' };
+
+function filteredClaims() {
+  const f = state.gf;
+  return state.claims.filter((c) => (!f.assistant || c.assistants.includes(f.assistant)) && (!f.basis || c.basis === f.basis)
+    && (!f.category || c.category === f.category) && !(f.hideSensitive && c.sensitive));
+}
+
+function viewGraph() {
+  const canvas = h('canvas', { class: 'graph__canvas', role: 'img', 'aria-label': 'Interactive graph of claims about you. Use the node list below for keyboard access.' });
+  const panel = h('aside', { class: 'graph__panel', 'aria-live': 'polite' });
+  const stageEl = h('div', { class: 'graph__stage' }, canvas,
+    h('div', { class: 'graph__zoom' },
+      h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Zoom in', onclick: () => zoomBy(1.3) }, '+'),
+      h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Zoom out', onclick: () => zoomBy(1 / 1.3) }, '−'),
+      h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Fit graph to screen', onclick: () => { userView = false; draw(); } }, '▣')),
+    h('ul', { class: 'graph__legend' }, Object.keys(KIND_COLOR).map((k) => h('li', null, h('i', { style: 'background:' + KIND_COLOR[k] }), KIND_LABEL[k]))));
+  const listHost = h('details', { class: 'nodelist' }, h('summary', null, 'Node list (keyboard)'), h('div', { class: 'nodelist__body' }));
+
+  // filters
+  const mkSel = (label, key, options) => {
+    const s = h('select', { class: 'field field--sm', 'aria-label': label, onchange: () => { state.gf[key] = s.value; reload(); } },
+      h('option', { value: '' }, 'All ' + label.toLowerCase()), options.map(([v, t]) => h('option', { value: v, selected: state.gf[key] === v }, t)));
+    return s;
+  };
+  const used = (k) => Array.from(new Set(state.claims.flatMap((c) => (k === 'assistants' ? c.assistants : [c[k]])))).filter(Boolean);
+  const hide = h('input', { type: 'checkbox', id: 'hidesens', checked: state.gf.hideSensitive, onchange: () => { state.gf.hideSensitive = hide.checked; reload(); } });
+  const filters = h('div', { class: 'filters' },
+    mkSel('Assistants', 'assistant', used('assistants').map((a) => [a, name(a)])),
+    mkSel('Basis', 'basis', BASES.filter((b) => used('basis').includes(b)).map((b) => [b, b])),
+    mkSel('Categories', 'category', CATEGORIES.filter((c) => used('category').includes(c)).map((c) => [c, c])),
+    h('label', { class: 'check', for: 'hidesens' }, hide, 'Hide sensitive'));
+
+  const root = h('div', { class: 'graphview' }, filters, h('div', { class: 'graph' }, stageEl, panel), listHost);
+
+  // ---- simulation state
+  const ctx = canvas.getContext('2d');
+  let nodes = [], edges = [], byId = new Map(), alpha = 0, raf = 0, W = 300, H = 300, dpr = 1;
+  const view = { x: 0, y: 0, k: 1 };
+  let userView = false, selected = null, hover = null, dragging = null, alive = true, fitTick = 0;
+
+  function reload() {
+    const claims = filteredClaims();
+    const g = buildGraph(claims);
+    const old = byId;
+    nodes = g.nodes.map((n, i) => {
+      const o = old.get(n.id);
+      const a = i * 2.399963, r = n.id === 'you' ? 0 : 50 + 16 * Math.sqrt(i);
+      return Object.assign({}, n, { x: o ? o.x : Math.cos(a) * r, y: o ? o.y : Math.sin(a) * r, vx: 0, vy: 0, deg: 0, r: 5, fixed: false });
+    });
+    byId = new Map(nodes.map((n) => [n.id, n]));
+    edges = g.edges.map((e) => ({ s: byId.get(e.source), t: byId.get(e.target), w: e.weight, label: e.label })).filter((e) => e.s && e.t);
+    edges.forEach((e) => { e.s.deg++; e.t.deg++; });
+    nodes.forEach((n) => { n.r = n.id === 'you' ? 13 : 4.5 + Math.min(8, Math.sqrt(n.deg) * 2 + n.claims.length * 0.5); });
+    if (selected && !byId.has(selected)) selected = null;
+    userView = false;
+    kick(1);
+    renderPanel();
+    renderList();
+    if (reduceMotion()) { for (let i = 0; i < 320; i++) tick(); alpha = 0; fitNow(); draw(); }
+  }
+
+  function tick() {
+    const n = nodes.length, a = alpha;
+    for (let i = 0; i < n; i++) {
+      const p = nodes[i];
+      for (let j = i + 1; j < n; j++) {
+        const q = nodes[j];
+        let dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy;
+        if (d2 > 160000) continue;
+        if (d2 < 1) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d2 = 1; }
+        const d = Math.sqrt(d2), f = (1500 * (0.25 + a)) / d2, fx = dx / d * f, fy = dy / d * f;
+        p.vx -= fx; p.vy -= fy; q.vx += fx; q.vy += fy;
+      }
+    }
+    for (const e of edges) {
+      const dx = e.t.x - e.s.x, dy = e.t.y - e.s.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      const f = (d - (46 + (e.s.r + e.t.r))) * 0.045, fx = dx / d * f, fy = dy / d * f;
+      e.s.vx += fx; e.s.vy += fy; e.t.vx -= fx; e.t.vy -= fy;
+    }
+    for (const p of nodes) {
+      if (p.fixed) { p.vx = 0; p.vy = 0; continue; }
+      p.vx -= p.x * 0.012; p.vy -= p.y * 0.012;
+      p.vx *= 0.8; p.vy *= 0.8;
+      p.x += p.vx; p.y += p.vy;
+    }
+    alpha *= 0.986;
+  }
+
+  function fitNow() {
+    if (!nodes.length) return;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of nodes) { x0 = Math.min(x0, p.x - p.r); x1 = Math.max(x1, p.x + p.r); y0 = Math.min(y0, p.y - p.r); y1 = Math.max(y1, p.y + p.r); }
+    const pad = 46, k = Math.min(1.6, Math.max(0.12, Math.min((W - pad * 2) / Math.max(40, x1 - x0), (H - pad * 2) / Math.max(40, y1 - y0))));
+    view.k = k; view.x = -((x0 + x1) / 2) * k; view.y = -((y0 + y1) / 2) * k;
+  }
+
+  function fitEase() {
+    if (userView || !nodes.length) return;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of nodes) { x0 = Math.min(x0, p.x - p.r); x1 = Math.max(x1, p.x + p.r); y0 = Math.min(y0, p.y - p.r); y1 = Math.max(y1, p.y + p.r); }
+    const pad = 46, k = Math.min(1.6, Math.max(0.12, Math.min((W - pad * 2) / Math.max(40, x1 - x0), (H - pad * 2) / Math.max(40, y1 - y0))));
+    const tx = -((x0 + x1) / 2) * k, ty = -((y0 + y1) / 2) * k;
+    view.k += (k - view.k) * 0.12; view.x += (tx - view.x) * 0.12; view.y += (ty - view.y) * 0.12;
+  }
+
+  function frame() {
+    raf = 0;
+    if (!alive) return;
+    const reps = nodes.length < 120 ? 2 : 1;
+    if (alpha > 0.03 || dragging) { for (let i = 0; i < reps; i++) tick(); if (dragging) alpha = Math.max(alpha, 0.15); }
+    if (!userView) { fitEase(); fitTick++; }
+    draw();
+    if (alpha > 0.03 || dragging || (!userView && fitTick < 70)) raf = requestAnimationFrame(frame);
+  }
+  function kick(a) { alpha = Math.max(alpha, a); fitTick = 0; if (!raf && alive) raf = requestAnimationFrame(frame); }
+  function redraw() { if (!raf && alive) raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
+
+  function neighbors(id) {
+    const s = new Set([id]);
+    for (const e of edges) { if (e.s.id === id) s.add(e.t.id); if (e.t.id === id) s.add(e.s.id); }
+    return s;
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(W / 2 + view.x, H / 2 + view.y);
+    ctx.scale(view.k, view.k);
+    const focus = hover || selected;
+    const near = focus ? neighbors(focus) : null;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(233,227,207,0.17)';
+    ctx.lineWidth = 1 / view.k;
+    ctx.beginPath();
+    for (const e of edges) { if (near && (near.has(e.s.id) && near.has(e.t.id) && (e.s.id === focus || e.t.id === focus))) continue; ctx.moveTo(e.s.x, e.s.y); ctx.lineTo(e.t.x, e.t.y); }
+    ctx.stroke();
+    if (near) {
+      ctx.strokeStyle = 'rgba(232,176,75,0.85)'; ctx.lineWidth = 1.8 / view.k; ctx.beginPath();
+      for (const e of edges) if (e.s.id === focus || e.t.id === focus) { ctx.moveTo(e.s.x, e.s.y); ctx.lineTo(e.t.x, e.t.y); }
+      ctx.stroke();
+    }
+    for (const p of nodes) {
+      ctx.globalAlpha = near && !near.has(p.id) ? 0.28 : 1;
+      ctx.fillStyle = KIND_COLOR[p.kind] || '#999';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+      if (p.id === selected) { ctx.strokeStyle = '#e0412f'; ctx.lineWidth = 2.2 / view.k; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4 / view.k, 0, 6.2832); ctx.stroke(); }
+    }
+    ctx.globalAlpha = 1;
+    ctx.font = (11 / view.k) + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.lineJoin = 'round'; ctx.lineWidth = 3.5 / view.k; ctx.strokeStyle = 'rgba(12,11,9,0.92)';
+    for (const p of nodes) {
+      const show = p.id === 'you' || p === focus || (near && near.has(p.id)) || p.deg >= 3 || view.k > 1.15;
+      if (!show || (near && !near.has(p.id))) continue;
+      const label = clip(p.label, 22), y = p.y + p.r + 2 / view.k;
+      ctx.strokeText(label, p.x, y); ctx.fillStyle = '#e9e3cf'; ctx.fillText(label, p.x, y);
+    }
+    ctx.restore();
+  }
+
+  function resize() {
+    const r = stageEl.getBoundingClientRect();
+    W = Math.max(200, Math.floor(r.width)); H = Math.max(240, Math.floor(r.height));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    if (!userView) fitNow();
+    redraw();
+  }
+
+  const toWorld = (px, py) => ({ x: (px - W / 2 - view.x) / view.k, y: (py - H / 2 - view.y) / view.k });
+  function hit(px, py) {
+    const w = toWorld(px, py);
+    for (let i = nodes.length - 1; i >= 0; i--) {
+      const p = nodes[i], r = p.r + 5 / view.k;
+      if ((p.x - w.x) ** 2 + (p.y - w.y) ** 2 <= r * r) return p;
+    }
+    return null;
+  }
+  function zoomAt(px, py, f) {
+    const k = Math.min(5, Math.max(0.12, view.k * f)), w = toWorld(px, py);
+    view.x = px - W / 2 - w.x * k; view.y = py - H / 2 - w.y * k; view.k = k; userView = true; redraw();
+  }
+  function zoomBy(f) { zoomAt(W / 2, H / 2, f); }
+
+  const pts = new Map();
+  let pinch = 0, moved = 0, startHit = null, panFrom = null;
+  const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    const [x, y] = local(e);
+    pts.set(e.pointerId, [x, y]);
+    moved = 0;
+    if (pts.size === 2) { const [a, b] = Array.from(pts.values()); pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); dragging = null; return; }
+    startHit = hit(x, y);
+    if (startHit) { dragging = startHit; startHit.fixed = true; } else { panFrom = { x, y, vx: view.x, vy: view.y }; }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const [x, y] = local(e);
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, [x, y]);
+    if (pts.size === 2) {
+      const [a, b] = Array.from(pts.values()), d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, d / pinch);
+      pinch = d; moved = 99; return;
+    }
+    if (dragging) {
+      const w = toWorld(x, y); dragging.x = w.x; dragging.y = w.y; moved++; kick(0.2);
+    } else if (panFrom && pts.has(e.pointerId)) {
+      const dx = x - panFrom.x, dy = y - panFrom.y;
+      if (Math.abs(dx) + Math.abs(dy) > 2) moved++;
+      view.x = panFrom.vx + dx; view.y = panFrom.vy + dy; userView = true; redraw();
+    } else {
+      const p = hit(x, y);
+      if (p !== hover) { hover = p; canvas.style.cursor = p ? 'pointer' : 'grab'; redraw(); }
+    }
+  });
+  const up = (e) => {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = 0;
+    if (dragging) { dragging.fixed = false; }
+    const wasClick = moved < 4 && pts.size === 0;
+    if (wasClick) {
+      if (startHit) select(startHit.id); else if (selected) select(null);
+    }
+    dragging = null; panFrom = null; startHit = null;
+  };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('pointerleave', () => { if (hover && !dragging) { hover = null; redraw(); } });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = local(e); zoomAt(x, y, e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
+
+  // ---- side panel
+  function claimsForNode(id) {
+    const n = byId.get(id);
+    if (!n) return [];
+    const cl = filteredClaims();
+    if (id === 'you') return cl.filter((c) => c.subject === 'you');
+    return cl.filter((c) => n.claims.includes(c.id) || (c.subject !== 'you' && nodeId(c.subject) === id));
+  }
+  function select(id) { selected = id; renderPanel(); redraw(); if (id && window.innerWidth < 860) panel.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); }
+  function renderPanel() {
+    panel.textContent = '';
+    if (!selected || !byId.has(selected)) {
+      panel.append(h('p', { class: 'kicker' }, 'GRAPH'), h('p', { class: 'muted' }, nodes.length + ' nodes, ' + edges.length + ' links. Tap a node to see what the AI holds and why. Drag to move, pinch or scroll to zoom.'));
+      return;
+    }
+    const n = byId.get(selected), cl = claimsForNode(selected);
+    panel.append(
+      h('div', { class: 'panel__head' }, h('i', { class: 'dot', style: 'background:' + KIND_COLOR[n.kind] }),
+        h('div', null, h('h3', { class: 'panel__title' }, n.label), h('p', { class: 'muted' }, (KIND_LABEL[n.kind] || n.kind) + ' · ' + cl.length + ' claims')),
+        h('button', { type: 'button', class: 'iconbtn', 'aria-label': 'Close panel', onclick: () => select(null) }, '×')),
+      h('ul', { class: 'pclaims' }, cl.slice(0, 40).map((c) => h('li', { class: 'pclaim' },
+        h('p', { class: 'pclaim__s' }, claimText(c)),
+        h('p', { class: 'pclaim__m' }, basisChip(c.basis), ' ', pct(c.confidence), ' · ', c.assistants.map(name).join(', ')),
+        c.evidence.slice(0, 3).map((e) => h('blockquote', { class: 'quote' }, c.sensitive ? redact(e.quote) : e.quote, e.locator ? h('cite', null, ' ' + e.locator) : null)),
+        c.verdict ? h('p', { class: 'pclaim__v verdict verdict--' + c.verdict }, c.verdict) : null))));
+  }
+  function renderList() {
+    const body = $('.nodelist__body', listHost);
+    body.textContent = '';
+    nodes.slice().sort((a, b) => b.deg - a.deg).slice(0, 80).forEach((n) => body.append(
+      h('button', { type: 'button', class: 'nodebtn', onclick: () => select(n.id) }, h('i', { class: 'dot', style: 'background:' + KIND_COLOR[n.kind] }), n.label)));
+  }
+
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => resize()) : null;
+  setTimeout(() => { if (ro) ro.observe(stageEl); resize(); reload(); }, 0);
+  if (!ro) window.addEventListener('resize', resize);
+
+  return {
+    el: root,
+    destroy() { alive = false; if (raf) cancelAnimationFrame(raf); if (ro) ro.disconnect(); window.removeEventListener('resize', resize); },
+  };
+}
+
+// ---------------------------------------------------------------- review
+
+function viewReview() {
+  const all = state.claims;
+  const wrap = h('div', { class: 'review' });
+  const queue = () => all.filter((c) => !c.verdict && !state.reviewSeen.has(c.id));
+  let current = null;
+
+  function paint() {
+    wrap.textContent = '';
+    const acc = accuracy(all);
+    const q = queue();
+    wrap.append(h('div', { class: 'review__meter' },
+      h('span', { class: 'kicker' }, 'REVIEW · ' + acc.reviewed + ' / ' + all.length + ' MARKED'),
+      h('span', { class: 'meter', role: 'img', 'aria-label': acc.reviewed + ' of ' + all.length + ' reviewed' }, h('i', { style: 'width:' + Math.round(acc.reviewed / all.length * 100) + '%' })),
+      acc.score !== null ? h('span', { class: 'review__acc' }, 'Accuracy ', h('b', null, pct(acc.score))) : null));
+    current = current && all.find((c) => c.id === current.id && !c.verdict && !state.reviewSeen.has(c.id)) ? current : q[0] || null;
+    if (!current) {
+      wrap.append(h('div', { class: 'review__done' },
+        h('h2', { class: 'card__h' }, acc.reviewed ? 'File reviewed.' : 'Nothing left to review.'),
+        acc.score !== null ? h('p', { class: 'bignum bignum--pct' }, Math.round(acc.score * 100), h('span', null, '%')) : null,
+        h('p', { class: 'lead' }, acc.score !== null ? 'Your AI is this accurate about you. ' + acc.right + ' right, ' + acc.wrong + ' wrong, ' + acc.outdated + ' outdated.' : 'You skipped everything.'),
+        h('div', { class: 'row-actions' },
+          h('button', { type: 'button', class: 'btn btn--primary', onclick: () => go('share') }, 'Make share card'),
+          h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => { state.storyIndex = 0; go('wrapped'); } }, 'See Wrapped'),
+          state.reviewSeen.size ? h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => { state.reviewSeen.clear(); current = null; paint(); } }, 'Show skipped (' + state.reviewSeen.size + ')') : null,
+          acc.reviewed ? h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => { all.forEach((c) => setVerdict(c.id, null)); state.reviewSeen.clear(); current = null; paint(); } }, 'Clear all verdicts') : null)));
+      return;
+    }
+    const c = current;
+    const act = (v) => h('button', { type: 'button', class: 'vbtn vbtn--' + v[0], onclick: () => decide(v[0]), 'aria-keyshortcuts': v[1].toUpperCase() },
+      h('span', { class: 'vbtn__k' }, v[1].toUpperCase()), v[2]);
+    wrap.append(
+      h('article', { class: 'file', 'aria-label': 'Claim under review' },
+        h('div', { class: 'file__tab' }, 'CLAIM ' + (all.indexOf(c) + 1) + ' OF ' + all.length),
+        h('p', { class: 'file__statement' }, c.statement),
+        h('div', { class: 'file__meta' }, basisChip(c.basis), c.sensitive ? h('span', { class: 'chip chip--sens' }, 'sensitive · ' + c.sensitive.replace('_', ' ')) : null,
+          h('span', { class: 'tag' }, c.category), assistantTags(c)),
+        h('div', { class: 'file__conf' }, h('span', null, 'Confidence'), confBar(c.confidence), h('b', null, pct(c.confidence))),
+        h('div', { class: 'file__ev' }, h('p', { class: 'kicker' }, 'EVIDENCE'),
+          c.evidence.length ? c.evidence.map((e) => h('blockquote', { class: 'quote' }, '“' + e.quote + '”', h('cite', null, [e.locator, e.at ? monthYear(e.at) : ''].filter(Boolean).join(' · ')))) : h('p', { class: 'muted' }, 'No evidence attached.')),
+        c.first_seen || c.last_seen ? h('p', { class: 'muted' }, 'Seen ' + (monthYear(c.first_seen) || '?') + ' to ' + (monthYear(c.last_seen) || '?')) : null),
+      h('div', { class: 'verdicts', role: 'group', 'aria-label': 'Your verdict' },
+        act(['right', 'r', 'Right']), act(['wrong', 'w', 'Wrong']), act(['outdated', 'o', 'Outdated']),
+        h('button', { type: 'button', class: 'vbtn vbtn--skip', onclick: () => decide(null), 'aria-keyshortcuts': 'S' }, h('span', { class: 'vbtn__k' }, 'S'), 'Skip')),
+      h('p', { class: 'story-help' }, 'Keys: R right, W wrong, O outdated, S skip. Saved in this browser.'));
+  }
+  function decide(v) {
+    if (!current) return;
+    if (v) setVerdict(current.id, v); else state.reviewSeen.add(current.id);
+    current = null;
+    renderHeader(true);
+    paint();
+    const b = $('.vbtn--right'); if (b) b.focus({ preventScroll: true });
+  }
+  paint();
+  return {
+    el: wrap,
+    onKey(e) {
+      const k = e.key.toLowerCase();
+      if (k === 'r') decide('right'); else if (k === 'w') decide('wrong'); else if (k === 'o') decide('outdated'); else if (k === 's') decide(null);
+    },
+  };
+}
+
+// ---------------------------------------------------------------- share card
+
+function wrapWords(ctx, words, maxW, font) {
+  ctx.font = font;
+  const lines = [[]];
+  let x = 0;
+  const space = ctx.measureText(' ').width;
+  for (const wd of words) {
+    const w = ctx.measureText(wd.w).width;
+    if (x + w > maxW && lines[lines.length - 1].length) { lines.push([]); x = 0; }
+    lines[lines.length - 1].push(Object.assign({ width: w }, wd));
+    x += w + space;
+  }
+  return { lines, space };
+}
+
+function spaced(ctx, text, x, y, gap, align) {
+  let total = 0;
+  for (const ch of text) total += ctx.measureText(ch).width + gap;
+  total -= gap;
+  let cx = align === 'right' ? x - total : align === 'center' ? x - total / 2 : x;
+  const prev = ctx.textAlign;
+  ctx.textAlign = 'left';
+  for (const ch of text) { ctx.fillText(ch, cx, y); cx += ctx.measureText(ch).width + gap; }
+  ctx.textAlign = prev;
+}
+
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace';
+const SERIF = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif';
+
+function drawShareCard(canvas, claims, picks, opts) {
+  const ctx = canvas.getContext('2d');
+  const W = 1080, H = 1350;
+  const ink = '#ebe5d0', dim = '#9b9580', red = '#e0412f', amber = '#e8b04b';
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#15130e'); bg.addColorStop(1, '#0b0a08');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W * 0.2, 0, 0, W * 0.2, 0, 900);
+  glow.addColorStop(0, 'rgba(232,176,75,0.10)'); glow.addColorStop(1, 'rgba(232,176,75,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,0.018)';
+  for (let y = 0; y < H; y += 5) ctx.fillRect(0, y, W, 1);
+  ctx.strokeStyle = 'rgba(235,229,208,0.22)'; ctx.lineWidth = 2; ctx.strokeRect(40, 40, W - 80, H - 80);
+  ctx.strokeStyle = 'rgba(235,229,208,0.09)'; ctx.strokeRect(52, 52, W - 104, H - 104);
+
+  const all = state.claims, sum = summarize(all), acc = accuracy(all), arch = archetype(all);
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = amber; ctx.font = '700 30px ' + MONO;
+  spaced(ctx, 'AI DOSSIER', 92, 120, 6);
+  ctx.fillStyle = dim; ctx.font = '500 24px ' + MONO;
+  spaced(ctx, 'FILE No. ' + caseNumber(all), W - 92, 118, 3, 'right');
+
+  ctx.fillStyle = ink; ctx.font = '700 80px ' + SERIF;
+  ['What my AI', 'thinks it knows', 'about me.'].forEach((t, i) => ctx.fillText(t, 92, 240 + i * 90));
+
+  // stamp
+  ctx.save();
+  ctx.translate(868, 196); ctx.rotate(-0.17);
+  ctx.strokeStyle = red; ctx.fillStyle = red; ctx.globalAlpha = 0.9;
+  ctx.lineWidth = 7; ctx.strokeRect(-190, -42, 380, 84);
+  ctx.lineWidth = 2; ctx.strokeRect(-182, -34, 364, 68);
+  ctx.font = '800 40px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  spaced(ctx, 'CONFIDENTIAL', 0, 2, 3, 'center');
+  ctx.restore();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = 1;
+
+  // stats
+  const stats = [[String(sum.total), 'CLAIMS'], [String(sum.inferred), 'NEVER SAID'], acc.score !== null ? [Math.round(acc.score * 100) + '%', 'ACCURATE'] : [String(sum.assistantCount), sum.assistantCount === 1 ? 'AI' : 'AIS']];
+  const bw = (W - 184 - 40) / 3;
+  stats.forEach((s, i) => {
+    const x = 92 + i * (bw + 20), y = 490;
+    ctx.fillStyle = 'rgba(235,229,208,0.05)'; ctx.fillRect(x, y, bw, 140);
+    ctx.strokeStyle = 'rgba(235,229,208,0.2)'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, bw, 140);
+    ctx.fillStyle = i === 1 ? amber : ink; ctx.font = '700 74px ' + SERIF; ctx.textAlign = 'center';
+    ctx.fillText(s[0], x + bw / 2, y + 85);
+    ctx.fillStyle = dim; ctx.font = '600 22px ' + MONO; spaced(ctx, s[1], x + bw / 2, y + 120, 4, 'center');
+  });
+  ctx.textAlign = 'left';
+
+  // claims
+  ctx.fillStyle = dim; ctx.font = '600 22px ' + MONO; spaced(ctx, 'FROM THE FILE', 92, 676, 5);
+  ctx.fillStyle = 'rgba(235,229,208,0.2)'; ctx.fillRect(92, 694, W - 184, 2);
+  const chosen = picks.map((id) => claims.find((c) => c.id === id)).filter(Boolean).slice(0, 3);
+  chosen.forEach((c, i) => {
+    const y = 726 + i * 148;
+    ctx.fillStyle = amber; ctx.font = '700 28px ' + MONO; ctx.fillText(String(i + 1).padStart(2, '0'), 92, y + 34);
+    const words = opts.blur ? blurWords(c.statement, c.object) : c.statement.split(/\s+/).filter(Boolean).map((w) => ({ w, red: false }));
+    let size = 46, wrapped;
+    for (; size >= 28; size -= 2) {
+      wrapped = wrapWords(ctx, words, W - 184 - 90, '600 ' + size + 'px ' + SERIF);
+      if (wrapped.lines.length <= 2) break;
+    }
+    ctx.font = '600 ' + size + 'px ' + SERIF;
+    const lines = wrapped.lines.slice(0, 2);
+    if (wrapped.lines.length > 2) { const last = lines[1]; const t = last[last.length - 1]; t.w = t.w.replace(/[.,;:!?]*$/, '') + '…'; t.width = ctx.measureText(t.w).width; }
+    const lh = Math.round(size * 1.1);
+    lines.forEach((ln, li) => {
+      let x = 92 + 90;
+      const ly = y + 34 + li * lh;
+      ln.forEach((wd) => {
+        if (wd.red) {
+          ctx.fillStyle = '#000'; ctx.fillRect(x - 2, ly - size * 0.82, wd.width + 4, size * 0.98);
+          ctx.strokeStyle = 'rgba(235,229,208,0.45)'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 2, ly - size * 0.82, wd.width + 4, size * 0.98);
+        } else { ctx.fillStyle = ink; ctx.fillText(wd.w, x, ly); }
+        x += wd.width + wrapped.space;
+      });
+    });
+    const my = y + 34 + (lines.length - 1) * lh + 32;
+    const meta = c.basis.toUpperCase() + ' · ' + pct(c.confidence) + ' SURE' + (c.assistants.length ? ' · ' + c.assistants.map((a) => name(a).toUpperCase()).join(', ') : '');
+    ctx.fillStyle = c.basis === 'inferred' ? red : dim; ctx.font = '600 20px ' + MONO;
+    ctx.fillText(meta, 92 + 90, my);
+  });
+  if (!chosen.length) { ctx.fillStyle = dim; ctx.font = '500 34px ' + SERIF; ctx.fillText('Pick up to 3 claims to show here.', 92, 790); }
+
+  // archetype
+  ctx.fillStyle = 'rgba(235,229,208,0.06)'; ctx.fillRect(92, 1170, W - 184, 96);
+  ctx.strokeStyle = 'rgba(235,229,208,0.22)'; ctx.lineWidth = 1.5; ctx.strokeRect(92, 1170, W - 184, 96);
+  ctx.fillStyle = dim; ctx.font = '600 18px ' + MONO; spaced(ctx, 'ARCHETYPE', 120, 1202, 5);
+  ctx.fillStyle = ink; ctx.font = '700 46px ' + SERIF; ctx.fillText(arch.name, 120, 1248);
+  ctx.fillStyle = red; ctx.fillRect(W - 92 - 250, 1192, 220, 12); ctx.fillRect(W - 92 - 190, 1220, 160, 12);
+
+  ctx.fillStyle = dim; ctx.font = '500 22px ' + MONO;
+  spaced(ctx, 'Made locally. Nothing left my browser.', 92, 1294, 1.5);
+  ctx.fillStyle = amber; ctx.font = '700 22px ' + MONO; spaced(ctx, 'AI DOSSIER ' + YEAR, W - 92, 1294, 3, 'right');
+}
+
+function viewShare() {
+  const sh = state.share;
+  const canvas = h('canvas', { class: 'sharecanvas', width: 1080, height: 1350, role: 'img', 'aria-label': 'Preview of your share card' });
+  const list = h('div', { class: 'picks', role: 'group', 'aria-label': 'Choose up to 3 claims' });
+  const info = h('p', { class: 'muted' });
+
+  const eligible = () => state.claims.filter((c) => sh.sensitive || !c.sensitive)
+    .slice().sort((a, b) => (b.confidence + (b.basis === 'inferred' ? 0.15 : 0)) - (a.confidence + (a.basis === 'inferred' ? 0.15 : 0)));
+  if (!sh.picks) sh.picks = eligible().slice(0, 3).map((c) => c.id);
+
+  function sync() {
+    const el = eligible();
+    sh.picks = sh.picks.filter((id) => el.some((c) => c.id === id));
+    if (!sh.picks.length) sh.picks = el.slice(0, 3).map((c) => c.id);
+    list.textContent = '';
+    el.slice(0, 14).forEach((c) => {
+      const on = sh.picks.includes(c.id);
+      const cb = h('input', { type: 'checkbox', checked: on, disabled: !on && sh.picks.length >= 3,
+        onchange: () => { sh.picks = cb.checked ? sh.picks.concat(c.id) : sh.picks.filter((x) => x !== c.id); sync(); } });
+      list.append(h('label', { class: 'pick' + (on ? ' is-on' : '') }, cb, h('span', null, c.statement, c.sensitive ? h('em', { class: 'chip chip--sens' }, 'sensitive') : null)));
+    });
+    const hidden = state.claims.length - el.length;
+    info.textContent = hidden > 0 ? hidden + ' sensitive ' + (hidden === 1 ? 'claim is' : 'claims are') + ' hidden from this card.' : '';
+    drawShareCard(canvas, el, sh.picks, { blur: sh.blur });
+  }
+
+  const sens = h('input', { type: 'checkbox', id: 'incsens', checked: sh.sensitive, onchange: () => { sh.sensitive = sens.checked; sync(); } });
+  const blur = h('input', { type: 'checkbox', id: 'blurn', checked: sh.blur, onchange: () => { sh.blur = blur.checked; sync(); } });
+  const dl = h('button', {
+    type: 'button', class: 'btn btn--primary', onclick: () => {
+      canvas.toBlob((b) => { if (b) { download('ai-dossier-' + YEAR + '.png', b); toast('PNG saved. Nothing was uploaded.'); } else toast('Could not make the PNG.', true); }, 'image/png');
+    },
+  }, 'Download PNG');
+  const el = h('div', { class: 'share' },
+    h('div', { class: 'share__preview' }, canvas),
+    h('div', { class: 'share__controls' },
+      h('p', { class: 'kicker' }, 'SHARE CARD · 1080 × 1350'),
+      h('h2', { class: 'card__h' }, 'Pick 3 claims'),
+      h('label', { class: 'check', for: 'incsens' }, sens, 'Include sensitive claims'),
+      h('label', { class: 'check', for: 'blurn' }, blur, 'Blur names'),
+      info, list, dl,
+      h('p', { class: 'muted' }, 'Drawn in your browser. Sensitive claims stay off the card unless you switch them on.')));
+  sync();
+  return { el };
+}
+
+// ---------------------------------------------------------------- boot
+
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  if (keyHandler) keyHandler(e);
+});
+['dragover', 'drop'].forEach((ev) => window.addEventListener(ev, (e) => {
+  if (ev === 'dragover') { e.preventDefault(); return; }
+  if (e.defaultPrevented) return;
+  e.preventDefault();
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) ingestFiles(e.dataTransfer.files, 'auto');
+}));
+
+function boot() {
+  const embedded = document.getElementById('dossier-data');
+  if (embedded && embedded.textContent.trim()) {
+    if (ingestText(embedded.textContent, 'embedded dossier', 'auto')) { go('wrapped'); return; }
+  }
+  go('landing');
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+}
+})();

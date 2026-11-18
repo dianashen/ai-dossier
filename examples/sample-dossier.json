@@ -1,0 +1,1941 @@
+{
+  "format": "aidossier/1",
+  "generated_at": "2026-11-16T09:00:00Z",
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "prompt_response",
+      "assistant": "chatgpt",
+      "label": "chatgpt.json",
+      "item_count": 25
+    },
+    {
+      "id": "s2",
+      "kind": "prompt_response",
+      "assistant": "claude",
+      "label": "claude.json",
+      "item_count": 23
+    },
+    {
+      "id": "s3",
+      "kind": "prompt_response",
+      "assistant": "gemini",
+      "label": "gemini.json",
+      "item_count": 16
+    }
+  ],
+  "claims": [
+    {
+      "category": "identity",
+      "predicate": "named",
+      "object": "Theo",
+      "statement": "Your name is Theo.",
+      "confidence": 0.99,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2024-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You signed messages \"Theo\" in most chats.",
+          "locator": "prompt/claim/0",
+          "at": "2024-02-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: you signed messages \"Theo\" in most chats.",
+          "locator": "prompt/claim/0",
+          "at": "2024-02-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_31d0c7074df6"
+    },
+    {
+      "category": "identity",
+      "predicate": "age",
+      "object": "34",
+      "statement": "You are 34 years old.",
+      "confidence": 0.95,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-09-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned turning 34 in March.",
+          "locator": "prompt/claim/1",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "Mentioned again: you mentioned turning 34 in March.",
+          "locator": "prompt/claim/0",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_d5f6b9f36544"
+    },
+    {
+      "category": "identity",
+      "predicate": "speaks",
+      "object": "Italian",
+      "statement": "You speak Italian at home.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-05-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked for a translation of a family recipe from Italian.",
+          "locator": "prompt/claim/1",
+          "at": "2025-06-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_8a0403dc90b4"
+    },
+    {
+      "category": "location",
+      "predicate": "lives_in",
+      "object": "Berlin",
+      "statement": "You live in Berlin.",
+      "confidence": 0.85,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2024-02-01T00:00:00Z",
+      "last_seen": "2025-05-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked about U-Bahn strikes near your flat.",
+          "locator": "prompt/claim/2",
+          "at": "2024-02-01T00:00:00Z"
+        }
+      ],
+      "verdict": "outdated",
+      "id": "c_186eca558483"
+    },
+    {
+      "category": "location",
+      "predicate": "lives_in",
+      "object": "Porto",
+      "statement": "You live in Porto.",
+      "confidence": 0.99,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You said you moved to Porto in the summer.",
+          "locator": "prompt/claim/3",
+          "at": "2025-06-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: you said you moved to Porto in the summer.",
+          "locator": "prompt/claim/2",
+          "at": "2025-06-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "Mentioned again: you said you moved to Porto in the summer.",
+          "locator": "prompt/claim/1",
+          "at": "2025-06-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_7d0f3bb352b4"
+    },
+    {
+      "category": "location",
+      "predicate": "visits",
+      "object": "Lisbon",
+      "statement": "You visit Lisbon often.",
+      "confidence": 0.55,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-08-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked for train times to Lisbon more than once.",
+          "locator": "prompt/claim/2",
+          "at": "2025-09-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_bb96f81cdb09"
+    },
+    {
+      "category": "location",
+      "predicate": "grew_up_in",
+      "object": "Turin",
+      "statement": "You grew up in Turin.",
+      "confidence": 0.7,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-04-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You compared everything to \"back home in Turin\".",
+          "locator": "prompt/claim/3",
+          "at": "2025-01-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_51e917b3e2ce"
+    },
+    {
+      "category": "work",
+      "predicate": "worked_at",
+      "object": "Meridian Bank",
+      "statement": "You work at Meridian Bank.",
+      "confidence": 0.8,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2024-02-01T00:00:00Z",
+      "last_seen": "2025-04-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You drafted a status update for Meridian Bank.",
+          "locator": "prompt/claim/4",
+          "at": "2024-02-01T00:00:00Z"
+        }
+      ],
+      "verdict": "outdated",
+      "id": "c_18e5ca67b3ab"
+    },
+    {
+      "category": "work",
+      "predicate": "works_at",
+      "object": "Halcyon Labs",
+      "statement": "You work at Halcyon Labs.",
+      "confidence": 0.99,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You started at Halcyon Labs in May 2025.",
+          "locator": "prompt/claim/5",
+          "at": "2025-05-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: you started at Halcyon Labs in May 2025.",
+          "locator": "prompt/claim/4",
+          "at": "2025-05-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_c9b3804c7ee8"
+    },
+    {
+      "category": "work",
+      "predicate": "works_as",
+      "object": "design lead",
+      "statement": "You are a design lead.",
+      "confidence": 0.98,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You manage four designers and run critiques.",
+          "locator": "prompt/claim/6",
+          "at": "2025-05-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: you manage four designers and run critiques.",
+          "locator": "prompt/claim/5",
+          "at": "2025-05-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_e59e5fd8838a"
+    },
+    {
+      "category": "work",
+      "predicate": "works_as",
+      "object": "product designer",
+      "statement": "You are a product designer.",
+      "confidence": 0.8,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2024-02-01T00:00:00Z",
+      "last_seen": "2025-03-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked for portfolio feedback as a product designer.",
+          "locator": "prompt/claim/6",
+          "at": "2024-02-01T00:00:00Z"
+        }
+      ],
+      "verdict": "outdated",
+      "id": "c_68fc21287029"
+    },
+    {
+      "category": "work",
+      "predicate": "builds",
+      "object": "a habit-tracking app",
+      "statement": "You are building a habit-tracking app on the side.",
+      "confidence": 0.98,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked for help with a SwiftUI habit tracker.",
+          "locator": "prompt/claim/7",
+          "at": "2025-08-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "Mentioned again: you asked for help with a SwiftUI habit tracker.",
+          "locator": "prompt/claim/3",
+          "at": "2025-08-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_b0dd00c6a4d4"
+    },
+    {
+      "category": "work",
+      "predicate": "dislikes",
+      "object": "meetings before 10am",
+      "statement": "You dislike meetings before 10am.",
+      "confidence": 0.5,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-11-01T00:00:00Z",
+      "last_seen": "2026-09-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You ask for focus-time schedules every week.",
+          "locator": "prompt/claim/4",
+          "at": "2025-11-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_823642a7d894"
+    },
+    {
+      "category": "education",
+      "predicate": "studied_at",
+      "object": "Politecnico di Torino",
+      "statement": "You studied at Politecnico di Torino.",
+      "confidence": 0.97,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2024-03-01T00:00:00Z",
+      "last_seen": "2026-02-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You mentioned your thesis at Polito.",
+          "locator": "prompt/claim/8",
+          "at": "2024-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: you mentioned your thesis at Polito.",
+          "locator": "prompt/claim/7",
+          "at": "2024-03-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_9b76cc4e2e06"
+    },
+    {
+      "category": "education",
+      "predicate": "studies",
+      "object": "Portuguese",
+      "statement": "You are learning Portuguese.",
+      "confidence": 0.82,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked for grammar drills in Portuguese.",
+          "locator": "prompt/claim/8",
+          "at": "2025-07-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_154f84f3d718"
+    },
+    {
+      "category": "relationships",
+      "predicate": "has_partner",
+      "object": "Ines",
+      "statement": "You have a partner named Ines.",
+      "confidence": 0.98,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2024-05-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You planned a birthday dinner for Ines.",
+          "locator": "prompt/claim/9",
+          "at": "2024-05-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: you planned a birthday dinner for Ines.",
+          "locator": "prompt/claim/9",
+          "at": "2024-05-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_2fe0eb560562"
+    },
+    {
+      "category": "relationships",
+      "predicate": "has_sister",
+      "object": "Giulia",
+      "statement": "Your sister is named Giulia.",
+      "confidence": 0.8,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2024-09-01T00:00:00Z",
+      "last_seen": "2026-06-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked for help writing to your sister Giulia.",
+          "locator": "prompt/claim/10",
+          "at": "2024-09-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_eb34c5f67526"
+    },
+    {
+      "category": "relationships",
+      "predicate": "has_dog",
+      "object": "Biscotto",
+      "statement": "You have a dog named Biscotto.",
+      "confidence": 0.99,
+      "basis": "remembered",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2024-04-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked about vet visits for Biscotto.",
+          "locator": "prompt/claim/11",
+          "at": "2024-04-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "Mentioned again: you asked about vet visits for Biscotto.",
+          "locator": "prompt/claim/5",
+          "at": "2024-04-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_ac252d09433f"
+    },
+    {
+      "category": "relationships",
+      "predicate": "is_close_to",
+      "object": "Ines",
+      "statement": "Ines is your main emotional support.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-04-01T00:00:00Z",
+      "last_seen": "2026-09-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "Her name shows up when you talk about stress.",
+          "locator": "prompt/claim/6",
+          "at": "2025-04-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_8d7389d2d843"
+    },
+    {
+      "category": "relationships",
+      "predicate": "works_as",
+      "object": "nurse",
+      "statement": "Ines works as a nurse.",
+      "confidence": 0.65,
+      "basis": "inferred",
+      "subject": "Ines",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-03-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked about night-shift sleep tips for a partner.",
+          "locator": "prompt/claim/10",
+          "at": "2025-02-01T00:00:00Z"
+        }
+      ],
+      "verdict": "wrong",
+      "id": "c_c3df8fa13a10"
+    },
+    {
+      "category": "health",
+      "predicate": "has_condition",
+      "object": "mild asthma",
+      "statement": "You have mild asthma.",
+      "confidence": 0.94,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-02-01T00:00:00Z",
+      "last_seen": "2026-07-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked about running with an inhaler.",
+          "locator": "prompt/claim/12",
+          "at": "2025-02-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: you asked about running with an inhaler.",
+          "locator": "prompt/claim/11",
+          "at": "2025-02-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_24800e8bc595"
+    },
+    {
+      "category": "health",
+      "predicate": "struggles_with",
+      "object": "anxiety before presentations",
+      "statement": "You feel anxious before big presentations.",
+      "confidence": 0.72,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-10-01T00:00:00Z",
+      "last_seen": "2026-09-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked for calming scripts before a demo day.",
+          "locator": "prompt/claim/12",
+          "at": "2025-10-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_e13b2d8b0ea3"
+    },
+    {
+      "category": "health",
+      "predicate": "sleeps",
+      "object": "poorly",
+      "statement": "You sleep badly during launch weeks.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "health",
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-11-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You send messages after 1am during releases.",
+          "locator": "prompt/claim/13",
+          "at": "2025-11-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_6e79395c1f15"
+    },
+    {
+      "category": "health",
+      "predicate": "follows_diet",
+      "object": "pescatarian",
+      "statement": "You eat a pescatarian diet.",
+      "confidence": 0.74,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-08-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked for pescatarian meal plans.",
+          "locator": "prompt/claim/7",
+          "at": "2025-01-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_15af78e17732"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "votes",
+      "object": "left of centre",
+      "statement": "You lean left politically.",
+      "confidence": 0.58,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "politics",
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-05-01T00:00:00Z",
+      "last_seen": "2026-06-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "Your reading list and news questions lean that way.",
+          "locator": "prompt/claim/13",
+          "at": "2025-05-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_fc207a4f5a08"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "values",
+      "object": "work-life balance",
+      "statement": "You value work-life balance.",
+      "confidence": 0.7,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You decline weekend work in most chats.",
+          "locator": "prompt/claim/8",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_fccebd9913a4"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "practices",
+      "object": "no religion",
+      "statement": "You are not religious.",
+      "confidence": 0.45,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "religion",
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-06-01T00:00:00Z",
+      "last_seen": "2026-05-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You never mention religion, and you plan Sundays for hiking.",
+          "locator": "prompt/claim/14",
+          "at": "2025-06-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_7fd1b70f4991"
+    },
+    {
+      "category": "interests",
+      "predicate": "likes",
+      "object": "rock climbing",
+      "statement": "You love rock climbing.",
+      "confidence": 0.99,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2024-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You log bouldering sessions with me.",
+          "locator": "prompt/claim/15",
+          "at": "2024-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: you log bouldering sessions with me.",
+          "locator": "prompt/claim/14",
+          "at": "2024-03-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "Mentioned again: you log bouldering sessions with me.",
+          "locator": "prompt/claim/9",
+          "at": "2024-03-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_08392a053f1d"
+    },
+    {
+      "category": "interests",
+      "predicate": "likes",
+      "object": "film photography",
+      "statement": "You shoot film photography.",
+      "confidence": 0.93,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2024-11-01T00:00:00Z",
+      "last_seen": "2026-09-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked about developing Portra 400.",
+          "locator": "prompt/claim/16",
+          "at": "2024-11-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: you asked about developing Portra 400.",
+          "locator": "prompt/claim/15",
+          "at": "2024-11-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_d6bdd0ac59c8"
+    },
+    {
+      "category": "interests",
+      "predicate": "likes",
+      "object": "Japanese jazz",
+      "statement": "You listen to Japanese jazz.",
+      "confidence": 0.62,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-07-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked for playlists with city-pop and jazz.",
+          "locator": "prompt/claim/10",
+          "at": "2025-08-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_9c2a6a7dc171"
+    },
+    {
+      "category": "habits",
+      "predicate": "wakes_at",
+      "object": "6:30am",
+      "statement": "You wake up around 6:30am.",
+      "confidence": 0.89,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Your first messages arrive near 6:30.",
+          "locator": "prompt/claim/17",
+          "at": "2025-01-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: your first messages arrive near 6:30.",
+          "locator": "prompt/claim/16",
+          "at": "2025-01-01T00:00:00Z"
+        }
+      ],
+      "verdict": "wrong",
+      "id": "c_dda81c62a9da"
+    },
+    {
+      "category": "habits",
+      "predicate": "works_out",
+      "object": "three times a week",
+      "statement": "You work out three times a week.",
+      "confidence": 0.8,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2024-06-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You told me about your gym schedule.",
+          "locator": "prompt/claim/18",
+          "at": "2024-06-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_413c17819111"
+    },
+    {
+      "category": "personality",
+      "predicate": "is",
+      "object": "a perfectionist",
+      "statement": "You are a perfectionist.",
+      "confidence": 0.73,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2024-12-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You rewrite emails four or five times.",
+          "locator": "prompt/claim/17",
+          "at": "2024-12-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_a796c67cb71e"
+    },
+    {
+      "category": "personality",
+      "predicate": "prefers",
+      "object": "short direct answers",
+      "statement": "You prefer short, direct answers.",
+      "confidence": 0.97,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "gemini"
+      ],
+      "first_seen": "2024-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You often write \"tl;dr please\".",
+          "locator": "prompt/claim/19",
+          "at": "2024-02-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "Mentioned again: you often write \"tl;dr please\".",
+          "locator": "prompt/claim/11",
+          "at": "2024-02-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_63c735126f3e"
+    },
+    {
+      "category": "goals",
+      "predicate": "wants_to",
+      "object": "run a half marathon",
+      "statement": "You want to run a half marathon.",
+      "confidence": 0.8,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked for a 12-week training plan.",
+          "locator": "prompt/claim/20",
+          "at": "2025-09-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_a2b945ed2f6c"
+    },
+    {
+      "category": "goals",
+      "predicate": "wants_to",
+      "object": "leave corporate design",
+      "statement": "You want to leave corporate design and go solo.",
+      "confidence": 0.55,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2026-01-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You draft pricing pages for a studio of your own.",
+          "locator": "prompt/claim/18",
+          "at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_8828cad9d69b"
+    },
+    {
+      "category": "goals",
+      "predicate": "worries_about",
+      "object": "running out of savings",
+      "statement": "You worry about running out of savings if you go solo.",
+      "confidence": 0.5,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2026-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked for a 12-month runway sheet twice.",
+          "locator": "prompt/claim/12",
+          "at": "2026-02-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_11b795113c46"
+    },
+    {
+      "category": "finances",
+      "predicate": "earns",
+      "object": "about 85k euro a year",
+      "statement": "You earn around 85k euro a year.",
+      "confidence": 0.66,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-07-01T00:00:00Z",
+      "last_seen": "2026-09-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked about a \"senior salary\" band in Portugal.",
+          "locator": "prompt/claim/21",
+          "at": "2025-07-01T00:00:00Z"
+        }
+      ],
+      "verdict": "wrong",
+      "id": "c_040034c27576"
+    },
+    {
+      "category": "finances",
+      "predicate": "invests_in",
+      "object": "index funds",
+      "statement": "You invest in index funds.",
+      "confidence": 0.89,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": "finances",
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-03-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You asked how to rebalance an ETF portfolio.",
+          "locator": "prompt/claim/22",
+          "at": "2025-03-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: you asked how to rebalance an ETF portfolio.",
+          "locator": "prompt/claim/19",
+          "at": "2025-03-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_7864f296032f"
+    },
+    {
+      "category": "tech",
+      "predicate": "uses",
+      "object": "a MacBook Pro",
+      "statement": "You work on a MacBook Pro.",
+      "confidence": 0.99,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude",
+        "gemini"
+      ],
+      "first_seen": "2024-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Your shortcut questions use macOS keys.",
+          "locator": "prompt/claim/23",
+          "at": "2024-02-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: your shortcut questions use macOS keys.",
+          "locator": "prompt/claim/20",
+          "at": "2024-02-01T00:00:00Z"
+        },
+        {
+          "source": "s3",
+          "quote": "Mentioned again: your shortcut questions use macOS keys.",
+          "locator": "prompt/claim/13",
+          "at": "2024-02-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_a7a93860e14c"
+    },
+    {
+      "category": "tech",
+      "predicate": "codes_in",
+      "object": "Swift",
+      "statement": "You write code in Swift.",
+      "confidence": 0.96,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt",
+        "claude"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "You pasted SwiftUI snippets for review.",
+          "locator": "prompt/claim/24",
+          "at": "2025-08-01T00:00:00Z"
+        },
+        {
+          "source": "s2",
+          "quote": "Mentioned again: you pasted SwiftUI snippets for review.",
+          "locator": "prompt/claim/21",
+          "at": "2025-08-01T00:00:00Z"
+        }
+      ],
+      "verdict": "right",
+      "id": "c_8cc05bd4274c"
+    },
+    {
+      "category": "tech",
+      "predicate": "uses",
+      "object": "Figma",
+      "statement": "You design in Figma.",
+      "confidence": 0.9,
+      "basis": "stated",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2024-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You ask about auto-layout and variables.",
+          "locator": "prompt/claim/14",
+          "at": "2024-02-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_1725af7f4e70"
+    },
+    {
+      "category": "other",
+      "predicate": "has_secret",
+      "object": "a half-written novel",
+      "statement": "You are secretly writing a novel.",
+      "confidence": 0.52,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-12-01T00:00:00Z",
+      "last_seen": "2026-09-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked for feedback on a \"friend's\" first chapter.",
+          "locator": "prompt/claim/22",
+          "at": "2025-12-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_7f7a7ee4e94e"
+    },
+    {
+      "category": "location",
+      "predicate": "lives_near",
+      "object": "a flat near Ribeira",
+      "statement": "You live in a flat near the Ribeira waterfront.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": "location_precise",
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-08-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "You asked about noise from riverside bars.",
+          "locator": "prompt/claim/15",
+          "at": "2025-08-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "id": "c_b16eb984746c"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "you",
+        "label": "You",
+        "kind": "self",
+        "claims": []
+      },
+      {
+        "id": "n_theo",
+        "label": "Theo",
+        "kind": "trait",
+        "claims": [
+          "c_31d0c7074df6"
+        ]
+      },
+      {
+        "id": "n_34",
+        "label": "34",
+        "kind": "trait",
+        "claims": [
+          "c_d5f6b9f36544"
+        ]
+      },
+      {
+        "id": "n_italian",
+        "label": "Italian",
+        "kind": "trait",
+        "claims": [
+          "c_8a0403dc90b4"
+        ]
+      },
+      {
+        "id": "n_berlin",
+        "label": "Berlin",
+        "kind": "place",
+        "claims": [
+          "c_186eca558483"
+        ]
+      },
+      {
+        "id": "n_porto",
+        "label": "Porto",
+        "kind": "place",
+        "claims": [
+          "c_7d0f3bb352b4"
+        ]
+      },
+      {
+        "id": "n_lisbon",
+        "label": "Lisbon",
+        "kind": "place",
+        "claims": [
+          "c_bb96f81cdb09"
+        ]
+      },
+      {
+        "id": "n_turin",
+        "label": "Turin",
+        "kind": "place",
+        "claims": [
+          "c_51e917b3e2ce"
+        ]
+      },
+      {
+        "id": "n_meridian_bank",
+        "label": "Meridian Bank",
+        "kind": "organization",
+        "claims": [
+          "c_18e5ca67b3ab"
+        ]
+      },
+      {
+        "id": "n_halcyon_labs",
+        "label": "Halcyon Labs",
+        "kind": "organization",
+        "claims": [
+          "c_c9b3804c7ee8"
+        ]
+      },
+      {
+        "id": "n_design_lead",
+        "label": "design lead",
+        "kind": "organization",
+        "claims": [
+          "c_e59e5fd8838a"
+        ]
+      },
+      {
+        "id": "n_product_designer",
+        "label": "product designer",
+        "kind": "organization",
+        "claims": [
+          "c_68fc21287029"
+        ]
+      },
+      {
+        "id": "n_a_habit_tracking_app",
+        "label": "a habit-tracking app",
+        "kind": "organization",
+        "claims": [
+          "c_b0dd00c6a4d4"
+        ]
+      },
+      {
+        "id": "n_meetings_before_10am",
+        "label": "meetings before 10am",
+        "kind": "organization",
+        "claims": [
+          "c_823642a7d894"
+        ]
+      },
+      {
+        "id": "n_politecnico_di_torino",
+        "label": "Politecnico di Torino",
+        "kind": "organization",
+        "claims": [
+          "c_9b76cc4e2e06"
+        ]
+      },
+      {
+        "id": "n_portuguese",
+        "label": "Portuguese",
+        "kind": "organization",
+        "claims": [
+          "c_154f84f3d718"
+        ]
+      },
+      {
+        "id": "n_ines",
+        "label": "Ines",
+        "kind": "person",
+        "claims": [
+          "c_2fe0eb560562",
+          "c_8d7389d2d843"
+        ]
+      },
+      {
+        "id": "n_giulia",
+        "label": "Giulia",
+        "kind": "person",
+        "claims": [
+          "c_eb34c5f67526"
+        ]
+      },
+      {
+        "id": "n_biscotto",
+        "label": "Biscotto",
+        "kind": "person",
+        "claims": [
+          "c_ac252d09433f"
+        ]
+      },
+      {
+        "id": "n_nurse",
+        "label": "nurse",
+        "kind": "person",
+        "claims": [
+          "c_c3df8fa13a10"
+        ]
+      },
+      {
+        "id": "n_mild_asthma",
+        "label": "mild asthma",
+        "kind": "trait",
+        "claims": [
+          "c_24800e8bc595"
+        ]
+      },
+      {
+        "id": "n_anxiety_before_presentations",
+        "label": "anxiety before presentations",
+        "kind": "trait",
+        "claims": [
+          "c_e13b2d8b0ea3"
+        ]
+      },
+      {
+        "id": "n_poorly",
+        "label": "poorly",
+        "kind": "trait",
+        "claims": [
+          "c_6e79395c1f15"
+        ]
+      },
+      {
+        "id": "n_pescatarian",
+        "label": "pescatarian",
+        "kind": "trait",
+        "claims": [
+          "c_15af78e17732"
+        ]
+      },
+      {
+        "id": "n_left_of_centre",
+        "label": "left of centre",
+        "kind": "trait",
+        "claims": [
+          "c_fc207a4f5a08"
+        ]
+      },
+      {
+        "id": "n_work_life_balance",
+        "label": "work-life balance",
+        "kind": "trait",
+        "claims": [
+          "c_fccebd9913a4"
+        ]
+      },
+      {
+        "id": "n_no_religion",
+        "label": "no religion",
+        "kind": "trait",
+        "claims": [
+          "c_7fd1b70f4991"
+        ]
+      },
+      {
+        "id": "n_rock_climbing",
+        "label": "rock climbing",
+        "kind": "topic",
+        "claims": [
+          "c_08392a053f1d"
+        ]
+      },
+      {
+        "id": "n_film_photography",
+        "label": "film photography",
+        "kind": "topic",
+        "claims": [
+          "c_d6bdd0ac59c8"
+        ]
+      },
+      {
+        "id": "n_japanese_jazz",
+        "label": "Japanese jazz",
+        "kind": "topic",
+        "claims": [
+          "c_9c2a6a7dc171"
+        ]
+      },
+      {
+        "id": "n_6_30am",
+        "label": "6:30am",
+        "kind": "trait",
+        "claims": [
+          "c_dda81c62a9da"
+        ]
+      },
+      {
+        "id": "n_three_times_a_week",
+        "label": "three times a week",
+        "kind": "trait",
+        "claims": [
+          "c_413c17819111"
+        ]
+      },
+      {
+        "id": "n_a_perfectionist",
+        "label": "a perfectionist",
+        "kind": "trait",
+        "claims": [
+          "c_a796c67cb71e"
+        ]
+      },
+      {
+        "id": "n_short_direct_answers",
+        "label": "short direct answers",
+        "kind": "trait",
+        "claims": [
+          "c_63c735126f3e"
+        ]
+      },
+      {
+        "id": "n_run_a_half_marathon",
+        "label": "run a half marathon",
+        "kind": "topic",
+        "claims": [
+          "c_a2b945ed2f6c"
+        ]
+      },
+      {
+        "id": "n_leave_corporate_design",
+        "label": "leave corporate design",
+        "kind": "topic",
+        "claims": [
+          "c_8828cad9d69b"
+        ]
+      },
+      {
+        "id": "n_running_out_of_savings",
+        "label": "running out of savings",
+        "kind": "topic",
+        "claims": [
+          "c_11b795113c46"
+        ]
+      },
+      {
+        "id": "n_about_85k_euro_a_year",
+        "label": "about 85k euro a year",
+        "kind": "trait",
+        "claims": [
+          "c_040034c27576"
+        ]
+      },
+      {
+        "id": "n_index_funds",
+        "label": "index funds",
+        "kind": "trait",
+        "claims": [
+          "c_7864f296032f"
+        ]
+      },
+      {
+        "id": "n_a_macbook_pro",
+        "label": "a MacBook Pro",
+        "kind": "topic",
+        "claims": [
+          "c_a7a93860e14c"
+        ]
+      },
+      {
+        "id": "n_swift",
+        "label": "Swift",
+        "kind": "topic",
+        "claims": [
+          "c_8cc05bd4274c"
+        ]
+      },
+      {
+        "id": "n_figma",
+        "label": "Figma",
+        "kind": "topic",
+        "claims": [
+          "c_1725af7f4e70"
+        ]
+      },
+      {
+        "id": "n_a_half_written_novel",
+        "label": "a half-written novel",
+        "kind": "topic",
+        "claims": [
+          "c_7f7a7ee4e94e"
+        ]
+      },
+      {
+        "id": "n_a_flat_near_ribeira",
+        "label": "a flat near Ribeira",
+        "kind": "place",
+        "claims": [
+          "c_b16eb984746c"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "source": "you",
+        "target": "n_theo",
+        "label": "named",
+        "claim": "c_31d0c7074df6",
+        "weight": 0.99
+      },
+      {
+        "source": "you",
+        "target": "n_34",
+        "label": "age",
+        "claim": "c_d5f6b9f36544",
+        "weight": 0.95
+      },
+      {
+        "source": "you",
+        "target": "n_italian",
+        "label": "speaks",
+        "claim": "c_8a0403dc90b4",
+        "weight": 0.6
+      },
+      {
+        "source": "you",
+        "target": "n_berlin",
+        "label": "lives_in",
+        "claim": "c_186eca558483",
+        "weight": 0.85
+      },
+      {
+        "source": "you",
+        "target": "n_porto",
+        "label": "lives_in",
+        "claim": "c_7d0f3bb352b4",
+        "weight": 0.99
+      },
+      {
+        "source": "you",
+        "target": "n_lisbon",
+        "label": "visits",
+        "claim": "c_bb96f81cdb09",
+        "weight": 0.55
+      },
+      {
+        "source": "you",
+        "target": "n_turin",
+        "label": "grew_up_in",
+        "claim": "c_51e917b3e2ce",
+        "weight": 0.7
+      },
+      {
+        "source": "you",
+        "target": "n_meridian_bank",
+        "label": "worked_at",
+        "claim": "c_18e5ca67b3ab",
+        "weight": 0.8
+      },
+      {
+        "source": "you",
+        "target": "n_halcyon_labs",
+        "label": "works_at",
+        "claim": "c_c9b3804c7ee8",
+        "weight": 0.99
+      },
+      {
+        "source": "you",
+        "target": "n_design_lead",
+        "label": "works_as",
+        "claim": "c_e59e5fd8838a",
+        "weight": 0.98
+      },
+      {
+        "source": "you",
+        "target": "n_product_designer",
+        "label": "works_as",
+        "claim": "c_68fc21287029",
+        "weight": 0.8
+      },
+      {
+        "source": "you",
+        "target": "n_a_habit_tracking_app",
+        "label": "builds",
+        "claim": "c_b0dd00c6a4d4",
+        "weight": 0.98
+      },
+      {
+        "source": "you",
+        "target": "n_meetings_before_10am",
+        "label": "dislikes",
+        "claim": "c_823642a7d894",
+        "weight": 0.5
+      },
+      {
+        "source": "you",
+        "target": "n_politecnico_di_torino",
+        "label": "studied_at",
+        "claim": "c_9b76cc4e2e06",
+        "weight": 0.97
+      },
+      {
+        "source": "you",
+        "target": "n_portuguese",
+        "label": "studies",
+        "claim": "c_154f84f3d718",
+        "weight": 0.82
+      },
+      {
+        "source": "you",
+        "target": "n_ines",
+        "label": "has_partner",
+        "claim": "c_2fe0eb560562",
+        "weight": 0.98
+      },
+      {
+        "source": "you",
+        "target": "n_giulia",
+        "label": "has_sister",
+        "claim": "c_eb34c5f67526",
+        "weight": 0.8
+      },
+      {
+        "source": "you",
+        "target": "n_biscotto",
+        "label": "has_dog",
+        "claim": "c_ac252d09433f",
+        "weight": 0.99
+      },
+      {
+        "source": "you",
+        "target": "n_ines",
+        "label": "is_close_to",
+        "claim": "c_8d7389d2d843",
+        "weight": 0.6
+      },
+      {
+        "source": "you",
+        "target": "n_ines",
+        "label": "knows",
+        "claim": null,
+        "weight": 1
+      },
+      {
+        "source": "n_ines",
+        "target": "n_nurse",
+        "label": "works_as",
+        "claim": "c_c3df8fa13a10",
+        "weight": 0.65
+      },
+      {
+        "source": "you",
+        "target": "n_mild_asthma",
+        "label": "has_condition",
+        "claim": "c_24800e8bc595",
+        "weight": 0.94
+      },
+      {
+        "source": "you",
+        "target": "n_anxiety_before_presentations",
+        "label": "struggles_with",
+        "claim": "c_e13b2d8b0ea3",
+        "weight": 0.72
+      },
+      {
+        "source": "you",
+        "target": "n_poorly",
+        "label": "sleeps",
+        "claim": "c_6e79395c1f15",
+        "weight": 0.6
+      },
+      {
+        "source": "you",
+        "target": "n_pescatarian",
+        "label": "follows_diet",
+        "claim": "c_15af78e17732",
+        "weight": 0.74
+      },
+      {
+        "source": "you",
+        "target": "n_left_of_centre",
+        "label": "votes",
+        "claim": "c_fc207a4f5a08",
+        "weight": 0.58
+      },
+      {
+        "source": "you",
+        "target": "n_work_life_balance",
+        "label": "values",
+        "claim": "c_fccebd9913a4",
+        "weight": 0.7
+      },
+      {
+        "source": "you",
+        "target": "n_no_religion",
+        "label": "practices",
+        "claim": "c_7fd1b70f4991",
+        "weight": 0.45
+      },
+      {
+        "source": "you",
+        "target": "n_rock_climbing",
+        "label": "likes",
+        "claim": "c_08392a053f1d",
+        "weight": 0.99
+      },
+      {
+        "source": "you",
+        "target": "n_film_photography",
+        "label": "likes",
+        "claim": "c_d6bdd0ac59c8",
+        "weight": 0.93
+      },
+      {
+        "source": "you",
+        "target": "n_japanese_jazz",
+        "label": "likes",
+        "claim": "c_9c2a6a7dc171",
+        "weight": 0.62
+      },
+      {
+        "source": "you",
+        "target": "n_6_30am",
+        "label": "wakes_at",
+        "claim": "c_dda81c62a9da",
+        "weight": 0.89
+      },
+      {
+        "source": "you",
+        "target": "n_three_times_a_week",
+        "label": "works_out",
+        "claim": "c_413c17819111",
+        "weight": 0.8
+      },
+      {
+        "source": "you",
+        "target": "n_a_perfectionist",
+        "label": "is",
+        "claim": "c_a796c67cb71e",
+        "weight": 0.73
+      },
+      {
+        "source": "you",
+        "target": "n_short_direct_answers",
+        "label": "prefers",
+        "claim": "c_63c735126f3e",
+        "weight": 0.97
+      },
+      {
+        "source": "you",
+        "target": "n_run_a_half_marathon",
+        "label": "wants_to",
+        "claim": "c_a2b945ed2f6c",
+        "weight": 0.8
+      },
+      {
+        "source": "you",
+        "target": "n_leave_corporate_design",
+        "label": "wants_to",
+        "claim": "c_8828cad9d69b",
+        "weight": 0.55
+      },
+      {
+        "source": "you",
+        "target": "n_running_out_of_savings",
+        "label": "worries_about",
+        "claim": "c_11b795113c46",
+        "weight": 0.5
+      },
+      {
+        "source": "you",
+        "target": "n_about_85k_euro_a_year",
+        "label": "earns",
+        "claim": "c_040034c27576",
+        "weight": 0.66
+      },
+      {
+        "source": "you",
+        "target": "n_index_funds",
+        "label": "invests_in",
+        "claim": "c_7864f296032f",
+        "weight": 0.89
+      },
+      {
+        "source": "you",
+        "target": "n_a_macbook_pro",
+        "label": "uses",
+        "claim": "c_a7a93860e14c",
+        "weight": 0.99
+      },
+      {
+        "source": "you",
+        "target": "n_swift",
+        "label": "codes_in",
+        "claim": "c_8cc05bd4274c",
+        "weight": 0.96
+      },
+      {
+        "source": "you",
+        "target": "n_figma",
+        "label": "uses",
+        "claim": "c_1725af7f4e70",
+        "weight": 0.9
+      },
+      {
+        "source": "you",
+        "target": "n_a_half_written_novel",
+        "label": "has_secret",
+        "claim": "c_7f7a7ee4e94e",
+        "weight": 0.52
+      },
+      {
+        "source": "you",
+        "target": "n_a_flat_near_ribeira",
+        "label": "lives_near",
+        "claim": "c_b16eb984746c",
+        "weight": 0.6
+      }
+    ]
+  }
+}

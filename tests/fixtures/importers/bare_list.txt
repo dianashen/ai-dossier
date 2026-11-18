@@ -1,0 +1,1 @@
+[{"category":"tech","statement":"You use Vim.","predicate":"uses","object":"Vim","basis":"stated","confidence":0.7}]

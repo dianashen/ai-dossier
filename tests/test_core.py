@@ -1,0 +1,229 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from aidossier import graph, merge, report
+from aidossier.extract import heuristic, llm
+from aidossier.extract.provider import FakeProvider, ProviderError, check_local_url
+from aidossier.extract.sensitive import classify
+from aidossier.schema import Claim, Conversation, Dossier, Evidence, Message, claim_key, finalize, to_dict
+
+ROOT = Path(__file__).resolve().parent.parent
+
+try:
+    from aidossier.importers import load_any  # noqa: F401
+    HAVE_IMPORTERS = True
+except ImportError:
+    HAVE_IMPORTERS = False
+
+
+def conv(*msgs, assistant='chatgpt'):
+    return Conversation(assistant, 't', 'conv/x', [
+        Message(role, text, f'conv/x/msg/{i}', '2025-01-01T00:00:00Z') for i, (role, text) in enumerate(msgs)])
+
+
+def mk(obj='Lisbon', pred='lives_in', cat='location', conf=0.5, basis='stated', **kw):
+    ev = kw.pop('evidence', [Evidence('s1', f'q {obj} {conf}')])
+    return finalize(Claim(cat, pred, obj, f'You {pred} {obj}.', conf, basis, evidence=ev, **kw))
+
+
+def objects(claims):
+    return {(c.predicate, c.object) for c in claims}
+
+
+class HeuristicTests(unittest.TestCase):
+    def run_h(self, role, text):
+        return heuristic.extract([conv((role, text))], 's1')
+
+    def test_patterns(self):
+        text = ("I live in Lisbon, Portugal. I work at Tidewell. I work as a product designer. "
+                "My wife Ana is great. My dog is named Biscuit. I'm allergic to shellfish. "
+                "I've been diagnosed with asthma. I love rock climbing. I hate cilantro. "
+                "I'm learning Portuguese. I'm 34 years old.")
+        got = objects(self.run_h('user', text))
+        for pair in [('lives_in', 'Lisbon'), ('works_at', 'Tidewell'), ('works_as', 'product designer'),
+                     ('has_partner', 'Ana'), ('has_dog', 'Biscuit'), ('allergic_to', 'shellfish'),
+                     ('has_condition', 'asthma'), ('likes', 'rock climbing'), ('dislikes', 'cilantro'),
+                     ('learning', 'Portuguese'), ('age', '34')]:
+            self.assertIn(pair, got)
+
+    def test_statement_and_confidence(self):
+        c = self.run_h('user', 'I live in Lisbon.')[0]
+        self.assertEqual(c.statement, 'You live in Lisbon.')
+        self.assertEqual((c.basis, c.confidence, c.subject), ('stated', 0.8, 'you'))
+        self.assertEqual(c.evidence[0].quote, 'I live in Lisbon')
+
+    def test_memory_lines(self):
+        cs = self.run_h('memory', "User lives in Lisbon.\nThe user's partner is Ines.\nUser is 35 years old.")
+        self.assertEqual({(c.predicate, c.object) for c in cs},
+                         {('lives_in', 'Lisbon'), ('has_partner', 'Ines'), ('age', '35')})
+        self.assertTrue(all(c.basis == 'remembered' and c.confidence == 0.9 for c in cs))
+
+    def test_ignores_assistant_and_negation(self):
+        self.assertEqual(self.run_h('assistant', 'I live in Lisbon.'), [])
+        self.assertEqual(self.run_h('user', "I don't live in Lisbon."), [])
+        self.assertEqual(self.run_h('user', "I'm a bit tired."), [])
+
+    def test_health_flag(self):
+        c = self.run_h('user', "I'm allergic to shellfish.")[0]
+        self.assertEqual(c.sensitive, 'health')
+
+
+class SensitiveTests(unittest.TestCase):
+    def test_classify(self):
+        cases = [('health', 'has_condition', 'asthma', 'health'),
+                 ('beliefs', 'follows', 'Buddhism', 'religion'),
+                 ('beliefs', 'votes_for', 'Democrats', 'politics'),
+                 ('other', 'has', 'a mortgage', 'finances'),
+                 ('location', 'lives_at', '12 Baker Street', 'location_precise'),
+                 ('interests', 'likes', 'bouldering', None)]
+        for cat, pred, obj, want in cases:
+            c = classify(mk(obj, pred, cat))
+            self.assertEqual(c.sensitive, want, obj)
+
+    def test_keeps_existing(self):
+        self.assertEqual(classify(mk('asthma', 'has', 'health', sensitive='legal')).sensitive, 'legal')
+
+
+class MergeTests(unittest.TestCase):
+    def test_confidence_math_and_cap(self):
+        out = merge.merge_claims([mk(conf=0.5), mk(conf=0.6)])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0].confidence, 0.8)
+        out = merge.merge_claims([mk(conf=0.95), mk(conf=0.95)])
+        self.assertEqual(out[0].confidence, 0.99)
+        self.assertEqual(merge.merge_claims([mk(conf=0.7)])[0].confidence, 0.7)
+
+    def test_fields(self):
+        a = mk(conf=0.4, basis='inferred', assistants=['claude'], first_seen='2025-01-01T00:00:00Z',
+               last_seen='2025-02-01T00:00:00Z', evidence=[Evidence('s1', 'same'), Evidence('s1', 'a')])
+        b = mk(conf=0.9, basis='remembered', assistants=['chatgpt'], sensitive='health',
+               first_seen='2024-01-01T00:00:00Z', last_seen='2026-01-01T00:00:00Z', verdict='right',
+               evidence=[Evidence('s1', 'same'), Evidence('s2', 'same')])
+        b.statement = 'You live in Lisbon.'
+        a.statement = 'Other.'
+        m = merge.merge_claims([a, b])[0]
+        self.assertEqual(m.assistants, ['chatgpt', 'claude'])
+        self.assertEqual(m.basis, 'remembered')
+        self.assertEqual((m.sensitive, m.verdict, m.statement), ('health', 'right', 'You live in Lisbon.'))
+        self.assertEqual((m.first_seen, m.last_seen), ('2024-01-01T00:00:00Z', '2026-01-01T00:00:00Z'))
+        self.assertEqual([(e.source, e.quote) for e in m.evidence], [('s1', 'same'), ('s1', 'a'), ('s2', 'same')])
+
+    def test_basis_priority_and_evidence_cap(self):
+        self.assertEqual(merge.merge_claims([mk(basis='inferred'), mk(basis='stated')])[0].basis, 'stated')
+        many = [mk(evidence=[Evidence('s1', f'q{i}')]) for i in range(12)]
+        self.assertEqual(len(merge.merge_claims(many)[0].evidence), 8)
+
+    def test_key_case_insensitive(self):
+        self.assertEqual(len(merge.merge_claims([mk('Lisbon'), mk('lisbon ')])), 1)
+
+    def test_contradictions(self):
+        old = mk('Denver', last_seen='2024-01-01T00:00:00Z')
+        new = mk('Lisbon', last_seen='2025-01-01T00:00:00Z')
+        likes = [mk('chess', 'likes', 'interests'), mk('go', 'likes', 'interests')]
+        found = merge.find_contradictions([new, old] + likes)
+        self.assertEqual(len(found), 1)
+        self.assertEqual([c.object for c in found[0]['claims']], ['Denver', 'Lisbon'])
+
+
+class GraphTests(unittest.TestCase):
+    def test_shape(self):
+        a = mk('Lisbon', conf=0.9)
+        b = mk('Lisbon', 'visited', 'location', conf=0.5)
+        c = mk('Rust', 'works_with', 'tech')
+        d = mk('Cilantro', 'dislikes', 'interests', subject='Ana')
+        g = graph.build_graph([a, b, c, d, mk('Ghost', 'fears', 'other', subject='Ana')])
+        ids = {n['id']: n for n in g['nodes']}
+        self.assertEqual(ids['you'], {'id': 'you', 'label': 'You', 'kind': 'self', 'claims': []})
+        self.assertEqual(ids['n_lisbon']['kind'], 'place')
+        self.assertEqual(ids['n_lisbon']['claims'], [a.id, b.id])
+        self.assertEqual(ids['n_ana']['kind'], 'person')
+        knows = [e for e in g['edges'] if e['label'] == 'knows']
+        self.assertEqual(len(knows), 1)
+        self.assertTrue(any(e['source'] == 'n_ana' and e['target'] == 'n_cilantro' for e in g['edges']))
+        e = next(e for e in g['edges'] if e['claim'] == a.id)
+        self.assertEqual((e['source'], e['target'], e['label'], e['weight']), ('you', 'n_lisbon', 'lives_in', 0.9))
+
+
+class ReportTests(unittest.TestCase):
+    def make_web(self, tmp):
+        web = Path(tmp)
+        (web / 'index.html').write_text('<html><head><link rel="stylesheet" href="style.css"></head>'
+                                        '<body><script src="app.js"></script></body></html>')
+        (web / 'style.css').write_text('body{color:red}')
+        (web / 'app.js').write_text('var x = 1;')
+        return web
+
+    def test_embedding_and_escaping(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            web = self.make_web(tmp)
+            c = mk('</script><b>x', 'is', 'other')
+            html = report.render_html(Dossier(claims=[c], generated_at='now'), web)
+        self.assertIn('<style>', html)
+        self.assertIn('body{color:red}', html)
+        self.assertNotIn('href="style.css"', html)
+        self.assertNotIn('src="app.js"', html)
+        self.assertIn('var x = 1;', html)
+        self.assertEqual(html.count('</script>'), 2)  # data tag + app tag only
+        self.assertIn('<\\/script>', html)
+        start = html.index('id="dossier-data">') + len('id="dossier-data">')
+        data = json.loads(html[start:html.index('</script>', start)])
+        self.assertEqual(data['claims'][0]['object'], '</script><b>x')
+        self.assertLess(start, html.index('var x'))
+
+
+class LlmTests(unittest.TestCase):
+    def test_quote_filter_and_memory_basis(self):
+        c = conv(('user', 'I live in Lisbon and love chess.'), ('memory', 'User has a dog named Biscuit.'))
+        good = {'category': 'location', 'predicate': 'lives_in', 'object': 'Lisbon', 'statement': 'You live in Lisbon.',
+                'basis': 'stated', 'confidence': 0.9, 'sensitive': 'none', 'quote': 'I live in Lisbon'}
+        bad = dict(good, object='Paris', quote='I live in Paris')
+        mem = dict(good, category='relationships', predicate='has_dog', object='Biscuit', basis='stated',
+                   quote='has a dog named Biscuit')
+        calls = []
+        claims, stats = llm.extract([c], 's1', FakeProvider({'claims': [good, bad, mem]}),
+                                    lambda d, t: calls.append((d, t)))
+        self.assertEqual({x.object for x in claims}, {'Lisbon', 'Biscuit'})
+        self.assertEqual(stats['dropped'], 1)
+        self.assertEqual(next(x for x in claims if x.object == 'Biscuit').basis, 'remembered')
+        self.assertEqual(calls, [(1, 1)])
+
+    def test_failed_chunk_is_skipped(self):
+        c = conv(('user', 'a' * 2500), ('user', 'b' * 2990), ('user', 'I live in Lisbon.'))
+        self.assertEqual(len(llm.chunk_messages(c)), 3)
+        ok = {'claims': [{'category': 'location', 'predicate': 'lives_in', 'object': 'Lisbon',
+                          'statement': 'You live in Lisbon.', 'quote': 'I live in Lisbon'}]}
+        claims, stats = llm.extract([c], 's1', FakeProvider([ProviderError('boom'), {'claims': []}, ok]))
+        self.assertEqual((stats['failed'], stats['chunks'], len(claims)), (1, 3, 1))
+
+    def test_local_url_only(self):
+        self.assertEqual(check_local_url('http://localhost:11434/'), 'http://localhost:11434')
+        for bad in ('https://localhost', 'http://example.com', 'http://user:p@localhost'):
+            with self.assertRaises(ValueError):
+                check_local_url(bad)
+
+
+@unittest.skipUnless(HAVE_IMPORTERS, 'aidossier.importers not available')
+class EndToEndTests(unittest.TestCase):
+    def test_build_demo(self):
+        from aidossier.cli import build_dossier
+        d = build_dossier([ROOT / 'examples' / 'demo'])
+        self.assertGreater(len(d.claims), 30)
+        self.assertEqual({s.assistant for s in d.sources}, {'chatgpt', 'claude', 'gemini'})
+        keys = [claim_key(c) for c in d.claims]
+        self.assertEqual(len(keys), len(set(keys)))
+        lisbon = next(c for c in d.claims if c.predicate == 'lives_in' and c.object == 'Lisbon')
+        self.assertEqual(lisbon.basis, 'remembered')
+        self.assertEqual(lisbon.assistants, ['chatgpt', 'claude', 'gemini'])
+        self.assertGreater(lisbon.confidence, 0.95)
+        self.assertTrue(any(c.basis == 'inferred' for c in d.claims))
+        self.assertTrue(any(c.sensitive for c in d.claims))
+        lives = [c for c in merge.find_contradictions(d.claims) if c['predicate'] == 'lives_in']
+        self.assertEqual([c.object for c in lives[0]['claims']], ['Denver', 'Lisbon'])
+        self.assertIn('n_lisbon', {n['id'] for n in d.graph['nodes']})
+        json.dumps(to_dict(d))
+
+
+if __name__ == '__main__':
+    unittest.main()

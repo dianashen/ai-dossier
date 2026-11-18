@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# macOS
+.DS_Store
+
+# Private output: never commit
+dossier*.json
+/*.html
+*.zip
+
+# Keep examples
+!examples/
+!examples/**

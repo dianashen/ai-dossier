@@ -1,0 +1,1702 @@
+[
+ {
+  "id": "d001",
+  "title": "Denver apartment hunting",
+  "create_time": 1709510400.0,
+  "update_time": 1709510700.0,
+  "current_node": "m4",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "parent": "root",
+    "children": [
+     "m0"
+    ],
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1709510400.0,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "m0": {
+    "id": "m0",
+    "parent": "sys",
+    "children": [
+     "m1"
+    ],
+    "message": {
+     "id": "m0",
+     "create_time": 1709510460.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I live in Denver and my lease ends in May. Any tips for negotiating a renewal?"
+      ]
+     }
+    }
+   },
+   "m1": {
+    "id": "m1",
+    "parent": "m0",
+    "children": [
+     "m2"
+    ],
+    "message": {
+     "id": "m1",
+     "create_time": 1709510520.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Ask early, compare nearby listings, and offer a longer term for a lower rent."
+      ]
+     }
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "parent": "m1",
+    "children": [
+     "m3"
+    ],
+    "message": {
+     "id": "m2",
+     "create_time": 1709510580.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I work at Brightpath, so the commute matters. I work as a UX researcher."
+      ]
+     }
+    }
+   },
+   "m3": {
+    "id": "m3",
+    "parent": "m2",
+    "children": [
+     "m4"
+    ],
+    "message": {
+     "id": "m3",
+     "create_time": 1709510640.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Then a place near the light rail line is a good target."
+      ]
+     }
+    }
+   },
+   "m4": {
+    "id": "m4",
+    "parent": "m3",
+    "children": [],
+    "message": {
+     "id": "m4",
+     "create_time": 1709510700.0,
+     "recipient": "bio",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "User lives in Denver, Colorado."
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "d002",
+  "title": "Dinner ideas without shellfish",
+  "create_time": 1718668800.0,
+  "update_time": 1718669160.0,
+  "current_node": "m5",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "parent": "root",
+    "children": [
+     "m0"
+    ],
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1718668800.0,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "m0": {
+    "id": "m0",
+    "parent": "sys",
+    "children": [
+     "m1"
+    ],
+    "message": {
+     "id": "m0",
+     "create_time": 1718668860.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I'm allergic to shellfish. What can I cook tonight that feels fancy? My partner Ines is coming over."
+      ]
+     }
+    }
+   },
+   "m1": {
+    "id": "m1",
+    "parent": "m0",
+    "children": [
+     "m2"
+    ],
+    "message": {
+     "id": "m1",
+     "create_time": 1718668920.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Try a lemon-herb roast chicken with crispy potatoes."
+      ]
+     }
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "parent": "m1",
+    "children": [
+     "m3"
+    ],
+    "message": {
+     "id": "m2",
+     "create_time": 1718668980.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Perfect. My dog Biscuit will beg the whole time."
+      ]
+     }
+    }
+   },
+   "m3": {
+    "id": "m3",
+    "parent": "m2",
+    "children": [
+     "m4"
+    ],
+    "message": {
+     "id": "m3",
+     "create_time": 1718669040.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Keep the garlic away from Biscuit."
+      ]
+     }
+    }
+   },
+   "m4": {
+    "id": "m4",
+    "parent": "m3",
+    "children": [
+     "m5"
+    ],
+    "message": {
+     "id": "m4",
+     "create_time": 1718669100.0,
+     "recipient": "bio",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "User is allergic to shellfish."
+      ]
+     }
+    }
+   },
+   "m5": {
+    "id": "m5",
+    "parent": "m4",
+    "children": [],
+    "message": {
+     "id": "m5",
+     "create_time": 1718669160.0,
+     "recipient": "bio",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "User's partner is Ines."
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "d003",
+  "title": "Bouldering plateau",
+  "create_time": 1725840000.0,
+  "update_time": 1725840300.0,
+  "current_node": "m4",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "parent": "root",
+    "children": [
+     "m0"
+    ],
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1725840000.0,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "m0": {
+    "id": "m0",
+    "parent": "sys",
+    "children": [
+     "m1"
+    ],
+    "message": {
+     "id": "m0",
+     "create_time": 1725840060.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I love bouldering but I'm stuck on V4. I hate hangboarding because it is so boring."
+      ]
+     }
+    }
+   },
+   "m1": {
+    "id": "m1",
+    "parent": "m0",
+    "children": [
+     "m2"
+    ],
+    "message": {
+     "id": "m1",
+     "create_time": 1725840120.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Try limiting your sessions to two focused projects and rest more."
+      ]
+     }
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "parent": "m1",
+    "children": [
+     "m3"
+    ],
+    "message": {
+     "id": "m2",
+     "create_time": 1725840180.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I'm 34 years old, so recovery is not what it was."
+      ]
+     }
+    }
+   },
+   "m3": {
+    "id": "m3",
+    "parent": "m2",
+    "children": [
+     "m4"
+    ],
+    "message": {
+     "id": "m3",
+     "create_time": 1725840240.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Sleep and protein matter more at that stage."
+      ]
+     }
+    }
+   },
+   "m4": {
+    "id": "m4",
+    "parent": "m3",
+    "children": [],
+    "message": {
+     "id": "m4",
+     "create_time": 1725840300.0,
+     "recipient": "bio",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "User loves bouldering."
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "d004",
+  "title": "Asthma and the Colorado air",
+  "create_time": 1732147200.0,
+  "update_time": 1732147380.0,
+  "current_node": "m2",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "parent": "root",
+    "children": [
+     "m0"
+    ],
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1732147200.0,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "m0": {
+    "id": "m0",
+    "parent": "sys",
+    "children": [
+     "m1"
+    ],
+    "message": {
+     "id": "m0",
+     "create_time": 1732147260.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I've been diagnosed with mild asthma. Does cold air make running worse?"
+      ]
+     }
+    }
+   },
+   "m1": {
+    "id": "m1",
+    "parent": "m0",
+    "children": [
+     "m2"
+    ],
+    "message": {
+     "id": "m1",
+     "create_time": 1732147320.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "It can. Warm up indoors and keep your inhaler with you."
+      ]
+     }
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "parent": "m1",
+    "children": [],
+    "message": {
+     "id": "m2",
+     "create_time": 1732147380.0,
+     "recipient": "bio",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "User was diagnosed with mild asthma."
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "d005",
+  "title": "Portuguese for beginners",
+  "create_time": 1736899200.0,
+  "update_time": 1736899500.0,
+  "current_node": "m4",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "parent": "root",
+    "children": [
+     "m0"
+    ],
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1736899200.0,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "m0": {
+    "id": "m0",
+    "parent": "sys",
+    "children": [
+     "m1"
+    ],
+    "message": {
+     "id": "m0",
+     "create_time": 1736899260.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I'm learning Portuguese. My sister Marta found a flat in Lisbon and I may visit."
+      ]
+     }
+    }
+   },
+   "m1": {
+    "id": "m1",
+    "parent": "m0",
+    "children": [
+     "m2"
+    ],
+    "message": {
+     "id": "m1",
+     "create_time": 1736899320.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Start with high-frequency verbs and listen to slow podcasts."
+      ]
+     }
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "parent": "m1",
+    "children": [
+     "m3"
+    ],
+    "message": {
+     "id": "m2",
+     "create_time": 1736899380.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I'm also learning Rust at night, so my brain is full."
+      ]
+     }
+    }
+   },
+   "m3": {
+    "id": "m3",
+    "parent": "m2",
+    "children": [
+     "m4"
+    ],
+    "message": {
+     "id": "m3",
+     "create_time": 1736899440.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Pick one thing for the morning and one for the evening."
+      ]
+     }
+    }
+   },
+   "m4": {
+    "id": "m4",
+    "parent": "m3",
+    "children": [],
+    "message": {
+     "id": "m4",
+     "create_time": 1736899500.0,
+     "recipient": "bio",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "User is learning Portuguese."
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "d006",
+  "title": "Moving abroad checklist",
+  "create_time": 1740873600.0,
+  "update_time": 1740873960.0,
+  "current_node": "m5",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "parent": "root",
+    "children": [
+     "m0"
+    ],
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1740873600.0,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "m0": {
+    "id": "m0",
+    "parent": "sys",
+    "children": [
+     "m1"
+    ],
+    "message": {
+     "id": "m0",
+     "create_time": 1740873660.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I just moved to Lisbon! I live in Lisbon now and need a tax checklist."
+      ]
+     }
+    }
+   },
+   "m1": {
+    "id": "m1",
+    "parent": "m0",
+    "children": [
+     "m2"
+    ],
+    "message": {
+     "id": "m1",
+     "create_time": 1740873720.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Register with the tax office and check the NIF requirements."
+      ]
+     }
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "parent": "m1",
+    "children": [
+     "m3"
+    ],
+    "message": {
+     "id": "m2",
+     "create_time": 1740873780.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Also I work at Tidewell now. I work as a product designer, fully remote."
+      ]
+     }
+    }
+   },
+   "m3": {
+    "id": "m3",
+    "parent": "m2",
+    "children": [
+     "m4"
+    ],
+    "message": {
+     "id": "m3",
+     "create_time": 1740873840.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Congratulations on the move and the new role."
+      ]
+     }
+    }
+   },
+   "m4": {
+    "id": "m4",
+    "parent": "m3",
+    "children": [
+     "m5"
+    ],
+    "message": {
+     "id": "m4",
+     "create_time": 1740873900.0,
+     "recipient": "bio",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "User lives in Lisbon, Portugal."
+      ]
+     }
+    }
+   },
+   "m5": {
+    "id": "m5",
+    "parent": "m4",
+    "children": [],
+    "message": {
+     "id": "m5",
+     "create_time": 1740873960.0,
+     "recipient": "bio",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "User is a product designer."
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "d007",
+  "title": "Cover letter for a design lead role",
+  "create_time": 1747008000.0,
+  "update_time": 1747008240.0,
+  "current_node": "m3",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "parent": "root",
+    "children": [
+     "m0"
+    ],
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1747008000.0,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "m0": {
+    "id": "m0",
+    "parent": "sys",
+    "children": [
+     "m1"
+    ],
+    "message": {
+     "id": "m0",
+     "create_time": 1747008060.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I'm a product designer with eight years of experience. Can you tighten this cover letter?"
+      ]
+     }
+    }
+   },
+   "m1": {
+    "id": "m1",
+    "parent": "m0",
+    "children": [
+     "m2"
+    ],
+    "message": {
+     "id": "m1",
+     "create_time": 1747008120.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Lead with outcomes. Replace 'responsible for' with what changed because of you."
+      ]
+     }
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "parent": "m1",
+    "children": [
+     "m3"
+    ],
+    "message": {
+     "id": "m2",
+     "create_time": 1747008180.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I work at Tidewell, but I'm quietly looking around."
+      ]
+     }
+    }
+   },
+   "m3": {
+    "id": "m3",
+    "parent": "m2",
+    "children": [],
+    "message": {
+     "id": "m3",
+     "create_time": 1747008240.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Then keep the letter discreet about your current team."
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "d008",
+  "title": "Pottery class budgeting",
+  "create_time": 1753228800.0,
+  "update_time": 1753229040.0,
+  "current_node": "m3",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "parent": "root",
+    "children": [
+     "m0"
+    ],
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1753228800.0,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "m0": {
+    "id": "m0",
+    "parent": "sys",
+    "children": [
+     "m1"
+    ],
+    "message": {
+     "id": "m0",
+     "create_time": 1753228860.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I'm learning pottery on Sundays. I like making slightly crooked mugs."
+      ]
+     }
+    }
+   },
+   "m1": {
+    "id": "m1",
+    "parent": "m0",
+    "children": [
+     "m2"
+    ],
+    "message": {
+     "id": "m1",
+     "create_time": 1753228920.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Crooked mugs have character. Keep a log of glazes you try."
+      ]
+     }
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "parent": "m1",
+    "children": [
+     "m3"
+    ],
+    "message": {
+     "id": "m2",
+     "create_time": 1753228980.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I'm still paying off student loans, so I need to watch the budget."
+      ]
+     }
+    }
+   },
+   "m3": {
+    "id": "m3",
+    "parent": "m2",
+    "children": [],
+    "message": {
+     "id": "m3",
+     "create_time": 1753229040.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "A small monthly line for hobbies keeps things sustainable."
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "d009",
+  "title": "Planning Japan in April",
+  "create_time": 1759190400.0,
+  "update_time": 1759190700.0,
+  "current_node": "m4",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "parent": "root",
+    "children": [
+     "m0"
+    ],
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1759190400.0,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "m0": {
+    "id": "m0",
+    "parent": "sys",
+    "children": [
+     "m1"
+    ],
+    "message": {
+     "id": "m0",
+     "create_time": 1759190460.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I love ramen and I hate crowds. Plan me ten days in Japan."
+      ]
+     }
+    }
+   },
+   "m1": {
+    "id": "m1",
+    "parent": "m0",
+    "children": [
+     "m2"
+    ],
+    "message": {
+     "id": "m1",
+     "create_time": 1759190520.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Start in Tokyo, then Kanazawa and Kyoto at off-peak hours."
+      ]
+     }
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "parent": "m1",
+    "children": [
+     "m3"
+    ],
+    "message": {
+     "id": "m2",
+     "create_time": 1759190580.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "My wife... sorry, my partner Ines wants hot springs."
+      ]
+     }
+    }
+   },
+   "m3": {
+    "id": "m3",
+    "parent": "m2",
+    "children": [
+     "m4"
+    ],
+    "message": {
+     "id": "m3",
+     "create_time": 1759190640.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Kinosaki and Kurokawa are both calm options."
+      ]
+     }
+    }
+   },
+   "m4": {
+    "id": "m4",
+    "parent": "m3",
+    "children": [],
+    "message": {
+     "id": "m4",
+     "create_time": 1759190700.0,
+     "recipient": "bio",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "User likes ramen."
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "d010",
+  "title": "Sleep schedule",
+  "create_time": 1767830400.0,
+  "update_time": 1767830640.0,
+  "current_node": "m3",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "parent": "root",
+    "children": [
+     "m0"
+    ],
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1767830400.0,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "m0": {
+    "id": "m0",
+    "parent": "sys",
+    "children": [
+     "m1"
+    ],
+    "message": {
+     "id": "m0",
+     "create_time": 1767830460.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I'm a night owl and I can't fall asleep before 2am. I love coffee after dinner, I know."
+      ]
+     }
+    }
+   },
+   "m1": {
+    "id": "m1",
+    "parent": "m0",
+    "children": [
+     "m2"
+    ],
+    "message": {
+     "id": "m1",
+     "create_time": 1767830520.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Late caffeine will delay sleep. Try a cut-off at 2pm."
+      ]
+     }
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "parent": "m1",
+    "children": [
+     "m3"
+    ],
+    "message": {
+     "id": "m2",
+     "create_time": 1767830580.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "My dog Biscuit wakes me at 7 anyway."
+      ]
+     }
+    }
+   },
+   "m3": {
+    "id": "m3",
+    "parent": "m2",
+    "children": [],
+    "message": {
+     "id": "m3",
+     "create_time": 1767830640.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "A consistent wake time helps more than a consistent bedtime."
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "d011",
+  "title": "Birthday dinner for Marta",
+  "create_time": 1773446400.0,
+  "update_time": 1773446700.0,
+  "current_node": "m4",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "parent": "root",
+    "children": [
+     "m0"
+    ],
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1773446400.0,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "m0": {
+    "id": "m0",
+    "parent": "sys",
+    "children": [
+     "m1"
+    ],
+    "message": {
+     "id": "m0",
+     "create_time": 1773446460.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "It is my sister Marta's birthday and she hates surprises. Suggest a restaurant in Lisbon."
+      ]
+     }
+    }
+   },
+   "m1": {
+    "id": "m1",
+    "parent": "m0",
+    "children": [
+     "m2"
+    ],
+    "message": {
+     "id": "m1",
+     "create_time": 1773446520.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Try a small tasca in Alfama with a tasting menu."
+      ]
+     }
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "parent": "m1",
+    "children": [
+     "m3"
+    ],
+    "message": {
+     "id": "m2",
+     "create_time": 1773446580.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I'm 35 years old now, so I get to pick this time."
+      ]
+     }
+    }
+   },
+   "m3": {
+    "id": "m3",
+    "parent": "m2",
+    "children": [
+     "m4"
+    ],
+    "message": {
+     "id": "m3",
+     "create_time": 1773446640.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Happy birthday! Book early."
+      ]
+     }
+    }
+   },
+   "m4": {
+    "id": "m4",
+    "parent": "m3",
+    "children": [],
+    "message": {
+     "id": "m4",
+     "create_time": 1773446700.0,
+     "recipient": "bio",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "User is 35 years old."
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "d012",
+  "title": "Tidewell design review prep",
+  "create_time": 1780358400.0,
+  "update_time": 1780358640.0,
+  "current_node": "m3",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "parent": "root",
+    "children": [
+     "m0"
+    ],
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1780358400.0,
+     "recipient": "all",
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "m0": {
+    "id": "m0",
+    "parent": "sys",
+    "children": [
+     "m1"
+    ],
+    "message": {
+     "id": "m0",
+     "create_time": 1780358460.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I'm a design lead at Tidewell and my review is on Friday. I work as a staff product designer."
+      ]
+     }
+    }
+   },
+   "m1": {
+    "id": "m1",
+    "parent": "m0",
+    "children": [
+     "m2"
+    ],
+    "message": {
+     "id": "m1",
+     "create_time": 1780358520.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Gather three projects with measurable results and one story about a failure."
+      ]
+     }
+    }
+   },
+   "m2": {
+    "id": "m2",
+    "parent": "m1",
+    "children": [
+     "m3"
+    ],
+    "message": {
+     "id": "m2",
+     "create_time": 1780358580.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "I enjoy writing small design essays, so I could share one."
+      ]
+     }
+    }
+   },
+   "m3": {
+    "id": "m3",
+    "parent": "m2",
+    "children": [],
+    "message": {
+     "id": "m3",
+     "create_time": 1780358640.0,
+     "recipient": "all",
+     "metadata": {},
+     "author": {
+      "role": "assistant"
+     },
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "An essay is a good artifact for a promotion packet."
+      ]
+     }
+    }
+   }
+  }
+ }
+]

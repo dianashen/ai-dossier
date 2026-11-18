@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-dossier"
+version = "0.1.0"
+description = "What your AI thinks it knows about you. A local-only knowledge graph of AI claims about you."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+aidossier = "aidossier.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["aidossier*"]
+
+[tool.setuptools.package-data]
+aidossier = ["prompt.md", "web/*"]

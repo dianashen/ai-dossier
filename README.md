@@ -1,0 +1,152 @@
+# AI Dossier
+
+**What your AI thinks it knows about you.**
+
+Ask your AI to list everything it knows about you. Then mark each claim: right, wrong, or outdated. Get an accuracy score and year-end cards you can share.
+
+![AI Dossier hero demo](docs/hero.gif)
+
+<!-- TODO: record docs/hero.gif (Wrapped cards, graph, review, share card). -->
+
+> **Nothing leaves your machine.** No network calls. No telemetry. No CDN. Works from `file://`.
+
+AI Dossier builds a knowledge graph of every claim your AI assistants hold about you. It shows what you told them, what they remember, and what they guessed.
+
+## Try it in 2 minutes
+
+This path needs no install. Your browser does all the work.
+
+1. Copy the prompt from [`aidossier/prompt.md`](aidossier/prompt.md). Or run `python3 -m aidossier prompt --copy`.
+2. Paste the prompt into ChatGPT, Claude, or Gemini.
+3. Save the JSON reply as a file. Example: `chatgpt.json`.
+4. Open the page: <https://OWNER.github.io/ai-dossier/> (placeholder link). Or open `aidossier/web/index.html` from your disk.
+5. Drop the file on the page. Or use "Paste reply".
+
+Do steps 2 and 3 for more than one AI. Drop all the files together. Then see "Which AI knows you best".
+
+The page accepts the JSON in a Markdown code fence, with text before or after it. It also accepts a bare list of claims.
+
+## Full audit
+
+This path reads your official data exports. It takes about 15 minutes. Python 3.11 or newer is the only need. There are no packages to install.
+
+### 1. Request your exports
+
+- **ChatGPT:** Settings → Data controls → Export data. You get an email with a `.zip` file.
+- **Claude:** Settings → Privacy → Export data. You get an email with a `.zip` file.
+
+Keep the `.zip` files as they are. Do not unzip them.
+
+### 2. Copy your saved memories (optional)
+
+1. In ChatGPT, open the memory settings page.
+2. Copy the saved memories.
+3. Paste them into a text file. Example: `chatgpt-memory.txt`.
+4. Put one memory on each line.
+
+The file name sets the assistant name. You can also use `--assistant NAME`.
+
+### 3. Build and report
+
+```bash
+python3 -m aidossier build chatgpt-export.zip claude-export.zip chatgpt-memory.txt -o dossier.json
+python3 -m aidossier report dossier.json -o dossier.html --open
+```
+
+The `build` command prints a short summary. It shows claims by basis, claims by assistant, and the sensitive count.
+
+The `report` command writes one HTML file. The file holds the app and your dossier. Open it in any browser.
+
+### 4. Add a local model (optional)
+
+Without a model, AI Dossier uses simple pattern rules. They find what you said. A local model also finds what the AI *guessed*.
+
+```bash
+ollama pull qwen3.5:2b
+python3 -m aidossier build chatgpt-export.zip -o dossier.json --model qwen3.5:2b
+```
+
+Use `--model-url URL` to set the model server. The URL must be `localhost`, `127.0.0.1`, or `::1`.
+
+Other useful options: `--limit N`.
+
+## Demo
+
+See the result with fake data. No export and no model needed.
+
+```bash
+python3 -m aidossier demo
+```
+
+This builds from `examples/demo/` and writes `demo.html`. Use `-o` to set another file name.
+
+## What the cards show
+
+The **Wrapped** view has full-screen story cards. Use the keyboard or swipe.
+
+- **Cover:** "Your AI Dossier · 2026".
+- **Total claims:** how many claims your AIs hold.
+- **It's sure about:** the top 5 claims by confidence.
+- **You never said this:** the top inferred claims.
+- **It wrote this down:** the claims in AI memory.
+- **It changed its mind:** claims that contradict each other. Old → new.
+- **The creepiest guess:** the sensitive inferred claim with the highest confidence. It stays hidden until you tap.
+- **Which AI knows you best:** claim count and accuracy for each AI. It shows when you have more than one AI.
+- **Accuracy score:** it shows after you review.
+- **Your archetype:** a fun label, such as "The Over-Sharer", "The Enigma", or "The Builder".
+
+The other views:
+
+- **Graph:** a force-directed graph. Click a node to see its claims and evidence. Filter by assistant, basis, category, or hide sensitive claims.
+- **Review:** one claim at a time. Press R (right), W (wrong), O (outdated), or S (skip). Accuracy = right / (right + wrong + outdated). Verdicts save in your browser. You can export them into `dossier.json`.
+- **Share:** a 1080×1350 PNG card. It holds stats, 3 claims you choose, and your archetype.
+
+## Privacy model
+
+- The code makes no network calls. The one exception is a call to a local model server on your own machine.
+- The web app works from `file://`. It loads no CDN files.
+- Every claim has evidence. A model claim must have a quote from your text.
+- Share cards hide sensitive claims by default. "Include sensitive" is off. "Blur names" is an option.
+- The card is made in your browser. Nothing is uploaded.
+
+Read [PRIVACY.md](PRIVACY.md) for the threat model and the honest limits.
+
+## How it works
+
+```mermaid
+graph LR
+    A[ChatGPT export .zip] --> I[Importers]
+    B[Claude export .zip] --> I
+    C[Memory text .txt] --> I
+    D[Prompt reply .json] --> I
+    I --> E[Extract: heuristic or local model]
+    E --> M[Merge same claims]
+    M --> S[Mark sensitive]
+    S --> G[Knowledge graph]
+    G --> R[Wrapped, Graph, Review, Share]
+```
+
+Each claim has a category, a predicate, an object, a basis, a confidence, and evidence. The basis is `stated`, `inferred`, or `remembered`.
+
+Claims with the same subject, category, predicate, and object merge into one. Confidence combines as `1 - Π(1 - c_i)`, with a cap of 0.99.
+
+The graph has a node for you. Each claim adds a node for its object and an edge from you to it.
+
+## FAQ
+
+**Is this accurate?**
+Not always. An AI can invent claims. The prompt path relies on the AI to be honest about itself. The full audit path is better: every claim has a quote from your data. Use the Review view to mark each claim. The accuracy score tells you how right your AI is.
+
+**Does it upload anything?**
+No. The code makes no network calls. It sends no telemetry. The page loads no CDN files. The only allowed HTTP call is to a local model server on your machine. With the prompt path, your AI provider sees the prompt and writes the reply. See [PRIVACY.md](PRIVACY.md).
+
+**Why local models?**
+Your chats are private. A local model reads them on your machine. No other company sees them. A small model like `qwen3.5:2b` runs on a laptop.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Two rules matter most: standard library only, and no network.
+
+## License
+
+[MIT](LICENSE)

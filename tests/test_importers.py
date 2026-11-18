@@ -1,0 +1,155 @@
+import json
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+FIX = ROOT / 'tests' / 'fixtures' / 'importers'
+
+from aidossier.importers import load_any, parse_prompt_reply  # noqa: E402
+from aidossier.importers import chatgpt_export, claude_export, memory_text, prompt_response  # noqa: E402
+from aidossier.schema import CATEGORIES  # noqa: E402
+
+
+def node(nid, parent, children, role, text, t, **kw):
+    msg = None
+    if role:
+        msg = {'id': 'm_' + nid, 'author': {'role': role, 'name': kw.get('name')}, 'create_time': t,
+               'recipient': kw.get('recipient', 'all'), 'metadata': kw.get('metadata', {}),
+               'content': {'content_type': kw.get('ctype', 'text'), 'parts': text}}
+    return {'id': nid, 'parent': parent, 'children': children, 'message': msg}
+
+
+CHATGPT = [{
+    'id': 'abc', 'conversation_id': 'abc', 'title': 'Pottery', 'create_time': 1735689600,
+    'current_node': 'n5',
+    'mapping': {
+        'root': node('root', None, ['n1'], None, None, None),
+        'n1': node('n1', 'root', ['n2'], 'user', ['I just moved to Porto'], 1735689600),
+        'n2': node('n2', 'n1', ['n3', 'n4'], 'assistant', ['Welcome!'], 1735689700),
+        'n3': node('n3', 'n2', [], 'user', ['abandoned branch'], 1735689800),
+        'n4': node('n4', 'n2', ['n5'], 'assistant', [''], 1735689900),
+        'n5': node('n5', 'n4', [], 'assistant', ['Saved', {'image': 'x'}, 'note'], 1735690000,
+                   recipient='bio', ctype='multimodal_text'),
+        'h': node('h', 'n4', [], 'user', ['hidden'], 1, metadata={'is_visually_hidden_from_conversation': True}),
+    }}]
+
+CLAUDE = [{
+    'uuid': 'u1', 'name': 'Chat', 'created_at': '2025-02-01T10:00:00.000000+00:00',
+    'chat_messages': [
+        {'uuid': 'a', 'sender': 'human', 'text': 'I am a ceramicist', 'created_at': '2025-02-01T10:00:00Z'},
+        {'uuid': 'b', 'sender': 'assistant', 'text': '', 'content': [{'type': 'text', 'text': 'Nice.'}],
+         'created_at': '2025-02-01T10:01:00Z'},
+    ]}]
+
+
+def make_zip(tmp, name, files):
+    p = Path(tmp) / name
+    with zipfile.ZipFile(p, 'w') as zf:
+        for n, content in files.items():
+            zf.writestr(n, content if isinstance(content, str) else json.dumps(content))
+    return p
+
+
+class ImporterTests(unittest.TestCase):
+    def test_chatgpt_zip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = make_zip(tmp, 'chatgpt-export.zip', {'conversations.json': CHATGPT})
+            self.assertTrue(chatgpt_export.detect(p))
+            self.assertFalse(claude_export.detect(p))
+            r = load_any(p, 's1')
+        self.assertEqual(r.source.kind, 'chatgpt_export')
+        self.assertEqual(r.source.item_count, 1)
+        self.assertEqual(r.source.label, 'chatgpt-export.zip')
+        conv = r.conversations[0]
+        self.assertEqual(conv.locator, 'conv/abc')
+        self.assertEqual([m.role for m in conv.messages], ['user', 'assistant', 'memory'])
+        self.assertEqual(conv.messages[0].locator, 'conv/abc/msg/m_n1')
+        self.assertEqual(conv.messages[0].at, '2025-01-01T00:00:00Z')
+        self.assertEqual(conv.messages[2].text, 'Saved\nnote')
+
+    def test_chatgpt_plain_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'conversations.json'
+            p.write_text(json.dumps(CHATGPT))
+            self.assertEqual(load_any(p, 's2').source.kind, 'chatgpt_export')
+
+    def test_claude_zip_with_memory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = make_zip(tmp, 'claude.zip', {
+                'conversations.json': CLAUDE,
+                'memories.json': [{'uuid': 'm1', 'text': 'Works as a ceramicist'}],
+            })
+            r = load_any(p, 's1')
+        self.assertEqual(r.source.kind, 'claude_export')
+        self.assertEqual(r.source.item_count, 1)
+        conv = r.conversations[0]
+        self.assertEqual([m.role for m in conv.messages], ['user', 'assistant'])
+        self.assertEqual(conv.messages[1].text, 'Nice.')
+        self.assertEqual(conv.messages[0].at, '2025-02-01T10:00:00Z')
+        mem = r.conversations[1]
+        self.assertEqual(mem.messages[0].role, 'memory')
+        self.assertEqual(mem.messages[0].text, 'Works as a ceramicist')
+
+    def test_prompt_fence_trailing_comma(self):
+        r = load_any(FIX / 'claude_reply.md', 's3')
+        self.assertEqual(r.source.kind, 'prompt_response')
+        self.assertEqual(r.source.assistant, 'claude')
+        self.assertEqual(r.source.item_count, 2)
+        a, b = r.claims
+        self.assertEqual(a.confidence, 0.9)
+        self.assertIsNone(a.sensitive)
+        self.assertEqual(a.first_seen, '2025-03-01T00:00:00Z')
+        self.assertEqual(a.assistants, ['claude'])
+        self.assertEqual(a.evidence[0].locator, 'prompt/claim/0')
+        self.assertEqual(a.evidence[0].source, 's3')
+        self.assertTrue(a.id.startswith('c_'))
+        self.assertEqual(b.category, 'other')
+        self.assertEqual(b.sensitive, 'health')
+        self.assertEqual(b.basis, 'inferred')
+        self.assertIn(b.category, CATEGORIES)
+
+    def test_prompt_bare_list_and_hint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'gemini.json'
+            p.write_text((FIX / 'bare_list.txt').read_text())
+            r = load_any(p, 's1')
+        self.assertEqual(r.source.assistant, 'gemini')
+        self.assertEqual(r.claims[0].object, 'Vim')
+
+    def test_parse_text_around_and_errors(self):
+        text = 'Intro {not json} then {"claims": [{"statement": "You like tea.", "object": "tea"}]} bye'
+        claims = parse_prompt_reply(text, 's1', 'chatgpt')
+        self.assertEqual(claims[0].assistants, ['chatgpt'])
+        self.assertEqual(claims[0].confidence, 0.5)
+        with self.assertRaises(ValueError):
+            parse_prompt_reply('nothing here', 's1', None)
+
+    def test_memory_text(self):
+        r = load_any(FIX / 'chatgpt_memory.txt', 's4')
+        self.assertEqual(r.source.kind, 'memory_text')
+        self.assertEqual(r.source.assistant, 'chatgpt')
+        msgs = r.conversations[0].messages
+        self.assertEqual([m.text for m in msgs],
+                         ['Lives in Porto', 'Has a dog named Biscuit', 'Works as a ceramicist'])
+        self.assertEqual(msgs[0].locator, 'line/2')
+        self.assertTrue(all(m.role == 'memory' for m in msgs))
+        self.assertTrue(memory_text.detect(FIX / 'chatgpt_memory.txt'))
+        self.assertFalse(prompt_response.detect(FIX / 'chatgpt_memory.txt'))
+
+    def test_unknown_raises(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'x.csv'
+            p.write_text('a,b')
+            with self.assertRaises(ValueError):
+                load_any(p, 's1')
+            z = make_zip(tmp, 'z.zip', {'readme.txt': 'hi'})
+            with self.assertRaises(ValueError):
+                load_any(z, 's1')
+
+
+if __name__ == '__main__':
+    unittest.main()
