@@ -24,6 +24,7 @@ from .chains import top_chains
 from .graph import build_graph
 from .merge import merge_claims
 from .report import render_html
+from .profile import latest_per_assistant
 from .schema import Claim, Dossier, dumps, finalize, now_utc, to_dict
 
 PACKAGE_DIR = Path(__file__).parent
@@ -80,6 +81,7 @@ def build_dossier(paths: list[Path], model: str | None = None, model_url: str = 
         chunk_chars = CLOUD_CHUNK_CHARS
     loaded = []  # (source, conversations)
     claims = []
+    profiles = []  # personality reads from prompt replies; latest per assistant wins
     for path in _expand(paths):
         source_id = f's{len(loaded) + 1}'
         try:
@@ -97,6 +99,9 @@ def build_dossier(paths: list[Path], model: str | None = None, model_url: str = 
             if not c.assistants:
                 c.assistants = [result.source.assistant]
             claims.append(finalize(c))
+        if result.profile:
+            result.profile['assistant'] = result.source.assistant
+            profiles.append(result.profile)
         loaded.append((path, result.source, result.conversations[:limit] if limit else result.conversations))
     sources = [src for _, src, _ in loaded]
     # Decide which sources the model may read.
@@ -136,7 +141,8 @@ def build_dossier(paths: list[Path], model: str | None = None, model_url: str = 
         claims.extend(found)
     claims = [classify(c) for c in claims]
     merged = [classify(c) for c in merge_claims(claims)]
-    return Dossier(sources=sources, claims=merged, generated_at=now_utc(), graph=build_graph(merged))
+    return Dossier(sources=sources, claims=merged, generated_at=now_utc(), graph=build_graph(merged),
+                   profiles=latest_per_assistant(profiles))
 
 
 def summarize(d: Dossier) -> str:

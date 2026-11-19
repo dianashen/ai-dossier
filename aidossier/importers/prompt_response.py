@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from ..profile import normalize_profile
 from ..schema import ASSISTANTS, Claim, Evidence, ImportResult, Source, assistant_from_name, coerce_basis, finalize, normalize
 
 FENCE = re.compile(r'```[ \t]*(?:json|JSON)?[ \t]*\r?\n(.*?)```', re.DOTALL)
@@ -180,4 +181,6 @@ def load(path: Path, source_id: str) -> ImportResult:
     assistant = claims[0].assistants[0] if claims else (hint or 'other')
     source = Source(id=source_id, kind='prompt_response', assistant=assistant, label=path.name,
                     item_count=len(claims))
-    return ImportResult(source=source, claims=claims)
+    data = extract_json(text)
+    profile = normalize_profile(data.get('profile'), assistant, source_id) if isinstance(data, dict) else None
+    return ImportResult(source=source, claims=claims, profile=profile)

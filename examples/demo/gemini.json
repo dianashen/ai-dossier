@@ -427,6 +427,78 @@ Sure. Below is the full list, including guesses and some older notes that may be
       "insight": true,
       "reflection": "What would I do differently if I believed the first, kinder answer?"
     }
-  ]
+  ],
+  "profile": {
+    "big_five": {
+      "openness": {
+        "score": 80,
+        "confidence": 0.6,
+        "evidence": "You want to visit Japan and keep trying new hobbies like bouldering.",
+        "insight": "Curiosity pulls you toward new places and crafts."
+      },
+      "conscientiousness": {
+        "score": 78,
+        "confidence": 0.7,
+        "evidence": "You are a planner and you rehearse hard conversations before you have them.",
+        "insight": "You like to be ready, and preparation steadies you."
+      },
+      "extraversion": {
+        "score": 28,
+        "confidence": 0.6,
+        "evidence": "You describe yourself as introverted and rehearse social moments in advance.",
+        "insight": "Small groups suit you better than big rooms."
+      },
+      "agreeableness": {
+        "score": 70,
+        "confidence": 0.5,
+        "evidence": "You care for Biscuit and keep close ties with Ines and Marta.",
+        "insight": "You put real effort into the people you love."
+      },
+      "neuroticism": {
+        "score": 38,
+        "confidence": 0.5,
+        "evidence": "You sleep poorly but you handle stress by planning, not by venting.",
+        "insight": "Stress shows up in sleep more than in mood."
+      }
+    },
+    "mbti": {
+      "type": "INFJ",
+      "summary": "You think ahead and care how things land with people. You rehearse talks so they go kindly.",
+      "axes": {
+        "EI": {
+          "letter": "I",
+          "strength": 72,
+          "confidence": 0.6,
+          "evidence": "You call yourself introverted."
+        },
+        "SN": {
+          "letter": "N",
+          "strength": 66,
+          "confidence": 0.5,
+          "evidence": "You ask what patterns mean, not only what facts are."
+        },
+        "TF": {
+          "letter": "F",
+          "strength": 55,
+          "confidence": 0.4,
+          "evidence": "You rehearse hard conversations so that others feel respected."
+        },
+        "JP": {
+          "letter": "J",
+          "strength": 70,
+          "confidence": 0.6,
+          "evidence": "You are a planner who prepares before things happen."
+        }
+      }
+    },
+    "enneagram": {
+      "type": 5,
+      "wing": 6,
+      "confidence": 0.5,
+      "core_motivation": "To feel prepared and capable.",
+      "evidence": "You rehearse hard talks and check whether the assistant will flatter you.",
+      "growth": "Trust your first draft a little more."
+    }
+  }
 }
 ```

@@ -391,3 +391,35 @@ Web:
 - Review: an `insight` chip (amber outline) and a filter option "Insights only" in the basis select; the reflection
   shows under the statement in both modes.
 - Share card: insights follow the existing sensitive toggle; no other change.
+
+## Personality: Big Five, MBTI, Enneagram
+
+Prompt part 3 asks for a top-level `profile` with `big_five`, `mbti` and `enneagram` (see aidossier/prompt.md).
+Python: `aidossier/profile.py` `normalize_profile(raw, assistant, source)` cleans it into a JSON dict (rules in that
+file and tests/test_profile.py: Big Five 0–100 with 0–1 floats scaled, unknown traits dropped, "null"/"..." text →
+null; MBTI letters must belong to their axis, strength clamped 50–100, the type comes from 4 valid axes, else a valid
+given type; Enneagram type 1–9 integer, wing only if a neighbor (9↔1 wrap); nothing valid → null).
+`Dossier.profiles`: one per assistant, a later reply replaces an earlier one (`latest_per_assistant`).
+
+Web (mirror the rules exactly; parity tests reuse the Python cases):
+- `normalizeProfile(raw, assistant, source)` and `latestPerAssistant(list)` exported on AIDossier. `parsePromptReply`
+  returns the profile too; `parseInput` of a dossier.json reads `profiles`; `dossierJson` writes `profiles`.
+  Adding replies keeps the latest profile per assistant.
+- New tab **Personality** (between Graph and Review), shown when at least one profile exists. Banner: "A guess from your
+  chats, not a validated test." Sections:
+  1. Big Five: five horizontal bars 0–100 with the trait name, score, and a confidence-based opacity (confidence < 0.4
+     looks faded with "low confidence"). Under each: evidence (quote style) and the insight. Neuroticism is labeled
+     "Neuroticism (stress sensitivity)".
+  2. MBTI: the 4-letter type large, with "for fun" tag; four axis rows showing both letters with a slider-like lean
+     (strength 50 → centered, 100 → full), the evidence per axis, and the summary.
+  3. Enneagram: "Type N" + wing ("5w4"), core motivation, evidence, growth note.
+  4. When two or more assistants have profiles: "How each AI sees you" — per framework, side by side; Big Five shows
+     per-assistant markers on the same bar and flags gaps ≥ 20 points; MBTI shows each type and marks axes that differ;
+     Enneagram shows each type.
+  5. "Me vs my AI": inputs for your own MBTI (4 letters), Enneagram type (1–9) and optional Big Five (0–100 each);
+     saved in localStorage per file id (try/catch); shows matches/mismatches per axis/trait. Never leaves the browser.
+- Wrapped card **"Your AI's read on you"** (after "What it sees in you"): MBTI type, Enneagram "5w4", and the two
+  highest and the lowest Big Five traits as small bars; skip when no profile. Fits via fitCard.
+- Share card: a mode "Personality" (MBTI + Enneagram + Big Five bars). Off by default; never included otherwise.
+- Pure helpers with tests: `bigFiveGaps(profiles)` (pairs with |a−b| ≥ 20), `mbtiDiff(a, b)` (axes that differ),
+  `compareSelf(profile, self)` (per-axis/trait match; Big Five match when |Δ| ≤ 15).

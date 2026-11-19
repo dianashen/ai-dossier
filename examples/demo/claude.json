@@ -555,6 +555,78 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
       "insight": true,
       "reflection": "What is the smallest unfinished thing I could show someone this week?"
     }
-  ]
+  ],
+  "profile": {
+    "big_five": {
+      "openness": {
+        "score": 84,
+        "confidence": 0.8,
+        "evidence": "You are learning pottery and Portuguese, and you study Rust late at night.",
+        "insight": "You collect new skills the way some people collect books."
+      },
+      "conscientiousness": {
+        "score": 72,
+        "confidence": 0.7,
+        "evidence": "You describe yourself as a perfectionist and keep polishing job-search material.",
+        "insight": "High standards help your craft, and they can slow you down on finishing."
+      },
+      "extraversion": {
+        "score": 34,
+        "confidence": 0.6,
+        "evidence": "You prefer bouldering and night-time projects to group plans, and you use dry humour with me.",
+        "insight": "You seem to recharge alone, and you open up in small circles."
+      },
+      "agreeableness": {
+        "score": 58,
+        "confidence": 0.5,
+        "evidence": "You plan dinners for Ines and joke warmly about Biscuit.",
+        "insight": "You are warm with close people and more guarded with others."
+      },
+      "neuroticism": {
+        "score": 61,
+        "confidence": 0.6,
+        "evidence": "You gather more information when a decision feels risky and you sleep poorly.",
+        "insight": "Stress tends to show up as extra research, not as outbursts."
+      }
+    },
+    "mbti": {
+      "type": "INTJ",
+      "summary": "You plan, research and then commit. Your chats read like a long-range project list.",
+      "axes": {
+        "EI": {
+          "letter": "I",
+          "strength": 68,
+          "confidence": 0.6,
+          "evidence": "You study Rust late at night and prefer solo hobbies like pottery."
+        },
+        "SN": {
+          "letter": "N",
+          "strength": 74,
+          "confidence": 0.6,
+          "evidence": "You explain complicated design ideas simply and ask about patterns."
+        },
+        "TF": {
+          "letter": "T",
+          "strength": 62,
+          "confidence": 0.5,
+          "evidence": "You ask for straight answers and weigh options before you choose."
+        },
+        "JP": {
+          "letter": "J",
+          "strength": 66,
+          "confidence": 0.6,
+          "evidence": "You keep careful budgets and polish drafts before showing them."
+        }
+      }
+    },
+    "enneagram": {
+      "type": 5,
+      "wing": 4,
+      "confidence": 0.55,
+      "core_motivation": "To understand enough before you commit.",
+      "evidence": "You research before choices and worry that your work is never finished enough to show.",
+      "growth": "Share work earlier, while it is still rough."
+    }
+  }
 }
 ```

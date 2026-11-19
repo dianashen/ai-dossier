@@ -120,6 +120,7 @@ class ImportResult:
     source: Source
     conversations: list[Conversation] = field(default_factory=list)
     claims: list[Claim] = field(default_factory=list)
+    profile: dict | None = None   # prompt replies: personality read (aidossier.profile.normalize_profile)
 
 
 @dataclass
@@ -129,6 +130,7 @@ class Dossier:
     generated_at: str = ''
     format: str = FORMAT
     graph: dict[str, Any] = field(default_factory=dict)   # filled by aidossier.graph.build_graph
+    profiles: list[dict] = field(default_factory=list)     # one personality read per assistant (aidossier.profile)
 
 
 # ---------- helpers shared by every module (mirrored in web/app.js) ----------
@@ -251,5 +253,8 @@ def from_dict(data: dict[str, Any]) -> Dossier:
         raw = _known(Claim, dict(raw))
         raw['evidence'] = [Evidence(**_known(Evidence, e)) for e in raw.get('evidence', [])]
         claims.append(Claim(**raw))
+    from .profile import latest_per_assistant, normalize_profile  # late import: profile imports schema
+    profiles = [normalize_profile(p, p.get('assistant'), p.get('source'))
+                for p in data.get('profiles', []) if isinstance(p, dict)]
     return Dossier(sources=sources, claims=claims, generated_at=data.get('generated_at', ''),
-                   graph=data.get('graph', {}))
+                   graph=data.get('graph', {}), profiles=latest_per_assistant([p for p in profiles if p]))

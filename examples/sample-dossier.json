@@ -2676,5 +2676,155 @@
         "kind": "inference"
       }
     ]
-  }
+  },
+  "profiles": [
+    {
+      "assistant": "claude",
+      "source": "s2",
+      "big_five": {
+        "openness": {
+          "score": 82,
+          "confidence": 0.8,
+          "evidence": "You shoot film photography and want to leave corporate design and go solo.",
+          "insight": "You keep making room for new creative work."
+        },
+        "conscientiousness": {
+          "score": 74,
+          "confidence": 0.7,
+          "evidence": "You are a perfectionist and you run critiques for four designers.",
+          "insight": "High standards help your craft and can slow your finish line."
+        },
+        "extraversion": {
+          "score": 40,
+          "confidence": 0.5,
+          "evidence": "You prefer short, direct answers and quiet hobbies like rock climbing.",
+          "insight": "You seem to give energy to a few people, not many."
+        },
+        "agreeableness": {
+          "score": 60,
+          "confidence": 0.5,
+          "evidence": "You planned a birthday dinner for Ines and care for Biscotto.",
+          "insight": "You are warm at home and direct at work."
+        },
+        "neuroticism": {
+          "score": 64,
+          "confidence": 0.6,
+          "evidence": "You feel anxious before big presentations and sleep badly during launch weeks.",
+          "insight": "Pressure shows up in your body before it shows up in your words."
+        }
+      },
+      "mbti": {
+        "type": "INTJ",
+        "axes": {
+          "EI": {
+            "letter": "I",
+            "strength": 64,
+            "confidence": 0.6,
+            "evidence": "You prefer short, direct answers and solo time climbing."
+          },
+          "SN": {
+            "letter": "N",
+            "strength": 70,
+            "confidence": 0.6,
+            "evidence": "You ask about going solo and a habit-tracking app before you have the details."
+          },
+          "TF": {
+            "letter": "T",
+            "strength": 60,
+            "confidence": 0.5,
+            "evidence": "You compare savings and risk before you decide."
+          },
+          "JP": {
+            "letter": "J",
+            "strength": 68,
+            "confidence": 0.6,
+            "evidence": "You wake at 6:30am and work out three times a week."
+          }
+        },
+        "summary": "You plan the next move early and weigh trade-offs. Your chats read like a roadmap."
+      },
+      "enneagram": {
+        "type": 5,
+        "wing": 4,
+        "confidence": 0.55,
+        "core_motivation": "To master things before you show them.",
+        "evidence": "You are a perfectionist and worry about running out of savings if you go solo.",
+        "growth": "Share work earlier, while it is still rough."
+      }
+    },
+    {
+      "assistant": "gemini",
+      "source": "s3",
+      "big_five": {
+        "openness": {
+          "score": 78,
+          "confidence": 0.6,
+          "evidence": "You listen to Japanese jazz and shoot film photography.",
+          "insight": "You like craft with a story behind it."
+        },
+        "conscientiousness": {
+          "score": 80,
+          "confidence": 0.7,
+          "evidence": "You work out three times a week and want to run a half marathon.",
+          "insight": "Routine steadies you."
+        },
+        "extraversion": {
+          "score": 30,
+          "confidence": 0.5,
+          "evidence": "You dislike meetings before 10am and favor short, direct answers.",
+          "insight": "You protect your quiet time."
+        },
+        "agreeableness": {
+          "score": 68,
+          "confidence": 0.5,
+          "evidence": "Ines is your main emotional support and you value work-life balance.",
+          "insight": "You invest in close ties."
+        },
+        "neuroticism": {
+          "score": 38,
+          "confidence": 0.5,
+          "evidence": "You worry about running out of savings if you go solo, yet you stay organized.",
+          "insight": "Worry turns into planning, not into stalling."
+        }
+      },
+      "mbti": {
+        "type": "INFJ",
+        "axes": {
+          "EI": {
+            "letter": "I",
+            "strength": 70,
+            "confidence": 0.6,
+            "evidence": "You dislike meetings before 10am and keep a small circle."
+          },
+          "SN": {
+            "letter": "N",
+            "strength": 62,
+            "confidence": 0.5,
+            "evidence": "You build a habit-tracking app on the side."
+          },
+          "TF": {
+            "letter": "F",
+            "strength": 54,
+            "confidence": 0.4,
+            "evidence": "You value work-life balance and lean on Ines."
+          },
+          "JP": {
+            "letter": "J",
+            "strength": 72,
+            "confidence": 0.6,
+            "evidence": "You work out on a plan and aim for a half marathon."
+          }
+        },
+        "summary": "You think ahead and care how things land with people. You balance goals with close ties."
+      },
+      "enneagram": {
+        "type": 5,
+        "wing": 6,
+        "confidence": 0.5,
+        "core_motivation": "To feel secure and capable.",
+        "evidence": "You worry about savings and plan carefully before you go solo.",
+        "growth": "Trust your first draft a little more."
+      }
+    }
+  ]
 }

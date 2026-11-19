@@ -312,7 +312,7 @@ test('openInUrl prefills the full prompt, or opens the bare page', () => {
   assert.ok(url.startsWith('https://chatgpt.com/?q='));
   assert.equal(decodeURIComponent(url.split('?q=')[1]), md);
   assert.equal(A.openInUrl({ base: 'https://gemini.google.com/app', param: null }), 'https://gemini.google.com/app');
-  assert.ok(url.length < 8000);
+  assert.ok(url.length < 12000);
 });
 
 test('relabelBasis: inferred claims that cite a shared file become stated (mirrors Python)', () => {
@@ -1033,4 +1033,142 @@ test('demo dossier: three insights for the card, with reflections', () => {
   const picks = A.insightPicks(claims, sample.sources);
   assert.equal(picks.length, 3);
   assert.ok(picks.every((c) => c.reflection));
+});
+
+// ---- personality (parity with tests/test_profile.py)
+
+const PRAW = {
+  big_five: {
+    Openness: { score: 82, confidence: 0.7, evidence: 'Wide-ranging questions.', insight: 'You collect ideas.' },
+    conscientiousness: { score: 0.9, confidence: 80, evidence: 'Plans everything.', insight: 'null' },
+    extraversion: { score: 140, confidence: 0.3 },
+    agreeableness: { score: 'n/a' },
+    charisma: { score: 50 },
+  },
+  mbti: { type: 'ENTJ', summary: 'Plans, then acts.', axes: {
+    EI: { letter: 'i', strength: 70, confidence: 0.6, evidence: 'Prefers writing.' },
+    SN: { letter: 'N', strength: 30, confidence: 0.5, evidence: '...' },
+    TF: { letter: 'T', strength: 80, confidence: 0.7 },
+    JP: { letter: 'J', strength: 65, confidence: 0.6 } } },
+  enneagram: { type: 5, wing: 4, confidence: 0.5, core_motivation: 'To understand.', evidence: 'x', growth: 'Share earlier.' },
+};
+
+test('normalizeProfile: Big Five rules', () => {
+  const b = J(A.normalizeProfile(PRAW, 'claude', 's1')).big_five;
+  assert.deepEqual(Object.keys(b).sort(), ['conscientiousness', 'extraversion', 'openness']);
+  assert.equal(b.openness.score, 82);
+  assert.equal(b.conscientiousness.score, 90);
+  assert.equal(b.conscientiousness.confidence, 0.8);
+  assert.equal(b.conscientiousness.insight, null);
+  assert.equal(b.extraversion.score, 100);
+  assert.equal(b.openness.insight, 'You collect ideas.');
+});
+
+test('normalizeProfile: MBTI type comes from the axes', () => {
+  const m = J(A.normalizeProfile(PRAW, 'claude', 's1')).mbti;
+  assert.equal(m.type, 'INTJ');
+  assert.equal(m.axes.EI.letter, 'I');
+  assert.equal(m.axes.SN.strength, 50);
+  assert.equal(m.axes.SN.evidence, null);
+  assert.equal(m.summary, 'Plans, then acts.');
+});
+
+test('normalizeProfile: partial axes keep a valid given type', () => {
+  const m = J(A.normalizeProfile({ mbti: { type: 'enfp', axes: { EI: { letter: 'Q' } } } }, 'chatgpt', 's2')).mbti;
+  assert.equal(m.type, 'ENFP');
+  assert.deepEqual(m.axes, {});
+});
+
+test('normalizeProfile: Enneagram wing must be a neighbor', () => {
+  assert.equal(A.normalizeProfile(PRAW, 'claude', 's1').enneagram.wing, 4);
+  assert.equal(A.normalizeProfile({ enneagram: { type: 5, wing: 7 } }, 'x', null).enneagram.wing, null);
+  assert.equal(A.normalizeProfile({ enneagram: { type: 9, wing: 1 } }, 'x', null).enneagram.wing, 1);
+  assert.equal(A.normalizeProfile({ enneagram: { type: 1, wing: 9 } }, 'x', null).enneagram.wing, 9);
+  assert.equal(A.normalizeProfile({ enneagram: { type: 5, wing: 0 } }, 'x', null).enneagram.wing, null);
+  assert.equal(A.normalizeProfile({ enneagram: { type: 0 } }, 'x', null), null);
+  assert.equal(A.normalizeProfile({ enneagram: { type: 3.5 } }, 'x', null), null);
+});
+
+test('normalizeProfile: empty or invalid is null; shape and rounding', () => {
+  assert.equal(A.normalizeProfile(null, 'x', null), null);
+  assert.equal(A.normalizeProfile({ big_five: {}, mbti: {}, enneagram: {} }, 'x', null), null);
+  const p = J(A.normalizeProfile(PRAW, '', undefined));
+  assert.equal(p.assistant, 'other');
+  assert.equal(p.source, null);
+  assert.deepEqual(Object.keys(p), ['assistant', 'source', 'big_five', 'mbti', 'enneagram']);
+  // Python round() is half-to-even: 82.5 -> 82, 83.5 -> 84
+  const r = (v) => A.normalizeProfile({ big_five: { openness: { score: v } } }, 'x', null).big_five.openness.score;
+  assert.equal(r(82.5), 82);
+  assert.equal(r(83.5), 84);
+  assert.equal(r('77'), 77);
+  assert.equal(A.normalizeProfile({ bigFive: { openness: { score: 5 } } }, 'x', null).big_five.openness.score, 5);
+});
+
+test('latestPerAssistant: a later read replaces an earlier one', () => {
+  const a1 = { assistant: 'chatgpt', n: 1 }, b = { assistant: 'claude', n: 2 }, a2 = { assistant: 'chatgpt', n: 3 };
+  assert.deepEqual(J(A.latestPerAssistant([a1, b, null, a2])), [a2, b]);
+});
+
+test('parsePromptReply returns the profile; parseInput reads and dossierJson writes profiles', () => {
+  const reply = { format: 'aidossier-prompt/1', assistant: 'claude', claims: [
+    { n: 1, statement: 'You live in Lisbon.', object: 'Lisbon', predicate: 'lives_in', basis: 'stated' }], profile: PRAW };
+  const r = A.parsePromptReply('Here:\n```json\n' + JSON.stringify(reply) + '\n```', { sourceId: 's7' });
+  assert.equal(r.profile.assistant, 'claude');
+  assert.equal(r.profile.source, 's7');
+  assert.equal(r.profile.mbti.type, 'INTJ');
+  assert.equal(A.parsePromptReply(JSON.stringify({ claims: reply.claims }), {}).profile, null);
+  const p = A.parseInput(JSON.stringify(reply), { nextSource: 3 });
+  assert.equal(p.profiles.length, 1);
+  assert.equal(p.profiles[0].source, 's3');
+  const json = JSON.parse(A.dossierJson(p.sources, p.claims, {}, new Date(0), p.profiles));
+  assert.equal(json.profiles.length, 1);
+  assert.equal(JSON.parse(A.dossierJson([], [], {}, new Date(0))).profiles.length, 0);
+  const back = A.parseInput(JSON.stringify(json), { nextSource: 5 });
+  assert.equal(back.kind, 'dossier');
+  assert.equal(back.profiles[0].mbti.type, 'INTJ');
+  assert.equal(back.profiles[0].source, 's5');
+});
+
+const D1 = { assistant: 'claude', big_five: { openness: { score: 84 }, neuroticism: { score: 61 }, extraversion: { score: 34 } },
+  mbti: { type: 'INTJ', axes: { EI: { letter: 'I' }, SN: { letter: 'N' }, TF: { letter: 'T' }, JP: { letter: 'J' } } }, enneagram: { type: 5, wing: 4 } };
+const D2 = { assistant: 'gemini', big_five: { openness: { score: 80 }, neuroticism: { score: 38 }, extraversion: { score: 14 } },
+  mbti: { type: 'INFJ', axes: {} }, enneagram: { type: 5, wing: 6 } };
+
+test('bigFiveGaps: pairs of 20 points or more', () => {
+  const g = J(A.bigFiveGaps([D1, D2]));
+  assert.deepEqual(g.map((x) => [x.trait, x.gap]), [['extraversion', 20], ['neuroticism', 23]]);
+  assert.deepEqual(g[1], { trait: 'neuroticism', a: 'claude', b: 'gemini', scoreA: 61, scoreB: 38, gap: 23 });
+  assert.deepEqual(J(A.bigFiveGaps([D1])), []);
+  assert.deepEqual(J(A.bigFiveGaps([])), []);
+});
+
+test('mbtiDiff: axes that differ', () => {
+  assert.deepEqual(J(A.mbtiDiff(D1, D2)), ['TF']);
+  assert.deepEqual(J(A.mbtiDiff('INTJ', 'ENTP')), ['EI', 'JP']);
+  assert.deepEqual(J(A.mbtiDiff(D1.mbti, 'INTJ')), []);
+  assert.deepEqual(J(A.mbtiDiff('INTJ', null)), []);
+});
+
+test('compareSelf: per-axis and per-trait matches (Big Five within 15)', () => {
+  const c = J(A.compareSelf(D1, { mbti: 'ENTJ', enneagram: 5, big_five: { openness: 70, neuroticism: 40, conscientiousness: 50 } }));
+  assert.deepEqual(c.mbti.map((r) => [r.axis, r.match]), [['EI', false], ['SN', true], ['TF', true], ['JP', true]]);
+  assert.equal(c.enneagram.match, true);
+  assert.deepEqual(c.big_five.map((r) => [r.trait, r.delta, r.match]), [['openness', 14, true], ['neuroticism', 21, false]]); // no AI score for conscientiousness
+  assert.deepEqual(J(A.compareSelf(D1, { mbti: 'I', enneagram: 4 })), {
+    mbti: [{ axis: 'EI', self: 'I', ai: 'I', match: true }], enneagram: { self: 4, ai: 5, match: false }, big_five: [] });
+  assert.equal(A.compareSelf(D1, { big_five: { openness: 69 } }).big_five[0].match, true); // delta 15 is a match
+  assert.deepEqual(J(A.compareSelf(D1, {})), { mbti: [], enneagram: null, big_five: [] });
+});
+
+test('demo files and the sample dossier carry profiles with a visible gap', () => {
+  const sample = JSON.parse(fs.readFileSync(path.join(root, 'examples/sample-dossier.json'), 'utf8'));
+  const ps = sample.profiles.map((p) => A.normalizeProfile(p, p.assistant, p.source));
+  assert.equal(ps.length, 2);
+  assert.ok(A.bigFiveGaps(ps).length >= 1);
+  assert.deepEqual(J(A.mbtiDiff(ps[0], ps[1])), ['TF']);
+  for (const f of ['claude', 'gemini']) {
+    const r = A.parsePromptReply(fs.readFileSync(path.join(root, 'examples/demo', f + '.json'), 'utf8'), {});
+    assert.ok(r.profile && r.profile.mbti.type, f);
+    assert.equal(Object.keys(r.profile.big_five).length, 5);
+  }
 });

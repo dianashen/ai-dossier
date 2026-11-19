@@ -31,7 +31,34 @@ Reply with ONE JSON code block and nothing else. Use exactly this shape:
       "insight": false,
       "reflection": "null, or for insights: one short question I could ask myself"
     }
-  ]
+  ],
+  "profile": {
+    "big_five": {
+      "openness": { "score": 0, "confidence": 0.0, "evidence": "What I did or said that shows this.", "insight": "One sentence on what this means for me." },
+      "conscientiousness": { "score": 0, "confidence": 0.0, "evidence": "...", "insight": "..." },
+      "extraversion": { "score": 0, "confidence": 0.0, "evidence": "...", "insight": "..." },
+      "agreeableness": { "score": 0, "confidence": 0.0, "evidence": "...", "insight": "..." },
+      "neuroticism": { "score": 0, "confidence": 0.0, "evidence": "...", "insight": "..." }
+    },
+    "mbti": {
+      "type": "XXXX",
+      "axes": {
+        "EI": { "letter": "E or I", "strength": 50, "confidence": 0.0, "evidence": "..." },
+        "SN": { "letter": "S or N", "strength": 50, "confidence": 0.0, "evidence": "..." },
+        "TF": { "letter": "T or F", "strength": 50, "confidence": 0.0, "evidence": "..." },
+        "JP": { "letter": "J or P", "strength": 50, "confidence": 0.0, "evidence": "..." }
+      },
+      "summary": "Two sentences: how this type shows up in my chats."
+    },
+    "enneagram": {
+      "type": 0,
+      "wing": 0,
+      "confidence": 0.0,
+      "core_motivation": "One sentence: what seems to drive me underneath.",
+      "evidence": "...",
+      "growth": "One sentence: what growth could look like for this type."
+    }
+  }
 }
 ```
 
@@ -57,3 +84,9 @@ Then add 8 to 12 insights to the same "claims" list. An insight is a pattern you
 - strengths I underuse, and blind spots.
 
 For each insight: set "insight": true and "basis": "inferred"; use the category "personality", "goals", "habits", or "beliefs"; give the evidence in "why"; and write one short "reflection" question I could ask myself. Be candid but kind. Include strengths as well as blind spots. Describe patterns, not disorders: do not diagnose any medical or mental-health condition.
+
+Last, fill in "profile": your best read of my personality from everything you know about me.
+- "big_five": a score from 0 to 100 for each trait, how sure you are ("confidence" 0.0 to 1.0), the evidence from our chats, and one insight. For "neuroticism", describe stress sensitivity in everyday terms, not a disorder.
+- "mbti": the 4-letter type, and for each axis the letter you lean to, how strongly (50 = no lean, 100 = very clear), your confidence, and the evidence.
+- "enneagram": the type (1 to 9), the wing (a neighbor type, or 0 if unclear), your confidence, the core motivation, the evidence, and one growth note.
+This is a read of patterns, not a validated test. Use lower confidence where the evidence is thin.
