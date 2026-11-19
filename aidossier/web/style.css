@@ -543,3 +543,7 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .reflect { font: italic 500 15px/1.4 var(--serif); color: var(--amber); margin: 2px 0 4px; overflow-wrap: anywhere; }
 .lrow__main .reflect { font-size: 14px; }
 .card--list .row--ins:has(.redact.is-open) .ins__text { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+
+/* Insights: the statement is the content, so it is never clamped; the evidence line gives way instead. */
+.row--ins .ins__text { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+.row--ins .row__why { -webkit-line-clamp: 1; line-clamp: 1; }
