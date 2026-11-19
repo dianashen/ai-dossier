@@ -7,7 +7,7 @@ AI Dossier reads very personal data. This page explains what it reads, what it s
 - Official exports that you give it: ChatGPT `.zip`, Claude `.zip`, or `conversations.json`.
 - Memory text files that you paste from an AI memory settings page.
 - Prompt replies (`aidossier-prompt/1`) that you save from an AI.
-- Files only. It does not read your browser, your accounts, or other folders.
+- Files only. It does not read your browser, your accounts, or other folders. The one exception is the optional bookmark (see below), which reads the code blocks on a chat page when you click it.
 
 ## What AI Dossier sends
 
@@ -20,6 +20,17 @@ Nothing, unless you opt in to a cloud extractor (see below).
 - Verdicts save in your browser `localStorage`. They stay on your device.
 
 You can check this. The project uses the Python standard library only. Search the code for network use. Or run it with your network off.
+
+## Optional: the "Send to AI Dossier" bookmark
+
+A bookmark (bookmarklet) is a small script. When you click it, it runs inside the chat page, with the same access as that page. So treat it like any code you install.
+
+- **What it reads.** The text of the code blocks on the chat page. It takes the last block that holds `"claims"`. It does not read cookies, storage, or other chats.
+- **Where it goes.** To your AI Dossier tab only, with `postMessage` to that page's origin (for example `http://127.0.0.1:8777`). It is not put in a URL, so it is not in your browser history. No server receives it.
+- **What the page accepts.** A message only in the 30 seconds after the bookmark opens the page, and only from `https://chatgpt.com`, `https://chat.openai.com`, `https://claude.ai`, `https://gemini.google.com`, or `https://copilot.microsoft.com`.
+- **Clipboard.** The bookmark also copies the reply to your clipboard as a backup. If your devices share a clipboard, the reply goes there too, the same as a manual copy.
+- **Between tabs.** If another AI Dossier tab already holds a file, the new tab gives it the reply with `BroadcastChannel`. This works only between pages of the same origin on your computer.
+- **Install it safely.** Drag it only from your own local page. Do not install a copy that someone sends you. You can read its code on the page. It does not update itself.
 
 ## Optional: cloud extractor
 

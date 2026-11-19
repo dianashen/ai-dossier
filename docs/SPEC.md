@@ -423,3 +423,42 @@ Web (mirror the rules exactly; parity tests reuse the Python cases):
 - Share card: a mode "Personality" (MBTI + Enneagram + Big Five bars). Off by default; never included otherwise.
 - Pure helpers with tests: `bigFiveGaps(profiles)` (pairs with |a−b| ≥ 20), `mbtiDiff(a, b)` (axes that differ),
   `compareSelf(profile, self)` (per-axis/trait match; Big Five match when |Δ| ≤ 15).
+
+## Send from the chat: bookmarklet and "Add from clipboard" (web only)
+
+Goal: no manual copy and paste of the reply. Nothing goes to any server.
+
+**Add from clipboard.** A button next to "Add pasted reply". It reads `navigator.clipboard.readText()` (the
+browser may ask first) and ingests the text like a pasted reply. If the browser blocks the read, a toast says
+"Paste into the box with ⌘V or Ctrl+V" and focuses the box.
+
+**Bookmarklet "Send to AI Dossier".** The app shows a draggable link whose `href` is `bookmarkletHref(target)`.
+`target` is this page's own URL (`location.origin + location.pathname`), so the bookmark always points at the copy
+the user runs. It is shown only when the page is served over http(s) (`python3 -m aidossier serve`); from `file://`
+the app shows the serve command instead. Clicking the link on the AI Dossier page does nothing but a toast.
+
+The bookmarklet, run on the chat page:
+1. Finds the last `pre` or `code-block` element whose text matches `/"claims"\s*:|aidossier-prompt/`.
+   No match: an alert says to wait for the full reply. It reads nothing else (no cookies, no storage, no network).
+2. Copies the reply to the clipboard as a backup (the click is a user gesture).
+3. Opens `target#receive` in a window named `aidossier`.
+4. Sends `{type: 'aidossier-reply', text}` with `postMessage(…, targetOrigin = origin of target)` every 250 ms
+   until it gets `{type: 'aidossier-ack'}` from that origin, for at most 10 s. Then an alert says to use
+   "Add from clipboard". A blocked pop-up gives the same advice at once.
+
+The reply never goes into a URL, so it is not in browser history.
+
+The receiver (the app):
+- `#receive` in the URL (on load or `hashchange`) arms it for 30 s and is removed with `history.replaceState`.
+- `relayAccept(origin, data, now, armedUntil)` (pure) accepts a message only when armed, from an allowed origin
+  (`RELAY_ORIGINS`: chatgpt.com, chat.openai.com, claude.ai, gemini.google.com, copilot.microsoft.com, https only),
+  with `type === 'aidossier-reply'` and a string `text` of 1 to 2,000,000 characters. It returns
+  `{text, assistant, label}`; the assistant comes from the origin, never from the message. One message per arming.
+- It answers `aidossier-ack` to `event.source` with `event.origin` as target.
+- One file across tabs: the app sets `window.name = 'aidossier'`. A tab that receives a reply while it holds no
+  claims asks other AI Dossier tabs on `BroadcastChannel('aidossier')`. The first tab that holds a real file (not
+  the demo) answers within 400 ms, takes the reply, and adds it. The new tab then says so and tries to close.
+  No answer: the new tab adds the reply itself. BroadcastChannel is same-origin only.
+
+Safety notes for the README: install the bookmark only by dragging it from your own local page; read its code first
+if you want; it does not update itself.

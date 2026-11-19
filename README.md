@@ -47,13 +47,28 @@ To see an example first, click **Try the demo** on the page. The demo uses a fic
 1. On the page, click **Open in ChatGPT** or **Open in Claude**. A new chat opens with the prompt filled in.
    For Gemini, click **Open in Gemini** and paste the prompt (the button copies it).
 2. Send the prompt. Use a normal chat with memory on, not a temporary chat.
-3. Copy the whole reply.
+3. Wait until the reply is complete.
 
 ### 4. Add the reply
 
-1. On the page, go to **Drop or paste the reply here**. For the second and later replies, click **+ Add reply** at the top.
-2. Paste the reply and click **Add pasted reply**. You can also save the reply as a file (example: `chatgpt.json`) and drop the file on the page.
-3. Read your Wrapped cards. Then open **Review** and mark each claim right, wrong, or outdated.
+**Fastest: the bookmark (one time setup).**
+
+1. On the page, find **Skip the copy and paste**. Drag the **Send to AI Dossier** button to your bookmarks bar.
+2. When the AI finishes its reply, click the bookmark on the chat page.
+3. The reply opens in AI Dossier. Replies from more AIs join the same open file.
+
+The bookmark reads only the code blocks on the chat page. It sends the reply from tab to tab on your computer, not to a server, and it does not put the reply in a URL.
+It also copies the reply to your clipboard as a backup. Install it only by dragging it from your own local page.
+To read its code first, click **Read its code** under the button. The bookmark does not update itself.
+
+**Or copy and paste.**
+
+1. Copy the whole reply in the chat.
+2. On the page, click **Add from clipboard**. Your browser may ask for permission. Or paste the reply into the box and click **Add pasted reply**.
+3. You can also save the reply as a file (example: `chatgpt.json`) and drop the file on the page.
+
+For the second and later replies, click **+ Add reply** at the top.
+Then read your Wrapped cards. Open **Review** and mark each claim right, wrong, or outdated.
 
 Do step 3 and step 4 for more than one AI. Then see "Which AI knows you best".
 

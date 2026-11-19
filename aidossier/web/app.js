@@ -929,6 +929,57 @@ function openInUrl(target) {
   return target.param ? target.base + '?' + target.param + '=' + encodeURIComponent(PROMPT_TEXT) : target.base;
 }
 
+/* Send from the chat (docs/SPEC.md "Send from the chat"). The reply goes chat tab -> this page by postMessage,
+   never in a URL and never to a server. The assistant comes from the sender's origin, not from the message. */
+const RELAY_ORIGINS = {
+  'https://chatgpt.com': 'chatgpt', 'https://chat.openai.com': 'chatgpt', 'https://claude.ai': 'claude',
+  'https://gemini.google.com': 'gemini', 'https://copilot.microsoft.com': 'copilot',
+};
+const RELAY_MAX = 2000000;
+
+function relayAccept(origin, data, now, armedUntil) {
+  if (!armedUntil || now > armedUntil) return null;
+  if (!Object.prototype.hasOwnProperty.call(RELAY_ORIGINS, origin)) return null;
+  if (!data || typeof data !== 'object' || data.type !== 'aidossier-reply') return null;
+  if (typeof data.text !== 'string' || !data.text.trim() || data.text.length > RELAY_MAX) return null;
+  const assistant = RELAY_ORIGINS[origin];
+  return { text: data.text, assistant, label: 'reply from ' + origin.replace('https://', '') };
+}
+
+// Runs on the chat page, not here. Self-contained: it may use only its argument and browser globals.
+// It reads code blocks only, copies the reply as a backup, and posts it to `target`'s origin only.
+function relaySend(target) {
+  var w = window, origin = new URL(target).origin, text = null;
+  var els = document.querySelectorAll('pre, code-block');
+  for (var i = els.length - 1; i >= 0; i--) {
+    var t = els[i].innerText || els[i].textContent || '';
+    if (/"claims"\s*:|aidossier-prompt/.test(t)) { text = t; break; }
+  }
+  if (!text) { alert('AI Dossier: no reply found on this page. Wait until the reply is complete, then click again.'); return; }
+  try { navigator.clipboard.writeText(text).catch(function () {}); } catch (e) { /* no clipboard */ }
+  var tab = w.open(target.split('#')[0] + '#receive', 'aidossier');
+  var help = ' The reply is on your clipboard: use "Add from clipboard" in AI Dossier.';
+  if (!tab) { alert('AI Dossier: the browser blocked the new tab.' + help); return; }
+  var done = false, tries = 0;
+  var onAck = function (e) {
+    if (e.origin === origin && e.data && e.data.type === 'aidossier-ack') { done = true; w.removeEventListener('message', onAck); }
+  };
+  w.addEventListener('message', onAck);
+  var timer = setInterval(function () {
+    if (done) { clearInterval(timer); return; }
+    if (++tries > 40) {
+      clearInterval(timer); w.removeEventListener('message', onAck);
+      alert('AI Dossier did not answer. Is "python3 -m aidossier serve" running?' + help);
+      return;
+    }
+    try { tab.postMessage({ type: 'aidossier-reply', text: text }, origin); } catch (e) { /* tab still loading */ }
+  }, 250);
+}
+
+function bookmarkletHref(target) {
+  return 'javascript:' + encodeURIComponent('(' + relaySend.toString() + ')(' + JSON.stringify(String(target)) + ');void 0');
+}
+
 // Own guess: an inferred claim with at least one evidence item from a prompt_response source (the AI's own view).
 // Other inferred claims were found by an extractor reading an export: "model guesses". Old files may lack Source.extractor.
 function isOwnGuess(claim, sources) {
@@ -1114,7 +1165,7 @@ function applyBulkVerdict(verdicts, ids, v) {
 
 const API = {
   isOwnGuess, insightPicks, guessCardPlan, creepiness, creepyPlan,
-  normalize, claimKey, claimId, finalizeClaim, parsePromptReply, parseInput, mergeClaims, findContradictions,
+  normalize, claimKey, claimId, finalizeClaim, parsePromptReply, parseInput, mergeClaims, findContradictions, relayAccept, relaySend, bookmarkletHref, RELAY_ORIGINS,
   buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant, isNonClaim, isMetaClaim, fitScaleFor, dossierJson, cardPicks, statementSize, reviewList, reviewDefaults, applyBulkVerdict, REVIEW_SORTS, drawnEdges, regionLabel, headerMode, ringScale,
   normalizeProfile, latestPerAssistant, bigFiveGaps, mbtiDiff, compareSelf, BIG_FIVE,
 };
@@ -1432,14 +1483,58 @@ function adder() {
       if (!t) { toast('Paste a reply first.', true); return; }
       if (ingestText(t, 'pasted reply', select.value)) {
         area.value = '';
-        toast('Reply added. ' + state.claims.length + ' claims in the file.');
-        state.loadedDemo = false;
-        go(state.view === 'landing' || state.view === 'add' ? 'wrapped' : state.view);
+        afterAdd('Reply added.');
       }
     },
   }, 'Add pasted reply');
+  const canRead = !!(navigator.clipboard && navigator.clipboard.readText);
+  const clip = canRead ? h('button', {
+    type: 'button', class: 'btn btn--ghost', onclick: async () => {
+      let t = '';
+      try { t = await navigator.clipboard.readText(); } catch (e) {
+        toast('The browser blocked reading the clipboard. Paste into the box with ⌘V or Ctrl+V.', true);
+        area.focus();
+        return;
+      }
+      if (!t.trim()) { toast('The clipboard is empty. Copy the reply first.', true); return; }
+      if (ingestText(t, 'clipboard', select.value)) afterAdd('Reply added from the clipboard.');
+    },
+  }, 'Add from clipboard') : null;
   return h('div', { class: 'adder' }, drop, file, area,
-    h('div', { class: 'adder__row' }, h('label', { class: 'lbl', for: 'asst' }, 'From'), select, add));
+    h('div', { class: 'adder__row' }, h('label', { class: 'lbl', for: 'asst' }, 'From'), select,
+      h('div', { class: 'adder__btns' }, clip, add)));
+}
+
+function afterAdd(message) {
+  toast(message + ' ' + state.claims.length + ' claims in the file.');
+  state.loadedDemo = false;
+  go(state.view === 'landing' || state.view === 'add' ? 'wrapped' : state.view);
+}
+
+// The "Send to AI Dossier" bookmark. Only over http(s): a chat page cannot open or message a file:// page.
+function bookmarkBox() {
+  const served = /^https?:$/.test(location.protocol);
+  if (!served) {
+    return h('div', { class: 'bmk' },
+      h('p', { class: 'bmk__h' }, 'Skip the copy and paste'),
+      h('p', { class: 'muted' }, 'Start AI Dossier with ', h('code', null, 'python3 -m aidossier serve --open'),
+        '. Then a one-click bookmark can send the reply from the chat to this page.'));
+  }
+  const target = location.origin + location.pathname;
+  return h('div', { class: 'bmk' },
+    h('p', { class: 'bmk__h' }, 'Skip the copy and paste'),
+    h('a', {
+      class: 'btn btn--ghost btn--sm bmk__link', href: bookmarkletHref(target), draggable: 'true',
+      title: 'Drag me to your bookmarks bar',
+      onclick: (e) => { e.preventDefault(); toast('Drag this button to your bookmarks bar. Then click the bookmark on the chat page.'); },
+    }, '⇢ Send to AI Dossier'),
+    h('ol', { class: 'bmk__steps' },
+      h('li', null, 'Drag the button to your bookmarks bar (once).'),
+      h('li', null, 'When the AI finishes its reply, click the bookmark on the chat page.'),
+      h('li', null, 'The reply opens here. It goes from tab to tab on this computer, not to a server.')),
+    h('p', { class: 'bmk__note' }, 'Install it only from this page on your own computer. It reads the code blocks on the chat page and nothing else. ',
+      h('details', { class: 'peek peek--inline' }, h('summary', null, 'Read its code'),
+        h('pre', { class: 'peek__pre', tabindex: 0 }, relaySend.toString()))));
 }
 
 function viewLanding() {
@@ -1463,7 +1558,7 @@ function viewLanding() {
         h('span', { class: 'step__n', 'aria-hidden': 'true' }, '02'),
         h('div', { class: 'step__body' }, h('h2', null, 'Paste it into ChatGPT, Claude or Gemini'),
           h('p', null, 'Use the AI you use most, in a normal chat with memory on. Use more than one to compare them. Copy each reply.'),
-          openInButtons())),
+          openInButtons(), bookmarkBox())),
       h('li', { class: 'step' },
         h('span', { class: 'step__n', 'aria-hidden': 'true' }, '03'),
         h('div', { class: 'step__body' }, h('h2', null, 'Drop or paste the reply here'),
@@ -1477,6 +1572,7 @@ function viewAdd() {
     h('h2', { class: 'panelpage__h' }, 'Add another reply'),
     h('p', { class: 'muted' }, 'Replies from different AIs merge by claim. A claim two AIs agree on gets stronger.'),
     adder(),
+    bookmarkBox(),
     h('div', { class: 'panelpage__foot' },
       h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => go('wrapped') }, 'Back to the file'),
       h('button', {
@@ -3154,7 +3250,61 @@ document.addEventListener('keydown', (e) => {
   if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) ingestFiles(e.dataTransfer.files, 'auto');
 }));
 
+// ---------------------------------------------------------------- receive from the bookmarklet
+
+const TAB_ID = Math.random().toString(36).slice(2);
+let relayArmedUntil = 0;
+const relayBus = typeof BroadcastChannel === 'function' ? new BroadcastChannel('aidossier') : null;
+try { window.name = 'aidossier'; } catch (e) { /* ignore */ }
+
+function armRelay() {
+  if (location.hash !== '#receive') return;
+  relayArmedUntil = Date.now() + 30000;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+}
+
+const holdsFile = () => state.claims.length > 0 && !state.loadedDemo;
+
+function addRelayed(r) {
+  if (ingestText(r.text, r.label, r.assistant)) afterAdd('Reply added from ' + name(r.assistant) + '.');
+}
+
+// A fresh tab hands the reply to an open tab that already holds a file, so all replies end up in one file.
+function handOff(r) {
+  if (!relayBus || holdsFile()) { addRelayed(r); return; }
+  const ask = Math.random().toString(36).slice(2);
+  let taken = false;
+  const onReply = (e) => {
+    const m = e.data || {};
+    if (taken || m.type !== 'have-file' || m.ask !== ask) return;
+    taken = true;
+    relayBus.removeEventListener('message', onReply);
+    relayBus.postMessage({ type: 'take', ask, to: m.from, reply: r });
+    toast('Sent to your open AI Dossier tab. You can close this tab.');
+    setTimeout(() => { try { window.close(); } catch (err) { /* only script-opened tabs close */ } }, 1200);
+  };
+  relayBus.addEventListener('message', onReply);
+  relayBus.postMessage({ type: 'who-has-file', ask, from: TAB_ID });
+  setTimeout(() => { if (!taken) { taken = true; relayBus.removeEventListener('message', onReply); addRelayed(r); } }, 400);
+}
+
+if (relayBus) relayBus.addEventListener('message', (e) => {
+  const m = e.data || {};
+  if (m.type === 'who-has-file' && m.from !== TAB_ID && holdsFile()) relayBus.postMessage({ type: 'have-file', ask: m.ask, from: TAB_ID });
+  else if (m.type === 'take' && m.to === TAB_ID && m.reply && typeof m.reply.text === 'string') addRelayed(m.reply);
+});
+
+window.addEventListener('hashchange', armRelay);
+window.addEventListener('message', (e) => {
+  const r = relayAccept(e.origin, e.data, Date.now(), relayArmedUntil);
+  if (!r) return;
+  relayArmedUntil = 0;
+  try { e.source.postMessage({ type: 'aidossier-ack' }, e.origin); } catch (err) { /* sender gone */ }
+  handOff(r);
+});
+
 function boot() {
+  armRelay();
   const embedded = document.getElementById('dossier-data');
   if (embedded && embedded.textContent.trim()) {
     if (ingestText(embedded.textContent, 'embedded dossier', 'auto')) { go('wrapped'); return; }

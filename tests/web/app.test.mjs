@@ -1172,3 +1172,85 @@ test('demo files and the sample dossier carry profiles with a visible gap', () =
     assert.equal(Object.keys(r.profile.big_five).length, 5);
   }
 });
+
+// ---------------------------------------------------------------- send from the chat
+
+test('relayAccept: only armed, allowed https origins, the right type, and sane text', () => {
+  const ok = { type: 'aidossier-reply', text: '{"claims": []}' };
+  assert.deepEqual(J(A.relayAccept('https://chatgpt.com', ok, 100, 200)), { text: ok.text, assistant: 'chatgpt', label: 'reply from chatgpt.com' });
+  assert.equal(A.relayAccept('https://claude.ai', ok, 100, 200).assistant, 'claude');
+  assert.equal(A.relayAccept('https://chatgpt.com', ok, 300, 200), null, 'expired');
+  assert.equal(A.relayAccept('https://chatgpt.com', ok, 100, 0), null, 'not armed');
+  for (const bad of ['http://chatgpt.com', 'https://evil.example', 'https://chatgpt.com.evil.example', 'null', 'toString', '__proto__']) {
+    assert.equal(A.relayAccept(bad, ok, 100, 200), null, bad);
+  }
+  assert.equal(A.relayAccept('https://claude.ai', { type: 'other', text: 'x' }, 100, 200), null);
+  assert.equal(A.relayAccept('https://claude.ai', { type: 'aidossier-reply', text: '   ' }, 100, 200), null);
+  assert.equal(A.relayAccept('https://claude.ai', { type: 'aidossier-reply', text: 42 }, 100, 200), null);
+  assert.equal(A.relayAccept('https://claude.ai', { type: 'aidossier-reply', text: 'x'.repeat(2000001) }, 100, 200), null);
+  // The assistant comes from the origin, never from the message.
+  assert.equal(A.relayAccept('https://gemini.google.com', Object.assign({ assistant: 'claude' }, ok), 100, 200).assistant, 'gemini');
+});
+
+function runBookmarklet(href, blocks, opts = {}) {
+  assert.ok(href.startsWith('javascript:'));
+  const posted = [], alerts = [], opened = [], copied = [], listeners = [];
+  let tick = null;
+  const tab = opts.blocked ? null : { postMessage: (data, origin) => posted.push({ data, origin }) };
+  const win = {
+    open: (url, name) => { opened.push({ url, name }); return tab; },
+    addEventListener: (t, f) => listeners.push(f), removeEventListener: (t, f) => { const i = listeners.indexOf(f); if (i >= 0) listeners.splice(i, 1); },
+  };
+  const sandbox = {
+    window: win, URL, alert: (m) => alerts.push(m),
+    navigator: { clipboard: { writeText: (t) => { copied.push(t); return Promise.resolve(); } } },
+    setInterval: (f) => { tick = f; return 1; }, clearInterval: () => { tick = null; },
+    document: { querySelectorAll: () => blocks.map((t) => ({ innerText: t })) },
+  };
+  vm.runInNewContext(decodeURIComponent(href.slice('javascript:'.length)), vm.createContext(sandbox));
+  return { posted, alerts, opened, copied, listeners, tick: () => tick && tick(), ticking: () => !!tick };
+}
+
+test('bookmarklet sends the last reply block to the target origin only, and stops on ack', () => {
+  const href = A.bookmarkletHref('http://127.0.0.1:8777/');
+  const reply = '{"format": "aidossier-prompt/1", "claims": [{"n": 1}]}';
+  const r = runBookmarklet(href, ['print("hi")', '{"claims": [] }', reply, 'npm install']);
+  assert.deepEqual(r.opened, [{ url: 'http://127.0.0.1:8777/#receive', name: 'aidossier' }]);
+  assert.deepEqual(r.copied, [reply]);
+  r.tick();
+  assert.equal(r.posted.length, 1);
+  assert.equal(r.posted[0].origin, 'http://127.0.0.1:8777');
+  assert.deepEqual(J(r.posted[0].data), { type: 'aidossier-reply', text: reply });
+  // An ack from another origin is ignored; from the target origin it stops sending.
+  r.listeners[0]({ origin: 'https://evil.example', data: { type: 'aidossier-ack' } });
+  r.tick();
+  assert.equal(r.posted.length, 2);
+  r.listeners[0]({ origin: 'http://127.0.0.1:8777', data: { type: 'aidossier-ack' } });
+  r.tick();
+  assert.equal(r.posted.length, 2);
+  assert.equal(r.ticking(), false);
+  assert.deepEqual(r.alerts, []);
+});
+
+test('bookmarklet: no reply, blocked tab, and timeout give clear alerts', () => {
+  const href = A.bookmarkletHref('http://127.0.0.1:8777/');
+  const none = runBookmarklet(href, ['const x = 1']);
+  assert.equal(none.opened.length, 0);
+  assert.match(none.alerts[0], /no reply found/);
+  const blocked = runBookmarklet(href, ['{"claims": []}'], { blocked: true });
+  assert.match(blocked.alerts[0], /blocked the new tab.*Add from clipboard/);
+  const slow = runBookmarklet(href, ['{"claims": []}']);
+  for (let i = 0; i < 41; i++) slow.tick();
+  assert.equal(slow.posted.length, 40);
+  assert.match(slow.alerts[0], /did not answer.*aidossier serve/);
+  assert.equal(slow.ticking(), false);
+});
+
+test('bookmarkletHref keeps a path and drops a hash; the source is self-contained', () => {
+  const r = runBookmarklet(A.bookmarkletHref('https://example.github.io/ai-dossier/#x'), ['{"claims": []}']);
+  assert.equal(r.opened[0].url, 'https://example.github.io/ai-dossier/#receive');
+  r.tick();
+  assert.equal(r.posted[0].origin, 'https://example.github.io');
+  const src = A.relaySend.toString();
+  for (const word of ['fetch', 'XMLHttpRequest', 'cookie', 'localStorage', 'sendBeacon']) assert.ok(!src.includes(word), word);
+});
