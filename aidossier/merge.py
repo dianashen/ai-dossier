@@ -29,6 +29,8 @@ def _merge_group(group: list[Claim]) -> Claim:
     out.verdict = next((c.verdict for c in group if c.verdict), None)
     surprises = [c.surprise for c in group if c.surprise is not None]
     out.surprise = max(surprises) if surprises else None
+    out.insight = any(c.insight for c in group)
+    out.reflection = next((c.reflection for c in group if c.reflection), None)
     out.assistants = sorted({a for c in group for a in c.assistants})
     firsts = [c.first_seen for c in group if c.first_seen]
     lasts = [c.last_seen for c in group if c.last_seen]

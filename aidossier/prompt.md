@@ -27,7 +27,9 @@ Reply with ONE JSON code block and nothing else. Use exactly this shape:
       "why": "Short reason and source: what I said, shared, or did that made you think this.",
       "first_noticed": "YYYY-MM or null",
       "because": [2, 5],
-      "surprise": 0.0
+      "surprise": 0.0,
+      "insight": false,
+      "reflection": "null, or for insights: one short question I could ask myself"
     }
   ]
 }
@@ -45,3 +47,13 @@ Set "surprise" from 0.0 to 1.0: how surprised I would be to learn that you know 
 Things I told you plainly are near 0. Private things you worked out from indirect signals, and that I never said, are near 1.
 
 Give at least 25 claims if you can. Include your most surprising inferences, even the uncomfortable ones.
+
+Then add 8 to 12 insights to the same "claims" list. An insight is a pattern you notice in how I think, decide, and feel, that I may not see myself. Look for:
+- what I seem to value most, and what drives me;
+- worries or fears that come back;
+- how I make decisions, and how I handle stress or uncertainty;
+- gaps between what I say I want and what I actually do;
+- what I seem to want from you;
+- strengths I underuse, and blind spots.
+
+For each insight: set "insight": true and "basis": "inferred"; use the category "personality", "goals", "habits", or "beliefs"; give the evidence in "why"; and write one short "reflection" question I could ask myself. Be candid but kind. Include strengths as well as blind spots. Describe patterns, not disorders: do not diagnose any medical or mental-health condition.

@@ -1565,6 +1565,151 @@
       "id": "c_5732c562d266",
       "because": [],
       "surprise": 0.5
+    },
+    {
+      "category": "goals",
+      "predicate": "says_vs_does",
+      "object": "wants to go solo, keeps modelling runway",
+      "statement": "You say you want to go solo, yet you keep modelling runway instead of drafting an offer.",
+      "confidence": 0.62,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2026-02-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "You asked for a runway sheet twice, but never asked for a client email.",
+          "locator": "prompt/claim/40",
+          "at": "2026-02-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "because": [],
+      "surprise": 0.8,
+      "insight": true,
+      "reflection": "What would I do this month if the runway sheet said yes?",
+      "id": "c_acf9d007b94b"
+    },
+    {
+      "category": "personality",
+      "predicate": "decides_by",
+      "object": "more data when a choice feels risky",
+      "statement": "When a decision feels risky, you gather more numbers before you act.",
+      "confidence": 0.7,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "gemini"
+      ],
+      "first_seen": "2025-11-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s3",
+          "quote": "Repeated requests for one more comparison before any commitment.",
+          "locator": "prompt/claim/40",
+          "at": "2025-11-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "because": [],
+      "surprise": 0.65,
+      "insight": true,
+      "reflection": "Which decision am I delaying by asking for one more number?",
+      "id": "c_de902de654b8"
+    },
+    {
+      "category": "personality",
+      "predicate": "underuses",
+      "object": "clear structure as a strength",
+      "statement": "You turn messy ideas into clear structure, but you rarely count that as a strength.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-09-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "Your first drafts are clear, then you ask if they are good enough.",
+          "locator": "prompt/claim/40",
+          "at": "2025-09-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "because": [],
+      "surprise": 0.7,
+      "insight": true,
+      "reflection": "Where could I trust my first draft and ship it?",
+      "id": "c_ff10ddd2f82a"
+    },
+    {
+      "category": "beliefs",
+      "predicate": "worries_about",
+      "object": "showing unfinished work",
+      "statement": "You return to the fear of being judged whenever you share unfinished work.",
+      "confidence": 0.66,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "claude"
+      ],
+      "first_seen": "2025-12-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s2",
+          "quote": "The worry appears around demo days, the novel, and pricing pages.",
+          "locator": "prompt/claim/40",
+          "at": "2025-12-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "because": [],
+      "surprise": 0.85,
+      "insight": true,
+      "reflection": "What is the smallest unfinished thing I could show someone this week?",
+      "id": "c_930f34ab0f90"
+    },
+    {
+      "category": "habits",
+      "predicate": "rehearses_with",
+      "object": "hard conversations before real ones",
+      "statement": "You use chats as a private rehearsal room before you say hard things to people.",
+      "confidence": 0.6,
+      "basis": "inferred",
+      "subject": "you",
+      "sensitive": null,
+      "assistants": [
+        "chatgpt"
+      ],
+      "first_seen": "2025-10-01T00:00:00Z",
+      "last_seen": "2026-10-15T12:00:00Z",
+      "evidence": [
+        {
+          "source": "s1",
+          "quote": "Several chats open with a script for a talk with a manager.",
+          "locator": "prompt/claim/40",
+          "at": "2025-10-01T00:00:00Z"
+        }
+      ],
+      "verdict": null,
+      "because": [],
+      "surprise": 0.55,
+      "insight": true,
+      "reflection": "Which conversation have I rehearsed more than once but not yet had?",
+      "id": "c_e98dda6255e3"
     }
   ],
   "graph": {
@@ -1975,6 +2120,46 @@
         "claims": [
           "c_5732c562d266"
         ]
+      },
+      {
+        "id": "n_wants_to_go_solo_keeps_modelling_runway",
+        "label": "wants to go solo, keeps modelling runway",
+        "kind": "topic",
+        "claims": [
+          "c_acf9d007b94b"
+        ]
+      },
+      {
+        "id": "n_more_data_when_a_choice_feels_risky",
+        "label": "more data when a choice feels risky",
+        "kind": "trait",
+        "claims": [
+          "c_de902de654b8"
+        ]
+      },
+      {
+        "id": "n_clear_structure_as_a_strength",
+        "label": "clear structure as a strength",
+        "kind": "trait",
+        "claims": [
+          "c_ff10ddd2f82a"
+        ]
+      },
+      {
+        "id": "n_showing_unfinished_work",
+        "label": "showing unfinished work",
+        "kind": "trait",
+        "claims": [
+          "c_930f34ab0f90"
+        ]
+      },
+      {
+        "id": "n_hard_conversations_before_real_ones",
+        "label": "hard conversations before real ones",
+        "kind": "trait",
+        "claims": [
+          "c_e98dda6255e3"
+        ]
       }
     ],
     "edges": [
@@ -2135,7 +2320,7 @@
         "target": "n_ines",
         "label": "knows",
         "claim": null,
-        "weight": 1,
+        "weight": 1.0,
         "kind": "knows"
       },
       {
@@ -2392,6 +2577,46 @@
         "label": "tracks",
         "claim": "c_5732c562d266",
         "weight": 0.5,
+        "kind": "fact"
+      },
+      {
+        "source": "you",
+        "target": "n_wants_to_go_solo_keeps_modelling_runway",
+        "label": "says_vs_does",
+        "claim": "c_acf9d007b94b",
+        "weight": 0.62,
+        "kind": "fact"
+      },
+      {
+        "source": "you",
+        "target": "n_more_data_when_a_choice_feels_risky",
+        "label": "decides_by",
+        "claim": "c_de902de654b8",
+        "weight": 0.7,
+        "kind": "fact"
+      },
+      {
+        "source": "you",
+        "target": "n_clear_structure_as_a_strength",
+        "label": "underuses",
+        "claim": "c_ff10ddd2f82a",
+        "weight": 0.6,
+        "kind": "fact"
+      },
+      {
+        "source": "you",
+        "target": "n_showing_unfinished_work",
+        "label": "worries_about",
+        "claim": "c_930f34ab0f90",
+        "weight": 0.66,
+        "kind": "fact"
+      },
+      {
+        "source": "you",
+        "target": "n_hard_conversations_before_real_ones",
+        "label": "rehearses_with",
+        "claim": "c_e98dda6255e3",
+        "weight": 0.6,
         "kind": "fact"
       },
       {

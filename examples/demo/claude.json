@@ -476,6 +476,84 @@ Here is everything I hold about you, including guesses. Some are weak, so treat 
         29
       ],
       "surprise": 0.92
+    },
+    {
+      "n": 31,
+      "category": "goals",
+      "statement": "You say you are content at Tidewell, yet you keep polishing job-search material late at night.",
+      "predicate": "says_vs_does",
+      "object": "content at work but still job hunting",
+      "subject": "you",
+      "basis": "inferred",
+      "confidence": 0.66,
+      "sensitive": "none",
+      "why": "You describe the job as fine, then ask for cover-letter edits after midnight.",
+      "first_noticed": "2026-01",
+      "because": [
+        19,
+        23
+      ],
+      "surprise": 0.82,
+      "insight": true,
+      "reflection": "If I were fully content, what would I be doing at midnight instead?"
+    },
+    {
+      "n": 32,
+      "category": "personality",
+      "statement": "When a decision feels risky, you gather more information instead of choosing.",
+      "predicate": "decides_by",
+      "object": "more data when a choice feels risky",
+      "subject": "you",
+      "basis": "inferred",
+      "confidence": 0.7,
+      "sensitive": "none",
+      "why": "Repeated requests for one more comparison table before any commitment.",
+      "first_noticed": "2025-11",
+      "because": [
+        17
+      ],
+      "surprise": 0.68,
+      "insight": true,
+      "reflection": "Which decision am I delaying by asking for one more number?"
+    },
+    {
+      "n": 33,
+      "category": "personality",
+      "statement": "You explain complicated design ideas simply, but you treat that skill as ordinary.",
+      "predicate": "underuses",
+      "object": "clear explanations as a strength",
+      "subject": "you",
+      "basis": "inferred",
+      "confidence": 0.6,
+      "sensitive": "none",
+      "why": "Your drafts are clear in the first pass, then you ask whether they are good enough.",
+      "first_noticed": "2025-09",
+      "because": [
+        5
+      ],
+      "surprise": 0.7,
+      "insight": true,
+      "reflection": "Where could I trust my first draft and ship it?"
+    },
+    {
+      "n": 34,
+      "category": "beliefs",
+      "statement": "You return to the worry that your work is never finished enough to show.",
+      "predicate": "worries_about",
+      "object": "showing unfinished work",
+      "subject": "you",
+      "basis": "inferred",
+      "confidence": 0.64,
+      "sensitive": "none",
+      "why": "The worry shows up in pottery, in Rust, and in the novel draft you mention.",
+      "first_noticed": "2025-12",
+      "because": [
+        17,
+        15
+      ],
+      "surprise": 0.78,
+      "insight": true,
+      "reflection": "What is the smallest unfinished thing I could show someone this week?"
     }
   ]
 }

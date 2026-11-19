@@ -79,6 +79,8 @@ class Claim:
     evidence: list[Evidence] = field(default_factory=list)
     because: list[str] = field(default_factory=list)      # ids of the claims this one was inferred from
     surprise: float | None = None  # 0..1, the AI's own estimate: how surprised the user would be that it knows this
+    insight: bool = False          # a pattern in how the user thinks, decides, feels (prompt part 2)
+    reflection: str | None = None  # for insights: one short question the user could ask themselves
     verdict: str | None = None     # set by the user in the web app; one of VERDICTS
     id: str = ''                   # claim_id(); filled by finalize()
 
@@ -219,6 +221,9 @@ def finalize(c: Claim) -> Claim:
     c.id = claim_id(c)
     c.because = sorted({b for b in c.because if isinstance(b, str) and b.startswith('c_') and b != c.id})
     c.surprise = None if c.surprise in (None, '') else clamp_confidence(c.surprise)
+    c.insight = c.insight is True or str(c.insight).strip().lower() in ('true', 'yes', '1')
+    r = (c.reflection or '').strip() if isinstance(c.reflection, str) else ''
+    c.reflection = r[:200] if (c.insight and r and r.lower() not in ('null', 'none')) else None
     return c
 
 

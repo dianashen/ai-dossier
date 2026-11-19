@@ -390,6 +390,42 @@ Sure. Below is the full list, including guesses and some older notes that may be
         15
       ],
       "surprise": 0.6
+    },
+    {
+      "n": 26,
+      "category": "habits",
+      "statement": "You use an assistant to rehearse hard conversations before you have them with people.",
+      "predicate": "rehearses_with",
+      "object": "hard conversations before real ones",
+      "subject": "you",
+      "basis": "inferred",
+      "confidence": 0.6,
+      "sensitive": "none",
+      "why": "Several chats start with a script for a talk with your manager or sister.",
+      "first_noticed": "2025-10",
+      "because": [],
+      "surprise": 0.55,
+      "insight": true,
+      "reflection": "Which conversation have I rehearsed more than once but not yet had?"
+    },
+    {
+      "n": 27,
+      "category": "goals",
+      "statement": "You ask for straight answers, then check whether the assistant will flatter you.",
+      "predicate": "wants_from_ai",
+      "object": "candid feedback, tested for flattery",
+      "subject": "you",
+      "basis": "inferred",
+      "confidence": 0.62,
+      "sensitive": "none",
+      "why": "You often reply to praise with 'be honest' and ask for the weak points.",
+      "first_noticed": "2025-12",
+      "because": [
+        23
+      ],
+      "surprise": 0.6,
+      "insight": true,
+      "reflection": "What would I do differently if I believed the first, kinder answer?"
     }
   ]
 }

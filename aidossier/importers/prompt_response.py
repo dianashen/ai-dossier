@@ -140,6 +140,7 @@ def parse_prompt_reply(text: str, source_id: str, assistant_hint: str | None = N
             confidence=c.get('confidence', 0.5), basis=relabel_basis(c.get('basis'), why), subject=_s(c.get('subject')) or 'you',
             sensitive=c.get('sensitive'), assistants=[assistant], first_seen=first, last_seen=None,
             surprise=c.get('surprise'),
+            insight=c.get('insight', False), reflection=c.get('reflection'),
             evidence=ev)))
         n = _num(c.get('n'))
         numbers.append(i + 1 if n is None else n)

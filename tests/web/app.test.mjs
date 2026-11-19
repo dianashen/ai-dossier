@@ -940,3 +940,97 @@ test('dossierJson: valid aidossier/1, creepy flags, graph, and readable back by 
   assert.ok(d.graph.nodes.length >= 3);
   assert.equal(a.creepy, undefined); // input claims are not mutated
 });
+
+// ---- insights (SPEC "Insights: What it sees in you"); same cases as tests/test_importers.py InsightTests
+const INSIGHT_REPLY = JSON.stringify({ assistant: 'claude', claims: [
+  { statement: 'You gather more data when a decision feels risky.', object: 'more data when risky', predicate: 'decides_by',
+    category: 'personality', basis: 'inferred', insight: true,
+    reflection: '  Which decision am I delaying by asking for one more number?  ', surprise: 0.7 },
+  { statement: 'You gather more data when a decision feels risky.', object: 'more data when risky', predicate: 'decides_by',
+    category: 'personality', basis: 'inferred', insight: 'yes' },
+  { statement: 'You live in Lisbon.', object: 'Lisbon', predicate: 'lives_in', basis: 'stated', insight: false,
+    reflection: 'Should not survive on a fact.' },
+  { statement: 'You value autonomy.', object: 'autonomy', predicate: 'values', category: 'beliefs', basis: 'inferred',
+    insight: 'true', reflection: 'null' }] });
+
+test('insight and reflection: parse, coerce and merge like Python', () => {
+  const claims = A.parsePromptReply(INSIGHT_REPLY, { sourceId: 's1' }).claims;
+  assert.deepEqual(J(claims.map((c) => c.insight)), [true, true, false, true]);
+  assert.equal(claims[0].reflection, 'Which decision am I delaying by asking for one more number?');
+  assert.equal(claims[2].reflection, null);
+  assert.equal(claims[3].reflection, null);
+  const merged = Object.fromEntries(A.mergeClaims(claims).map((c) => [c.object, c]));
+  assert.equal(merged['more data when risky'].insight, true);
+  assert.equal(merged['more data when risky'].reflection, claims[0].reflection);
+  assert.equal(merged['Lisbon'].insight, false);
+});
+
+test('finalizeClaim: insight coercion, reflection trim, cap and null words', () => {
+  const f = (o) => A.finalizeClaim(Object.assign({ object: 'x', statement: 's' }, o));
+  for (const v of [true, 'true', 'Yes', ' 1 ']) assert.equal(f({ insight: v }).insight, true, String(v));
+  for (const v of [false, 'no', 'false', 0, null, undefined, '']) assert.equal(f({ insight: v }).insight, false, String(v));
+  assert.equal(f({ insight: true, reflection: ' hi? ' }).reflection, 'hi?');
+  assert.equal(f({ insight: true, reflection: 'x'.repeat(250) }).reflection.length, 200);
+  for (const r of ['null', 'None', '  ', null, 5]) assert.equal(f({ insight: true, reflection: r }).reflection, null);
+  assert.equal(f({ insight: false, reflection: 'kept?' }).reflection, null);
+});
+
+test('mergeClaims: insight is any, reflection is the first non-null', () => {
+  const a = mk({ object: 'p', basis: 'inferred', insight: false });
+  const b = mk({ object: 'p', basis: 'inferred', insight: true, reflection: 'First?' });
+  const c = mk({ object: 'p', basis: 'inferred', insight: true, reflection: 'Second?' });
+  const m = A.mergeClaims([a, b, c]);
+  assert.equal(m.length, 1);
+  assert.equal(m[0].insight, true);
+  assert.equal(m[0].reflection, 'First?');
+  assert.equal(A.mergeClaims([a])[0].reflection, null);
+});
+
+const ins = (o) => mk(Object.assign({ category: 'personality', predicate: 'decides_by', object: 'o', statement: 'You decide slowly.',
+  basis: 'inferred', insight: true, reflection: 'Why?', confidence: 0.5, surprise: 0.5, evidence: [ev('s1')] }, o));
+
+test('insightPicks: ranking 0.6 surprise + 0.4 confidence, default surprise 0.5, top 3', () => {
+  const lo = ins({ object: 'a', surprise: 0.1, confidence: 0.5 });
+  const hi = ins({ object: 'b', surprise: 0.9, confidence: 0.5 });
+  const mid = ins({ object: 'c', surprise: 0.5, confidence: 0.9 });   // .66
+  const dflt = ins({ object: 'd', surprise: null, confidence: 0.5 }); // .5
+  const picks = A.insightPicks([lo, hi, mid, dflt], OWN);
+  assert.deepEqual(J(picks.map((c) => c.object)), ['b', 'c', 'd']);
+  assert.equal(A.insightPicks([lo, hi, mid, dflt], OWN, 1).length, 1);
+  assert.equal(A.insightPicks([lo, hi, mid, dflt], OWN, 10).length, 4);
+});
+
+test('insightPicks: skips model guesses, non-insights and non-claims; ties by id', () => {
+  const x = ins({ object: 'x' }), y = ins({ object: 'y' });
+  const model = ins({ object: 'm', evidence: [ev('s2')] });
+  const plain = ins({ object: 'p', insight: false });
+  const none = ins({ object: 'n', statement: 'Your motives are not established.' });
+  const stated = ins({ object: 's', basis: 'stated' });
+  const picks = A.insightPicks([y, model, plain, none, stated, x], [SRC_P, SRC_E]);
+  assert.deepEqual(J(picks.map((c) => c.id)), [x.id, y.id].sort());
+  assert.deepEqual(J(A.insightPicks([], OWN)), []);
+});
+
+test('cardPicks: "You never said this" skips claims shown as insights', () => {
+  const i1 = ins({ object: 'i1', sensitive: 'health', surprise: 0.9 });
+  const g = mk({ object: 'g', predicate: 'has', category: 'health', sensitive: 'health', statement: 'You hide a worry.', basis: 'inferred', evidence: [ev('s1')], surprise: 0.8 });
+  const claims = [i1, g];
+  const shown = new Set(A.insightPicks(claims, OWN).map((c) => c.id));
+  assert.ok(shown.has(i1.id));
+  assert.ok(A.cardPicks(claims, OWN, []).never.every((r) => !shown.has(r.claim.id)));
+});
+
+test('reviewList: "Insights only" basis filter', () => {
+  const i1 = ins({ object: 'i1' }), n1 = mk({ object: 'n1', basis: 'inferred', evidence: [ev('s1')] });
+  const r = A.reviewList([i1, n1], OWN, { basis: 'insight' });
+  assert.deepEqual(J(r.map((c) => c.id)), [i1.id]);
+  assert.equal(A.reviewList([i1, n1], OWN, {}).length, 2);
+});
+
+test('demo dossier: three insights for the card, with reflections', () => {
+  const sample = JSON.parse(fs.readFileSync(path.join(root, 'examples/sample-dossier.json'), 'utf8'));
+  const claims = A.mergeClaims(A.parseInput(JSON.stringify(sample), { nextSource: 1 }).claims);
+  const picks = A.insightPicks(claims, sample.sources);
+  assert.equal(picks.length, 3);
+  assert.ok(picks.every((c) => c.reflection));
+});

@@ -532,3 +532,14 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .card--creepy .chain__cycle { margin-right: 50%; }
 /* Once anything is revealed, the file is declassified: drop the stamp so it never covers text. */
 .card--creepy:has(.redact.is-open) .stamp--creepy { display: none; }
+
+/* === Insights: "What it sees in you" === */
+.chip--insight { color: var(--amber); margin-left: 6px; }
+.rows--ins { gap: calc(var(--u) * 2.6); }
+.row--ins .row__text { font-size: calc(var(--u) * 4.6); }
+.row--ins .row__main { gap: calc(var(--u) * 1); }
+.ins__ask { font: italic 500 calc(var(--u) * 3.7)/1.28 var(--serif); color: var(--amber); overflow-wrap: anywhere; }
+.ins__note { margin-top: calc(var(--u) * 1); }
+.reflect { font: italic 500 15px/1.4 var(--serif); color: var(--amber); margin: 2px 0 4px; overflow-wrap: anywhere; }
+.lrow__main .reflect { font-size: 14px; }
+.card--list .row--ins:has(.redact.is-open) .ins__text { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }

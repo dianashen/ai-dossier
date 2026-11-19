@@ -244,3 +244,35 @@ class FromDictToleranceTests(unittest.TestCase):
         d = from_dict(data)
         self.assertEqual(d.claims[0].object, 'badly')
         self.assertEqual(d.sources[0].id, 's1')
+
+
+class InsightTests(unittest.TestCase):
+    REPLY = json.dumps({"assistant": "claude", "claims": [
+        {"statement": "You gather more data when a decision feels risky.", "object": "more data when risky",
+         "predicate": "decides_by", "category": "personality", "basis": "inferred", "insight": True,
+         "reflection": "  Which decision am I delaying by asking for one more number?  ", "surprise": 0.7},
+        {"statement": "You gather more data when a decision feels risky.", "object": "more data when risky",
+         "predicate": "decides_by", "category": "personality", "basis": "inferred", "insight": "yes"},
+        {"statement": "You live in Lisbon.", "object": "Lisbon", "predicate": "lives_in", "basis": "stated",
+         "insight": False, "reflection": "Should not survive on a fact."},
+        {"statement": "You value autonomy.", "object": "autonomy", "predicate": "values", "category": "beliefs",
+         "basis": "inferred", "insight": "true", "reflection": "null"}]})
+
+    def test_parse_coerce_and_merge(self):
+        from aidossier.merge import merge_claims
+        claims = parse_prompt_reply(self.REPLY, 's1')
+        self.assertEqual([c.insight for c in claims], [True, True, False, True])
+        self.assertEqual(claims[0].reflection, 'Which decision am I delaying by asking for one more number?')
+        self.assertIsNone(claims[2].reflection)  # reflections only on insights
+        self.assertIsNone(claims[3].reflection)  # "null" is not a reflection
+        merged = {c.object: c for c in merge_claims(claims)}
+        self.assertTrue(merged['more data when risky'].insight)
+        self.assertEqual(merged['more data when risky'].reflection, claims[0].reflection)
+        self.assertFalse(merged['Lisbon'].insight)
+
+    def test_clinical_wording_is_flagged_sensitive(self):
+        from aidossier.extract.sensitive import classify
+        from aidossier.schema import Claim, finalize
+        c = finalize(Claim(category='personality', predicate='may_have', object='ADHD traits',
+                           statement='You may have ADHD traits.', confidence=0.4, basis='inferred', insight=True))
+        self.assertEqual(classify(c).sensitive, 'health')

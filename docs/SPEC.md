@@ -367,3 +367,27 @@ Found with a real 187-claim file. Shared pure helpers (export on AIDossier, test
 - Tabs: one row, never wrap; horizontal scroll with fade edges below 380 px. The Review badge stays visible.
 - Spacing and type tokens on :root (--space-1..6, --text-xs..xl); replace ad-hoc values in the touched components.
 - Check at 375, 581 and 1100 px wide: no horizontal page scroll, no overlapping text, tap targets ≥ 40 px.
+
+## Insights: "What it sees in you"
+
+The prompt has a second part: 8–12 insights. An insight is a pattern in how the user thinks, decides and feels
+(values, recurring worries, decision style, stress, say/do gaps, what they want from the AI, underused strengths,
+blind spots). Fields (schema.py): `insight: bool` (default false), `reflection: str | null` (one question the user
+could ask themselves; kept only on insights, max 200 chars, "null"/"none" → null). Merge: insight = any;
+reflection = first non-null. The prompt forbids diagnoses; clinical wording is still flagged `health` by the
+sensitive lexicon.
+
+Web:
+- `finalizeClaim`, `parsePromptReply`, `mergeClaims` mirror the Python rules exactly (tests for parity).
+- Pure `insightPicks(claims, sources, k=3)`: own guesses (`isOwnGuess`) with `insight: true`, not non-claims, ranked by
+  `0.6 × surprise(default 0.5) + 0.4 × confidence`, ties by claim id. Export on AIDossier.
+- Wrapped card **"What it sees in you"** after "You never said this": eyebrow "PATTERNS · NOT FACTS", up to 3 insights,
+  each: statement (sensitive ones behind the tap-to-reveal bar with topic chip), the reflection in italics prefixed
+  "Ask yourself:", and the evidence line. Footer note in small text: "A read of patterns from your chats — not a
+  diagnosis. Mark it Wrong in Review if it misses." Skip the card when no insight qualifies. The card goes through
+  fitCard like the others.
+- Insights are also eligible for "The creepiest guess" (no change needed: they are own guesses), but "You never said
+  this" skips claims already shown on "What it sees in you" (no duplicates across the two cards).
+- Review: an `insight` chip (amber outline) and a filter option "Insights only" in the basis select; the reflection
+  shows under the statement in both modes.
+- Share card: insights follow the existing sensitive toggle; no other change.
