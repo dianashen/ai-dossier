@@ -58,7 +58,7 @@ To see an example first, click **Try the demo** on the page. The demo uses a fic
 3. The reply opens in AI Dossier. Replies from more AIs join the same open file.
 
 The bookmark reads only the code blocks on the chat page. It sends the reply from tab to tab on your computer, not to a server, and it does not put the reply in a URL.
-It also copies the reply to your clipboard as a backup. Install it only by dragging it from your own local page.
+It also copies the reply to your clipboard as a backup. Some sites (for example claude.ai) block messages between tabs. Then AI Dossier shows an **Add from clipboard** button: click it. Install it only by dragging it from your own local page.
 To read its code first, click **Read its code** under the button. The bookmark does not update itself.
 
 **Or copy and paste.**

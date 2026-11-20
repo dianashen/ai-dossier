@@ -1196,7 +1196,7 @@ function runBookmarklet(href, blocks, opts = {}) {
   assert.ok(href.startsWith('javascript:'));
   const posted = [], alerts = [], opened = [], copied = [], listeners = [];
   let tick = null;
-  const tab = opts.blocked ? null : { postMessage: (data, origin) => posted.push({ data, origin }) };
+  const tab = opts.blocked ? null : { closed: false, postMessage: (data, origin) => posted.push({ data, origin }) };
   const win = {
     open: (url, name) => { opened.push({ url, name }); return tab; },
     addEventListener: (t, f) => listeners.push(f), removeEventListener: (t, f) => { const i = listeners.indexOf(f); if (i >= 0) listeners.splice(i, 1); },
@@ -1208,14 +1208,14 @@ function runBookmarklet(href, blocks, opts = {}) {
     document: { querySelectorAll: () => blocks.map((t) => ({ innerText: t })) },
   };
   vm.runInNewContext(decodeURIComponent(href.slice('javascript:'.length)), vm.createContext(sandbox));
-  return { posted, alerts, opened, copied, listeners, tick: () => tick && tick(), ticking: () => !!tick };
+  return { posted, alerts, opened, copied, listeners, tab, tick: () => tick && tick(), ticking: () => !!tick };
 }
 
 test('bookmarklet sends the last reply block to the target origin only, and stops on ack', () => {
   const href = A.bookmarkletHref('http://127.0.0.1:8777/');
   const reply = '{"format": "aidossier-prompt/1", "claims": [{"n": 1}]}';
   const r = runBookmarklet(href, ['print("hi")', '{"claims": [] }', reply, 'npm install']);
-  assert.deepEqual(r.opened, [{ url: 'http://127.0.0.1:8777/#receive', name: 'aidossier' }]);
+  assert.deepEqual(r.opened, [{ url: 'http://127.0.0.1:8777/#receive', name: '_blank' }]);
   assert.deepEqual(r.copied, [reply]);
   r.tick();
   assert.equal(r.posted.length, 1);
@@ -1253,4 +1253,15 @@ test('bookmarkletHref keeps a path and drops a hash; the source is self-containe
   assert.equal(r.posted[0].origin, 'https://example.github.io');
   const src = A.relaySend.toString();
   for (const word of ['fetch', 'XMLHttpRequest', 'cookie', 'localStorage', 'sendBeacon']) assert.ok(!src.includes(word), word);
+});
+
+test('bookmarklet stops quietly when the site cuts the link to the new tab', () => {
+  const r = runBookmarklet(A.bookmarkletHref('http://127.0.0.1:8777/'), ['{"claims": []}']);
+  r.tick();
+  r.tab.closed = true; // what Cross-Origin-Opener-Policy: same-origin (claude.ai) does
+  r.tick();
+  assert.equal(r.posted.length, 1);
+  assert.equal(r.ticking(), false);
+  assert.deepEqual(r.alerts, []);
+  assert.equal(r.listeners.length, 0);
 });

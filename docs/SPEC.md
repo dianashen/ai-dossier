@@ -441,10 +441,13 @@ The bookmarklet, run on the chat page:
 1. Finds the last `pre` or `code-block` element whose text matches `/"claims"\s*:|aidossier-prompt/`.
    No match: an alert says to wait for the full reply. It reads nothing else (no cookies, no storage, no network).
 2. Copies the reply to the clipboard as a backup (the click is a user gesture).
-3. Opens `target#receive` in a window named `aidossier`.
+3. Opens `target#receive` in a new tab (`_blank`). The app never sets `window.name`: a tab name survives a
+   navigation to the chat site, and then the bookmark would load AI Dossier over the chat.
 4. Sends `{type: 'aidossier-reply', text}` with `postMessage(…, targetOrigin = origin of target)` every 250 ms
    until it gets `{type: 'aidossier-ack'}` from that origin, for at most 10 s. Then an alert says to use
-   "Add from clipboard". A blocked pop-up gives the same advice at once.
+   "Add from clipboard". A blocked pop-up gives the same advice at once. If the new tab reads as `closed`, the
+   site cut the link between tabs (Cross-Origin-Opener-Policy `same-origin`, as on claude.ai): the bookmark stops
+   without an alert, and the new tab offers the clipboard itself.
 
 The reply never goes into a URL, so it is not in browser history.
 
@@ -455,7 +458,10 @@ The receiver (the app):
   with `type === 'aidossier-reply'` and a string `text` of 1 to 2,000,000 characters. It returns
   `{text, assistant, label}`; the assistant comes from the origin, never from the message. One message per arming.
 - It answers `aidossier-ack` to `event.source` with `event.origin` as target.
-- One file across tabs: the app sets `window.name = 'aidossier'`. A tab that receives a reply while it holds no
+- No message 3 s after arming: a bar says the chat tab could not send the reply and shows "Add from clipboard"
+  (the click lets the browser read the clipboard). The result goes through the same tab hand-off.
+- `aidossier serve` sends `Cache-Control: no-store`, so a tab never runs a cached old `app.js`.
+- One file across tabs: a tab that receives a reply while it holds no
   claims asks other AI Dossier tabs on `BroadcastChannel('aidossier')`. The first tab that holds a real file (not
   the demo) answers within 400 ms, takes the reply, and adds it. The new tab then says so and tries to close.
   No answer: the new tab adds the reply itself. BroadcastChannel is same-origin only.

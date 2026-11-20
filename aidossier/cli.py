@@ -265,8 +265,16 @@ def _bind_server(handler, port: int, tries: int = 10):
     raise OSError(f'No free port in {port}-{port + tries - 1}: {last_error}')
 
 
+class _NoCacheHandler(http.server.SimpleHTTPRequestHandler):
+    """Always serve the current app files: a cached old app.js would miss new features."""
+
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
+
+
 def cmd_serve(args) -> int:
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(PACKAGE_DIR / 'web'))
+    handler = functools.partial(_NoCacheHandler, directory=str(PACKAGE_DIR / 'web'))
     try:
         server, port = _bind_server(handler, args.port)
     except OSError as error:

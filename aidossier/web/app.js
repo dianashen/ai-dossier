@@ -957,7 +957,7 @@ function relaySend(target) {
   }
   if (!text) { alert('AI Dossier: no reply found on this page. Wait until the reply is complete, then click again.'); return; }
   try { navigator.clipboard.writeText(text).catch(function () {}); } catch (e) { /* no clipboard */ }
-  var tab = w.open(target.split('#')[0] + '#receive', 'aidossier');
+  var tab = w.open(target.split('#')[0] + '#receive', '_blank');
   var help = ' The reply is on your clipboard: use "Add from clipboard" in AI Dossier.';
   if (!tab) { alert('AI Dossier: the browser blocked the new tab.' + help); return; }
   var done = false, tries = 0;
@@ -966,7 +966,8 @@ function relaySend(target) {
   };
   w.addEventListener('message', onAck);
   var timer = setInterval(function () {
-    if (done) { clearInterval(timer); return; }
+    // Closed: the site cut the link to the new tab (Cross-Origin-Opener-Policy). That tab offers the clipboard itself.
+    if (done || tab.closed) { clearInterval(timer); w.removeEventListener('message', onAck); return; }
     if (++tries > 40) {
       clearInterval(timer); w.removeEventListener('message', onAck);
       alert('AI Dossier did not answer. Is "python3 -m aidossier serve" running?' + help);
@@ -3255,18 +3256,47 @@ document.addEventListener('keydown', (e) => {
 const TAB_ID = Math.random().toString(36).slice(2);
 let relayArmedUntil = 0;
 const relayBus = typeof BroadcastChannel === 'function' ? new BroadcastChannel('aidossier') : null;
-try { window.name = 'aidossier'; } catch (e) { /* ignore */ }
+let relayBar = null;
+
+function closeRelayBar() { if (relayBar) { relayBar.remove(); relayBar = null; } }
+
+// Shown when the chat tab could not message this tab (for example claude.ai cuts the link between tabs).
+// The bookmarklet put the reply on the clipboard, so one click adds it. The click lets the browser read it.
+function showRelayBar() {
+  closeRelayBar();
+  const btn = h('button', {
+    type: 'button', class: 'btn btn--primary', onclick: async () => {
+      let t = '';
+      try { t = await navigator.clipboard.readText(); } catch (e) {
+        toast('The browser blocked reading the clipboard. Open "+ Add reply" and paste with ⌘V or Ctrl+V.', true);
+        return;
+      }
+      if (!t.trim()) { toast('The clipboard is empty. Click the bookmark on the chat page again.', true); return; }
+      closeRelayBar();
+      handOff({ text: t, label: 'clipboard', assistant: 'auto' });
+    },
+  }, 'Add from clipboard');
+  relayBar = h('div', { class: 'relaybar', role: 'dialog', 'aria-label': 'Add the reply' },
+    h('p', null, 'The chat tab could not send the reply here. The bookmark copied it to your clipboard.'),
+    h('div', { class: 'relaybar__btns' }, btn,
+      h('button', { type: 'button', class: 'btn btn--ghost', onclick: closeRelayBar }, 'Not now')));
+  document.body.append(relayBar);
+  btn.focus();
+}
 
 function armRelay() {
   if (location.hash !== '#receive') return;
   relayArmedUntil = Date.now() + 30000;
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+  const armedAt = relayArmedUntil;
+  setTimeout(() => { if (relayArmedUntil === armedAt) showRelayBar(); }, 3000);
 }
 
 const holdsFile = () => state.claims.length > 0 && !state.loadedDemo;
 
 function addRelayed(r) {
-  if (ingestText(r.text, r.label, r.assistant)) afterAdd('Reply added from ' + name(r.assistant) + '.');
+  const auto = !r.assistant || r.assistant === 'auto';
+  if (ingestText(r.text, r.label, r.assistant)) afterAdd(auto ? 'Reply added.' : 'Reply added from ' + name(r.assistant) + '.');
 }
 
 // A fresh tab hands the reply to an open tab that already holds a file, so all replies end up in one file.
@@ -3299,6 +3329,7 @@ window.addEventListener('message', (e) => {
   const r = relayAccept(e.origin, e.data, Date.now(), relayArmedUntil);
   if (!r) return;
   relayArmedUntil = 0;
+  closeRelayBar();
   try { e.source.postMessage({ type: 'aidossier-ack' }, e.origin); } catch (err) { /* sender gone */ }
   handOff(r);
 });
