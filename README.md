@@ -4,17 +4,19 @@
 
 Ask your AI to list everything it knows about you. Then mark each claim: right, wrong, or outdated. Get an accuracy score and year-end cards you can share.
 
-![AI Dossier hero demo](docs/hero.gif)
+![Three AI Dossier screens with fictional demo data: "You never said this", "The creepiest guess", and the claim graph](docs/hero.png)
 
-<!-- TODO: record docs/hero.gif (Wrapped cards, graph, review, share card). -->
+**Try it now:** <https://dianashen.github.io/ai-dossier/> · **See the demo:** <https://dianashen.github.io/ai-dossier/#demo> (a fictional person)
 
-> **Nothing leaves your machine.** No network calls. No telemetry. No CDN. Works from `file://`.
+> **Nothing leaves your machine.** No network calls. No telemetry. No CDN. Works online as a static page, or offline from `file://`.
 
 AI Dossier builds a knowledge graph of every claim your AI assistants hold about you. It shows what you told them, what they remember, and what they guessed.
 
 ## Try it in 2 minutes
 
-You need a web browser and Python 3.11 or later. You do not need to install packages or create an account.
+**Fastest:** open <https://dianashen.github.io/ai-dossier/>. It is a static page: the app runs fully in your browser and uploads nothing. Then go to step 3.
+
+**Or run it on your computer.** You need a web browser and Python 3.11 or later. You do not need to install packages or create an account.
 Your data stays in your browser.
 
 ### 1. Get AI Dossier
@@ -87,7 +89,6 @@ To open the file again, drop `dossier.json` on the page, or run `python3 -m aido
 
 The page accepts the JSON in a Markdown code fence, with text before or after it. It also accepts a bare list of claims.
 
-> At launch, the same app will also be online at <https://dianashen.github.io/ai-dossier/>. It runs fully in your browser, the same as the local app.
 
 ## Full audit
 

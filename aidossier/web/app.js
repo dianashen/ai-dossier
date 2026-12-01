@@ -1564,7 +1564,7 @@ function viewLanding() {
         h('span', { class: 'step__n', 'aria-hidden': 'true' }, '03'),
         h('div', { class: 'step__body' }, h('h2', null, 'Drop or paste the reply here'),
           h('p', null, 'Add one reply after another to see which AI knows you best.'), adder()))),
-    h('p', { class: 'foot' }, 'Runs from a file on your disk. No server, no account, no analytics. Your replies stay in this tab.'));
+    h('p', { class: 'foot' }, 'Runs in your browser. No upload, no account, no analytics. Your replies stay in this tab.'));
   return { el };
 }
 
@@ -3334,14 +3334,26 @@ window.addEventListener('message', (e) => {
   handOff(r);
 });
 
+// "#demo", "#demo/graph", "#demo/wrapped/7": open the fictional demo at once (for links in posts and screenshots).
+function demoFromHash() {
+  const m = /^#demo(?:\/(wrapped|graph|review|personality|share))?(?:\/(\d+))?$/.exec(location.hash || '');
+  if (!m) return false;
+  loadDemo();
+  if (m[2]) state.storyIndex = Number(m[2]);
+  go(m[1] || 'wrapped');
+  return true;
+}
+
 function boot() {
   armRelay();
   const embedded = document.getElementById('dossier-data');
   if (embedded && embedded.textContent.trim()) {
     if (ingestText(embedded.textContent, 'embedded dossier', 'auto')) { go('wrapped'); return; }
   }
+  if (demoFromHash()) return;
   go('landing');
 }
+window.addEventListener('hashchange', () => { if (!holdsFile()) demoFromHash(); });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
 }

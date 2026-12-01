@@ -164,7 +164,9 @@ when the claim has none (health words, religion words, party names, money words,
 
 ## Web app (`aidossier/web/index.html`, `app.js`, `style.css`)
 
-Loads data from (in order): `#dossier-data` embedded JSON, or drag-and-drop / file picker (several files at once,
+Loads data from (in order): `#dossier-data` embedded JSON, or the fictional demo when the URL hash is `#demo`,
+`#demo/<view>` (wrapped, graph, review, personality, share) or `#demo/wrapped/<card>` (a later hash change loads the
+demo only when no real file is open), or drag-and-drop / file picker (several files at once,
 `dossier.json` and prompt replies mixed), or "Paste reply" textarea. Merges client-side with `mergeClaims`.
 
 "Open in" buttons (landing step 2 and the "Unlock its guesses" card): links that open a new chat with the prompt

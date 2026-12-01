@@ -92,8 +92,8 @@ class MemorySummaryTests(unittest.TestCase):
         return {(x.predicate, x.object): x for x in c}
 
     def test_list_junk_rejected(self):
-        self.assertEqual(set(self._mem('You have explored composers and works including Mozart, Beethoven and Dvořák.')),
-                         {('interested_in', n) for n in ('Mozart', 'Beethoven', 'Dvořák')})
+        self.assertEqual(set(self._mem('You have explored composers and works including Bach, Chopin and Janáček.')),
+                         {('interested_in', n) for n in ('Bach', 'Chopin', 'Janáček')})
         self.assertEqual(self._mem('You’ve asked for practical meals with high-quality carbohydrates from Pantry Co.'), {})
         got = self._mem('You enjoy simple, neutral, indie, young, hiking and from the sea.')
         self.assertEqual(set(got), {('likes', 'hiking')})
