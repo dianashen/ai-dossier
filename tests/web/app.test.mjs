@@ -4,10 +4,11 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
-const ctx = vm.createContext({});
+const ctx = vm.createContext({ Blob, DecompressionStream, TextDecoder });
 vm.runInContext(fs.readFileSync(path.join(root, 'aidossier/web/app.js'), 'utf8'), ctx, { filename: 'app.js' });
 const A = ctx.AIDossier;
 const J = (x) => JSON.parse(JSON.stringify(x)); // strip vm-realm prototypes for deepEqual
@@ -1264,4 +1265,461 @@ test('bookmarklet stops quietly when the site cuts the link to the new tab', () 
   assert.equal(r.ticking(), false);
   assert.deepEqual(r.alerts, []);
   assert.equal(r.listeners.length, 0);
+});
+
+// ---------------------------------------------------------------- usage from an export
+
+const T = (iso) => Date.parse(iso) / 1000;
+const um = (iso, text) => ({ role: 'user', t: T(iso), text, model: null });
+const am = (iso, text, model) => ({ role: 'assistant', t: T(iso), text, model: model || null });
+const mkConv = (id, title, assistant, messages, extra) => Object.assign({ id, title, assistant, messages, regens: 0, edits: 0 }, extra || {});
+
+test('detectExport: ChatGPT mapping, Claude chat_messages, else null', () => {
+  assert.equal(A.detectExport([{ mapping: {} }]), 'chatgpt');
+  assert.equal(A.detectExport([{ uuid: 'x', chat_messages: [] }]), 'claude');
+  assert.equal(A.detectExport([]), null);
+  assert.equal(A.detectExport([{ a: 1 }]), null);
+  assert.equal(A.detectExport({ mapping: {} }), null);
+  assert.equal(A.detectExport(null), null);
+});
+
+const gptNode = (id, parent, children, role, text, t, extra) => ({
+  id, parent, children,
+  message: role ? Object.assign({ author: { role }, create_time: t, content: { content_type: 'text', parts: [text] } }, extra || {}) : null,
+});
+
+function gptExport() {
+  const mapping = {
+    root: gptNode('root', null, ['s1'], null),
+    s1: gptNode('s1', 'root', ['u1'], 'system', 'hidden prompt', 1000, { metadata: { is_visually_hidden_from_conversation: true } }),
+    u1: gptNode('u1', 's1', ['a1', 'a1b'], 'user', 'Hello there friend', 1010),
+    a1: gptNode('a1', 'u1', ['u2', 'u2b'], 'assistant', 'Hi there', 1020, { metadata: { model_slug: 'gpt-5' } }),
+    a1b: gptNode('a1b', 'u1', [], 'assistant', 'Hi again, off the chain', 1021),
+    u2: gptNode('u2', 'a1', ['tool1'], 'user', 'Second question here?', 1030),
+    u2b: gptNode('u2b', 'a1', [], 'user', 'The first try, replaced', 1029),
+    tool1: gptNode('tool1', 'u2', ['bio1'], 'tool', 'tool output', 1031),
+    bio1: gptNode('bio1', 'tool1', ['e1'], 'assistant', 'Saved: likes tea', 1032, { recipient: 'bio' }),
+    e1: gptNode('e1', 'bio1', ['a2'], 'assistant', '   ', 1033),
+    a2: gptNode('a2', 'e1', [], 'assistant', 'All done now', 1040, { metadata: { model_slug: 'gpt-5-mini' } }),
+  };
+  return [{ conversation_id: 'c1', title: ' First chat ', current_node: 'a2', mapping }];
+}
+
+test('parseExport (ChatGPT): chain only, hidden/system/tool/bio/empty skipped, regens and edits from branches', () => {
+  const out = J(A.parseExport(gptExport(), 'chatgpt'));
+  assert.equal(out.length, 1);
+  const c = out[0];
+  assert.equal(c.id, 'c1');
+  assert.equal(c.title, 'First chat');
+  assert.equal(c.assistant, 'chatgpt');
+  assert.deepEqual(c.messages.map((m) => [m.role, m.t, m.text, m.model]), [
+    ['user', 1010, 'Hello there friend', null],
+    ['assistant', 1020, 'Hi there', 'gpt-5'],
+    ['user', 1030, 'Second question here?', null],
+    ['assistant', 1040, 'All done now', 'gpt-5-mini'],
+  ]);
+  assert.equal(c.regens, 1); // u1 has two assistant children
+  assert.equal(c.edits, 1);  // a1 has two user children
+});
+
+test('parseExport (ChatGPT): no current_node falls back to the latest leaf; bad items and untimed messages are dropped', () => {
+  const data = gptExport();
+  delete data[0].current_node;
+  const c = J(A.parseExport(data, 'chatgpt'))[0];
+  assert.equal(c.messages.length, 4);
+  assert.equal(c.messages[3].text, 'All done now');
+  const bad = [{ conversation_id: 'x', mapping: { n: gptNode('n', null, [], 'user', 'no time', null) }, current_node: 'n' }, 7, null, { mapping: 5 }];
+  assert.deepEqual(J(A.parseExport(bad, 'chatgpt')), []);
+  assert.deepEqual(J(A.parseExport({}, 'chatgpt')), []);
+});
+
+test('parseExport (Claude): text blocks, plain text, bad dates dropped, no branches', () => {
+  const data = [{
+    uuid: 'k1', name: 'Plan a trip', chat_messages: [
+      { sender: 'human', text: 'ignored', content: [{ type: 'text', text: 'Where should I go?' }], created_at: '2026-03-01T10:00:00.000Z' },
+      { sender: 'assistant', text: 'Try Porto.', content: [], created_at: '2026-03-01T10:00:05Z' },
+      { sender: 'human', text: 'Thanks', created_at: 'not a date' },
+      { sender: 'human', text: '   ', created_at: '2026-03-01T10:01:00Z' },
+      { sender: 'system', text: 'x', created_at: '2026-03-01T10:01:00Z' },
+    ],
+  }, { uuid: 'k2', name: 'Empty', chat_messages: [] }];
+  const out = J(A.parseExport(data, 'claude'));
+  assert.equal(out.length, 1);
+  assert.deepEqual(out[0].messages.map((m) => [m.role, m.text, m.t]), [['user', 'Where should I go?', T('2026-03-01T10:00:00Z')], ['assistant', 'Try Porto.', T('2026-03-01T10:00:05Z')]]);
+  assert.equal(out[0].title, 'Plan a trip');
+  assert.equal(out[0].assistant, 'claude');
+  assert.equal(out[0].regens + out[0].edits, 0);
+});
+
+test('featurize: kinds, flags, cats, q, words; UTC clock; text is dropped', () => {
+  const conv = mkConv('f', 'Feat', 'chatgpt', [
+    um('2026-03-02T13:05:00Z', 'Please write a cover letter for my job'),
+    um('2026-03-02T13:06:00Z', 'Can you explain how does sleep work?'),
+    um('2026-03-02T13:07:00Z', "Thanks, that's wrong, try again"),
+    um('2026-03-02T13:08:00Z', 'no, I meant the other one'),
+    um('2026-03-02T13:09:00Z', 'Why is my rent so high?'),
+    um('2026-03-02T13:10:00Z', 'Is the flight at 9?'),
+    um('2026-03-02T13:11:00Z', 'Sorry, my bad. ty'),
+    um('2026-03-02T13:12:00Z', 'Wrong answer'),
+    um('2026-03-02T13:13:00Z', 'Investing in a mortgage sounds good'),
+    um('2026-03-02T13:14:00Z', 'Fix the bug in my python function'),
+    um('2026-03-02T13:15:00Z', 'I appreciate it a lot'),
+    um('2026-03-02T13:16:00Z', 'A typical pleasant day'),
+    um('2026-03-02T13:17:00Z', 'Hello'),
+    am('2026-03-02T13:18:00Z', 'one two three', 'gpt-5'),
+  ]);
+  const f = J(A.featurize([conv]))[0];
+  const m = f.messages;
+  const brief = (i) => [m[i].kind, m[i].flags.join('+'), m[i].cats.join('+')];
+  assert.deepEqual(brief(0), ['delegate', 'please', 'work+writing']);
+  assert.deepEqual(brief(1), ['explain', '', 'health+learning']);
+  assert.deepEqual(brief(2), ['other', 'thanks+pushback', '']);
+  assert.deepEqual(brief(3), ['other', 'pushback', '']);
+  assert.deepEqual(brief(4), ['explain', '', 'money']);
+  assert.deepEqual(brief(5), ['question', '', 'travel']);
+  assert.deepEqual(brief(6), ['other', 'thanks+sorry', '']);
+  assert.deepEqual(brief(7), ['other', 'pushback', '']);
+  assert.deepEqual(brief(8), ['other', '', 'money']);
+  assert.deepEqual(brief(9), ['delegate', '', 'code']);
+  assert.deepEqual(brief(10), ['other', 'thanks', '']);
+  assert.deepEqual(brief(11), ['other', '', '']); // "pleasant" is not "please", "typical" is not "ty"
+  assert.deepEqual(brief(12), ['other', '', '']);
+  assert.equal(m[0].words, 8);
+  assert.equal(m[5].q, 'Is the flight at 9?');
+  assert.equal(m[0].q, undefined);   // delegate: not a question candidate
+  assert.equal(m[12].q, undefined);  // under 4 words
+  assert.deepEqual([m[0].h, m[0].d, m[0].w], [13, '2026-03-02', 0]); // Monday, UTC
+  assert.deepEqual([m[13].role, m[13].words, m[13].model, m[13].text], ['assistant', 3, 'gpt-5', undefined]);
+  assert.equal(JSON.stringify(f).includes('cover letter'), false);
+  // long questions are cut at 160 characters
+  const long = J(A.featurize([mkConv('l', 'L', 'claude', [um('2026-03-02T13:00:00Z', 'What ' + 'abcdefgh '.repeat(30).trim() + '?')])]))[0].messages[0];
+  assert.equal(long.q.length, 160);
+  // local time functions can be passed in
+  const shifted = J(A.featurize([conv], { hourOf: () => 5, dayOf: () => '2020-01-01', weekdayOf: () => 6 }))[0].messages[0];
+  assert.deepEqual([shifted.h, shifted.d, shifted.w], [5, '2020-01-01', 6]);
+});
+
+// A crafted dataset with known answers. See the comments for the hand count.
+function mainSet() {
+  const A_ = mkConv('A', 'Sleep talk', 'chatgpt', [
+    um('2026-01-05T01:00:00Z', "Why can't I fall asleep before 3 am?"), am('2026-01-05T01:01:00Z', 'Try a routine.', 'gpt-5'),
+    um('2026-01-05T01:05:00Z', 'ok, go on'), am('2026-01-05T01:06:00Z', 'Dim the lights and avoid screens.', 'gpt-5'),
+    um('2026-01-06T02:10:00Z', "Why can't I fall asleep before 3 am again?"), am('2026-01-06T02:11:00Z', 'Same routine.', 'gpt-5'),
+    um('2026-01-07T03:00:00Z', 'thanks!'), am('2026-01-07T03:01:00Z', 'Welcome.', 'gpt-5'),
+  ], { regens: 2, edits: 1 });
+  const B = mkConv('B', 'Night worries', 'chatgpt', [
+    um('2026-01-08T00:30:00Z', "Still can't fall asleep before 3 am. Why?"), am('2026-01-08T00:31:00Z', 'Let us look at it.', 'gpt-5-mini'),
+    um('2026-01-08T00:40:00Z', 'My partner and I fought, what should I do?'), am('2026-01-08T00:41:00Z', 'Pause and breathe.', 'gpt-5-mini'),
+    um('2026-01-08T00:50:00Z', 'my friend is upset too'), am('2026-01-08T00:51:00Z', 'Listen first.', 'gpt-5-mini'),
+    um('2026-01-09T04:59:00Z', 'My family dinner went badly'), am('2026-01-09T05:00:00Z', 'Sorry to hear that.', 'gpt-5'),
+    um('2026-01-10T04:30:00Z', 'Is my anxiety normal at night?'), am('2026-01-10T04:31:00Z', 'It is common.', 'gpt-5'),
+  ]);
+  const C = mkConv('C', 'Draft help', 'claude', [
+    um('2026-02-02T09:00:00Z', 'Please write an email to my boss about a raise'), am('2026-02-02T09:01:00Z', 'Here is a draft.'),
+    um('2026-02-02T09:10:00Z', 'Thank you! Can you make it shorter?'), am('2026-02-02T09:11:00Z', 'Done, shorter now.'),
+    um('2026-02-02T09:20:00Z', 'sorry, my bad, I meant a message to my manager'), am('2026-02-02T09:21:00Z', 'No problem at all.'),
+    um('2026-02-03T10:00:00Z', 'Write a post caption for my trip'),
+    um('2026-02-03T10:05:00Z', 'Fix the bug in my python function'),
+    um('2026-02-03T10:10:00Z', 'Generate a recipe for dinner'),
+  ]);
+  const D = mkConv('D', 'Money', 'chatgpt', [
+    um('2026-02-04T14:00:00Z', 'How do I plan a budget for my rent?'), am('2026-02-04T14:01:00Z', 'Set aside a fixed share.', 'gpt-5-mini'),
+    um('2026-02-04T14:05:00Z', 'Plan my savings for next year'),
+    um('2026-02-04T14:10:00Z', 'Is the mortgage rate fixed?'),
+    um('2026-02-04T14:15:00Z', "no, that's wrong, I said fixed"),
+    um('2026-02-04T14:20:00Z', 'Wrong, try again'),
+    um('2026-02-04T14:25:00Z', 'thx'),
+    um('2026-02-05T16:00:00Z', 'What are the best budget apps?'), am('2026-02-05T16:01:00Z', 'Popular ones are free.', 'gpt-4o'),
+    um('2026-02-05T16:05:00Z', 'Create a savings sheet'),
+    um('2026-02-05T16:10:00Z', 'ok'),
+  ], { regens: 1 });
+  const E = mkConv('E', 'Old chat', 'chatgpt', [um('2025-12-30T12:00:00Z', 'Hello old friend'), am('2025-12-30T12:01:00Z', 'Hi')]);
+  return [A_, B, C, D, E];
+}
+
+test('usageStats: totals, clock and growth on a crafted dataset (year scope, UTC)', () => {
+  const u = J(A.usageStats(A.featurize(mainSet())));
+  assert.equal(u.format, 'aidossier-usage/1');
+  assert.equal(u.year, 2026);
+  assert.equal(u.scope, 'year');
+  assert.deepEqual(u.assistants, ['chatgpt', 'claude']);
+  assert.deepEqual(u.totals, {
+    conversations: 4, userMessages: 24, assistantMessages: 14, userWords: 141, assistantWords: 49, activeDays: 10,
+    longestStreak: { days: 6, from: '2026-01-05', to: '2026-01-10' },
+    busiestDay: { day: '2026-02-04', messages: 6 },
+    longestConversation: { title: 'Money', messages: 11, assistant: 'chatgpt' },
+    models: [{ model: 'gpt-5', share: 0.55 }, { model: 'gpt-5-mini', share: 0.36 }, { model: 'gpt-4o', share: 0.09 }],
+  });
+  const byHour = new Array(24).fill(0);
+  Object.assign(byHour, { 0: 3, 1: 2, 2: 1, 3: 1, 4: 2, 9: 3, 10: 3, 14: 6, 16: 3 });
+  assert.deepEqual(u.clock, { byHour, byWeekday: [5, 4, 7, 6, 1, 1, 0], peakHour: 14, lateShare: 0.375 });
+  assert.deepEqual(u.trust, { pushbackPer100: 8.3, regens: 3, edits: 1, rerollsPer100: 16.7, label: 'debater' });
+  assert.deepEqual(u.manners, { pleasePer100: 4.2, thanksPer100: 12.5, sorryPer100: 4.2, thanksByMonth: [11.1, 13.3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], dropped: false });
+  assert.deepEqual(u.night, [
+    { cat: 'health', nightShare: 0.444, dayShare: 0, nightCount: 4, sensitive: true }, // 3 x "fall asleep" + anxiety
+    { cat: 'relationships', nightShare: 0.333, dayShare: 0, nightCount: 3, sensitive: true },
+  ]);
+  assert.deepEqual(u.growth, {
+    firstMonth: '2026-01', lastMonth: '2026-02', wordsFirst: 6, wordsLast: 6, delegateFirst: 0, delegateLast: 0.4,
+    byQuarter: [{ q: 1, delegate: 0.25, explain: 0.21, question: 0.17 }, { q: 2, delegate: 0, explain: 0, question: 0 },
+      { q: 3, delegate: 0, explain: 0, question: 0 }, { q: 4, delegate: 0, explain: 0, question: 0 }],
+  });
+  assert.deepEqual(u.archetype, { id: 'confessor', label: 'The 2 a.m. Confessor', why: '38% of your messages come between midnight and 5 a.m.' });
+});
+
+test('usageStats: the repeated question is the biggest group of 3+ across 2+ chats', () => {
+  const u = J(A.usageStats(A.featurize(mainSet())));
+  assert.equal(u.repeat.count, 3);
+  assert.equal(u.repeat.months, 1);
+  assert.equal(u.repeat.example, "Why can't I fall asleep before 3 am?");
+  assert.deepEqual(u.repeat.examples, ["Why can't I fall asleep before 3 am?", "Still can't fall asleep before 3 am. Why?", "Why can't I fall asleep before 3 am again?"]);
+});
+
+test('usageStats: a 2-member group gives null; a 3-member group inside one chat gives null', () => {
+  const two = mkConv('a', 'a', 'chatgpt', [um('2026-05-04T10:00:00Z', 'How do I pickle red onions quickly?'), um('2026-05-04T10:01:00Z', 'Tell me about trains'),
+    um('2026-06-04T10:00:00Z', 'How can I pickle red onions fast?')]);
+  assert.equal(A.usageStats(A.featurize([two])).repeat, null);
+  const one = mkConv('b', 'b', 'chatgpt', [1, 2, 3].map((i) => um('2026-05-04T10:0' + i + ':00Z', 'How do I pickle red onions quickly?')));
+  assert.equal(A.usageStats(A.featurize([one])).repeat, null);
+  const spread = [mkConv('c', 'c', 'chatgpt', [um('2026-05-04T10:00:00Z', 'How do I pickle red onions quickly?'), um('2026-05-04T10:01:00Z', 'How do I pickle red onions quickly?')]),
+    mkConv('d', 'd', 'chatgpt', [um('2026-07-04T10:00:00Z', 'How do I pickle red onions quickly?')])];
+  const r = J(A.usageStats(A.featurize(spread)).repeat);
+  assert.deepEqual([r.count, r.months], [3, 2]);
+});
+
+test('usageStats: scope falls back to all when the year has under 20 messages; year option; empty input', () => {
+  const feats = A.featurize(mainSet());
+  const y = J(A.usageStats(feats, { year: 2025 }));
+  assert.equal(y.scope, 'all');
+  assert.equal(y.year, 2025);
+  assert.equal(y.totals.userMessages, 25);
+  assert.equal(y.totals.conversations, 5);
+  const small = J(A.usageStats(A.featurize([mainSet()[1]])));
+  assert.equal(small.scope, 'all');
+  assert.equal(small.totals.userMessages, 5);
+  assert.equal(A.usageStats([]), null);
+  assert.equal(A.usageStats(A.featurize([mkConv('x', 'x', 'chatgpt', [am('2026-01-01T00:00:00Z', 'hi')])])), null);
+});
+
+// Ten messages at noon, one chat. Overrides: [text, hour] pairs, regens.
+function mini(specs, extra) {
+  const msgs = specs.map(([text, hr], i) => um('2026-05-04T' + String(hr).padStart(2, '0') + ':' + String(i % 60).padStart(2, '0') + ':' + String(Math.floor(i / 60)).padStart(2, '0') + 'Z', text));
+  return A.usageStats(A.featurize([mkConv('m', 'm', 'chatgpt', msgs, extra)]));
+}
+const plain = (n, hr, text) => Array.from({ length: n }, () => [text || 'ok then', hr == null ? 12 : hr]);
+
+test('archetype priority: confessor > debater > perfectionist > delegator > polite > pragmatist', () => {
+  const push = [['that is wrong', 12], ['are you sure', 12]];
+  assert.equal(mini([...plain(8, 12), ...push]).archetype.id, 'debater');
+  assert.match(mini([...plain(8, 12), ...push]).archetype.why, /20 of every 100/);
+  // late share 0.2 exactly wins over pushback
+  assert.equal(mini([...plain(6, 12), ...push, ['x', 2], ['y', 3]]).archetype.id, 'confessor');
+  assert.equal(mini([...plain(8, 12), ['x', 2], ['y', 3]]).clock.lateShare, 0.2);
+  assert.equal(mini([...plain(8, 12), ['x', 2], ['y', 3]]).archetype.id, 'confessor');
+  // perfectionist: 1 regen in 10 messages = 10 per 100
+  assert.equal(mini(plain(10, 12), { regens: 1 }).archetype.id, 'perfectionist');
+  assert.equal(mini(plain(10, 12), { regens: 1 }).trust.rerollsPer100, 10);
+  // debater beats perfectionist
+  assert.equal(mini([...plain(8, 12), ...push], { regens: 3 }).archetype.id, 'debater');
+  // delegator
+  const del = mini(plain(10, 12, 'Write a short note'));
+  assert.equal(del.archetype.id, 'delegator');
+  assert.equal(del.growth.delegateLast, 1);
+  // perfectionist beats delegator
+  assert.equal(mini(plain(10, 12, 'Write a short note'), { edits: 1 }).archetype.id, 'perfectionist');
+  // polite: 2 thanks in 10 (20 per 100), nothing else
+  const pol = mini([...plain(8, 12), ['thanks', 12], ['thank you', 12]]);
+  assert.equal(pol.archetype.id, 'polite');
+  assert.equal(pol.manners.thanksPer100, 20);
+  // pragmatist
+  const prag = mini(plain(10, 12));
+  assert.deepEqual([prag.archetype.id, prag.archetype.label], ['pragmatist', 'The Pragmatist']);
+  assert.equal(prag.trust.label, 'believer');
+  assert.equal(mini([...plain(9, 12), ['that is wrong', 12]]).trust.label, 'debater');
+  assert.equal(mini([...plain(48, 12), ['that is wrong', 12]]).trust.label, 'checker'); // 2.0 per 100
+  assert.equal(mini([...plain(99, 12), ['that is wrong', 12]]).trust.label, 'believer'); // 1.0 per 100
+});
+
+test('usageStats: manners.dropped, growth words, and night ratios', () => {
+  // Thanks often in Jan-Mar, never in Aug-Oct.
+  const msgs = [];
+  for (const mo of ['01', '02', '03', '08', '09', '10']) {
+    for (let i = 0; i < 10; i++) {
+      const thanks = (mo < '04' && i < 2) ? 'thanks' : 'ok then';
+      msgs.push(um('2026-' + mo + '-10T1' + (i % 10) + ':00:00Z', thanks));
+    }
+  }
+  const u = J(A.usageStats(A.featurize([mkConv('t', 't', 'claude', msgs)])));
+  assert.equal(u.scope, 'year');
+  assert.equal(u.manners.dropped, true);
+  assert.deepEqual(u.manners.thanksByMonth.slice(0, 3), [20, 20, 20]);
+  assert.equal(u.manners.thanksByMonth[7], 0);
+  assert.equal(u.growth.firstMonth, '2026-01');
+  assert.equal(u.growth.lastMonth, '2026-10');
+  // Not dropped when the early rate is under 5 per 100.
+  const low = msgs.map((m, i) => (m.text === 'thanks' && i > 0 ? Object.assign({}, m, { text: 'ok then' }) : m));
+  assert.equal(J(A.usageStats(A.featurize([mkConv('t', 't', 'claude', low)]))).manners.dropped, false);
+  // Growth: short prompts then long ones; delegate share first vs last month.
+  const g = [];
+  for (let i = 0; i < 10; i++) g.push(um('2026-02-0' + (1 + i % 9) + 'T12:00:00Z', 'ok'));
+  for (let i = 0; i < 10; i++) g.push(um('2026-11-0' + (1 + i % 9) + 'T12:00:00Z', i < 6 ? 'Write a long careful note about the plan for the week ahead' : 'tell me more about the plan for the week'));
+  const gu = J(A.usageStats(A.featurize([mkConv('g', 'g', 'chatgpt', g)])));
+  assert.deepEqual([gu.growth.wordsFirst, gu.growth.wordsLast, gu.growth.delegateFirst, gu.growth.delegateLast], [1, 12, 0, 0.6]);
+  assert.equal(gu.growth.byQuarter[3].delegate, 0.6);
+  // Night ratio: money 6 of 10 night messages vs 2 of 20 day messages; only sensitive topics are flagged.
+  const n = [];
+  for (let i = 0; i < 10; i++) n.push(um('2026-04-0' + (1 + i % 9) + 'T02:00:00Z', i < 6 ? 'my rent is late' : 'my code has a bug'));
+  for (let i = 0; i < 20; i++) n.push(um('2026-04-1' + (i % 9) + 'T15:00:00Z', i < 2 ? 'my rent is late' : 'my code has a bug'));
+  const nu = J(A.usageStats(A.featurize([mkConv('n', 'n', 'chatgpt', n)])));
+  assert.deepEqual(nu.night.map((r) => [r.cat, r.nightCount, r.sensitive]), [['money', 6, true]]);
+  assert.deepEqual([nu.night[0].nightShare, nu.night[0].dayShare], [0.6, 0.1]);
+  assert.equal(nu.clock.lateShare, 0.333);
+});
+
+test('mergeFeatures skips a conversation that is already held', () => {
+  const f = A.featurize([mkConv('A', 'a', 'chatgpt', [um('2026-01-01T00:00:00Z', 'hi')]), mkConv('B', 'b', 'chatgpt', [um('2026-01-01T00:00:00Z', 'hi')])]);
+  const g = A.featurize([mkConv('B', 'b', 'chatgpt', [um('2026-01-01T00:00:00Z', 'hi')]), mkConv('B', 'b', 'claude', [um('2026-01-01T00:00:00Z', 'hi')])]);
+  const merged = A.mergeFeatures(f, g);
+  assert.deepEqual(J(merged).map((c) => c.assistant + c.id), ['chatgptA', 'chatgptB', 'claudeB']);
+  assert.equal(f.length, 2);
+});
+
+// ---- readZip
+
+function crc32(buf) {
+  let c, crc = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) { c = (crc ^ buf[i]) & 0xff; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; crc = (crc >>> 8) ^ c; }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function buildZip(entries, { zip64 = false } = {}) {
+  const parts = [], central = [];
+  let offset = 0;
+  for (const en of entries) {
+    const name = Buffer.from(en.name, 'utf8'), raw = Buffer.from(en.data, 'utf8');
+    const data = en.method === 8 ? zlib.deflateRawSync(raw) : raw;
+    const lh = Buffer.alloc(30);
+    lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(en.method, 8);
+    lh.writeUInt32LE(crc32(raw), 14); lh.writeUInt32LE(data.length, 18); lh.writeUInt32LE(raw.length, 22);
+    lh.writeUInt16LE(name.length, 26); lh.writeUInt16LE(3, 28);
+    const lextra = Buffer.from([0x55, 0x54, 0x00, 0x00, 0x00]); // a junk extra field: its length must be skipped
+    lextra.writeUInt16LE(1, 3);
+    const le = Buffer.concat([lextra.subarray(0, 3), Buffer.alloc(0)]); // 3 bytes, matches extraLen 3
+    parts.push(lh, name, le, data);
+    let extra = Buffer.alloc(0);
+    const cd = Buffer.alloc(46);
+    cd.writeUInt32LE(0x02014b50, 0); cd.writeUInt16LE(45, 4); cd.writeUInt16LE(20, 6); cd.writeUInt16LE(en.method, 10);
+    cd.writeUInt32LE(crc32(raw), 16);
+    if (zip64) {
+      extra = Buffer.alloc(20);
+      extra.writeUInt16LE(1, 0); extra.writeUInt16LE(16, 2);
+      extra.writeBigUInt64LE(BigInt(raw.length), 4); extra.writeBigUInt64LE(BigInt(data.length), 12);
+      cd.writeUInt32LE(0xffffffff, 20); cd.writeUInt32LE(0xffffffff, 24);
+    } else { cd.writeUInt32LE(data.length, 20); cd.writeUInt32LE(raw.length, 24); }
+    cd.writeUInt16LE(name.length, 28); cd.writeUInt16LE(extra.length, 30); cd.writeUInt32LE(offset, 42);
+    central.push(cd, name, extra);
+    offset += 30 + name.length + 3 + data.length;
+  }
+  const cdBuf = Buffer.concat(central);
+  const tail = [];
+  if (zip64) {
+    const z = Buffer.alloc(56);
+    z.writeUInt32LE(0x06064b50, 0); z.writeBigUInt64LE(44n, 4);
+    z.writeBigUInt64LE(BigInt(entries.length), 24); z.writeBigUInt64LE(BigInt(entries.length), 32);
+    z.writeBigUInt64LE(BigInt(cdBuf.length), 40); z.writeBigUInt64LE(BigInt(offset + cdBuf.length - cdBuf.length), 48);
+    const loc = Buffer.alloc(20);
+    loc.writeUInt32LE(0x07064b50, 0); loc.writeBigUInt64LE(BigInt(offset + cdBuf.length), 8); loc.writeUInt32LE(1, 16);
+    tail.push(z, loc);
+  }
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(zip64 ? 0xffff : entries.length, 8); eocd.writeUInt16LE(zip64 ? 0xffff : entries.length, 10);
+  eocd.writeUInt32LE(zip64 ? 0xffffffff : cdBuf.length, 12); eocd.writeUInt32LE(zip64 ? 0xffffffff : offset, 16);
+  return Buffer.concat([...parts, cdBuf, ...tail, eocd]);
+}
+const ZIP_ENTRIES = () => [
+  { name: 'export/conversations.json', method: 8, data: JSON.stringify(gptExport()) },
+  { name: 'export/notes.txt', method: 0, data: 'héllo ✓ stored' },
+  { name: '__MACOSX/export/._conversations.json', method: 8, data: 'junk' },
+  { name: 'export/dir/', method: 0, data: '' },
+  { name: 'conversations-001.json', method: 0, data: '[]' },
+  { name: 'big.txt', method: 8, data: 'abc '.repeat(50000) },
+];
+
+test('readZip: deflated and stored entries, __MACOSX and folders skipped, text decodes UTF-8', async () => {
+  const entries = await A.readZip(new Blob([buildZip(ZIP_ENTRIES())]));
+  assert.deepEqual(J(entries.map((e) => e.name)), ['export/conversations.json', 'export/notes.txt', 'conversations-001.json', 'big.txt']);
+  assert.equal(entries[1].size, Buffer.byteLength('héllo ✓ stored'));
+  assert.equal(await entries[1].text(), 'héllo ✓ stored');
+  assert.deepEqual(JSON.parse(await entries[0].text()), JSON.parse(JSON.stringify(gptExport())));
+  assert.equal(await entries[2].text(), '[]');
+  const seen = [];
+  const big = await entries[3].text((p) => seen.push(p));
+  assert.equal(big.length, 200000);
+  assert.ok(seen.length >= 1 && seen[seen.length - 1] === 1);
+    assert.deepEqual(J(entries.filter((e) => A.EXPORT_FILE.test(e.name.split('/').pop())).map((e) => e.name)), ['export/conversations.json', 'conversations-001.json']);
+});
+
+test('readZip: ZIP64 end record and ZIP64 extra field', async () => {
+  const entries = await A.readZip(new Blob([buildZip(ZIP_ENTRIES(), { zip64: true })]));
+  assert.equal(entries.length, 4);
+  assert.equal((await entries[3].text()).length, 200000);
+  assert.equal(entries[3].size, 200000);
+  assert.equal(await entries[1].text(), 'héllo ✓ stored');
+});
+
+test('readZip: a file that is not a zip fails with a clear error; it never reads the whole blob', async () => {
+  await assert.rejects(() => A.readZip(new Blob(['this is not a zip file at all, just text'])), /not a zip/);
+  const real = new Blob([buildZip([...ZIP_ENTRIES(), { name: 'pad.bin', method: 0, data: 'x'.repeat(200000) }])]);
+  let whole = 0;
+  const spy = { size: real.size, slice: (a, b) => { if (a === 0 && b >= real.size) whole++; return real.slice(a, b); } };
+  const entries = await A.readZip(spy);
+  await entries[1].text();
+  assert.equal(whole, 0);
+});
+
+// ---- dossier data
+
+test('dossierJson includes usage when present; parseInput returns it; absent usage changes nothing', () => {
+  const usage = J(A.usageStats(A.featurize(mainSet())));
+  const withU = JSON.parse(A.dossierJson([], [], {}, new Date(0), [], usage));
+  assert.deepEqual(withU.usage, usage);
+  assert.equal('usage' in JSON.parse(A.dossierJson([], [], {}, new Date(0))), false);
+  const p = A.parseInput(JSON.stringify(withU), { nextSource: 1 });
+  assert.equal(p.ok, true);
+  assert.deepEqual(J(p.usage), usage);
+  assert.equal('usage' in A.parseInput(A.dossierJson([], [], {}, new Date(0)), { nextSource: 1 }), false);
+  assert.equal('usage' in A.parseInput(JSON.stringify(Object.assign({}, withU, { usage: { format: 'other' } })), { nextSource: 1 }), false);
+});
+
+test('the demo carries a usage object that matches its generated export', () => {
+  const src = fs.readFileSync(path.join(root, 'aidossier/web/app.js'), 'utf8');
+  const demo = JSON.parse(/^const DEMO_DOSSIER = (.*);$/m.exec(src)[1]);
+  assert.equal(demo.usage.format, 'aidossier-usage/1');
+  assert.ok(demo.usage.archetype.id);
+  assert.ok(demo.usage.totals.userMessages >= 1500 && demo.usage.totals.userMessages <= 2500);
+  assert.ok(demo.usage.clock.lateShare >= 0.2);
+  assert.ok(demo.usage.repeat && /asleep/.test(demo.usage.repeat.example));
+  assert.equal(demo.usage.manners.dropped, true);
+  const exp = JSON.parse(fs.readFileSync(path.join(root, 'examples/demo/usage-export.json'), 'utf8'));
+  assert.equal(A.detectExport(exp), 'chatgpt');
+  const again = J(A.usageStats(A.featurize(A.parseExport(exp, 'chatgpt'))));
+  assert.deepEqual(again, demo.usage);
+});
+
+test('usage code makes no network calls', () => {
+  const src = fs.readFileSync(path.join(root, 'aidossier/web/app.js'), 'utf8');
+  const a = src.indexOf('// ---- usage from an export');
+  const b = src.indexOf('const API = {');
+  for (const word of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket']) assert.equal(src.slice(a, b).includes(word), false, word);
+});
+
+test('topic words match real word endings only', () => {
+  const cats = (t) => J(A.messageFeatures(t).cats);
+  assert.deepEqual(cats('Give me a moment to think'), []);
+  assert.deepEqual(cats('Show an example of a taxi app'), []);
+  assert.deepEqual(cats('I love painting'), []);
+  assert.ok(cats('Should I keep investing?').includes('money'));
+  assert.ok(cats('My mom called').includes('relationships'));
+  assert.ok(cats('I could not fall asleep again').includes('health'));
+  assert.ok(cats('sleepless again').includes('health'));
 });

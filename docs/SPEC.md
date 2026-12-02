@@ -470,3 +470,129 @@ The receiver (the app):
 
 Safety notes for the README: install the bookmark only by dragging it from your own local page; read its code first
 if you want; it does not update itself.
+
+## You & your AI in 2026: usage from an export (web, pure + DOM)
+
+Goal: Wrapped cards about **how you use AI**, counted exactly from a ChatGPT or Claude data export, in the browser.
+No AI, no upload, no library. Text is read once to compute features, then dropped.
+
+### Input
+
+The drop zone and file picker also accept:
+- A ChatGPT export `.zip` or its `conversations.json` (also `conversations-NNN.json`): an array of objects with `mapping`.
+- A Claude export `.zip` or its `conversations.json`: an array of objects with `chat_messages`.
+
+`readZip(blob)` (async, pure except `Blob`/`DecompressionStream`): reads the central directory from the end of the
+file with `blob.slice` (never the whole file at once), supports ZIP64 end records, stored (0) and deflate (8)
+entries via `DecompressionStream('deflate-raw')`. Returns `[{name, size, text: async () => string}]`. It skips
+`__MACOSX/`. Only entries whose base name matches `/^conversations(-\d+)?\.json$/i` are read.
+
+`detectExport(data)` → `'chatgpt' | 'claude' | null` on the parsed JSON.
+
+`parseExport(data, kind)` → `[{id, title, assistant, messages: [{role: 'user'|'assistant', t, text, model}], regens, edits}]`
+- ChatGPT: messages are the chain from `current_node` to the root (as `aidossier/importers/chatgpt_export.py`).
+  Skip hidden, `system`, `tool`, and memory (`bio`) messages, and empty text. `t` = `create_time` (seconds).
+  `model` = `metadata.model_slug` or null. `regens` = for every user node, (assistant children − 1) summed over
+  positive values. `edits` = for every node, (user children − 1) summed over positive values. Both count the whole
+  `mapping`, not only the chain.
+- Claude: `sender` human → user, assistant → assistant. Text from `content[].text` blocks, else `text`. `t` from
+  `created_at` (ISO). `model` null. `regens` = `edits` = 0 (the export has no branches).
+- Messages without a valid time are dropped. Conversations without messages are dropped.
+
+### Features (pure: `featurize(convs, opts)`)
+
+`opts.hourOf(t)`, `opts.dayOf(t)` (`YYYY-MM-DD`), `opts.weekdayOf(t)` (0 = Monday): the DOM passes local time;
+tests pass UTC. For each user message: `t`, `words` (whitespace tokens), `flags` (below), `cats` (topic list),
+`kind` (`'question' | 'delegate' | 'explain' | 'other'`), and for question candidates `q` = text cut to 160
+characters. Assistant messages keep only `t` and `words`. The full text is not kept.
+
+Lexicons (whole words, case-insensitive; Unicode-aware; keep them in one `USAGE_LEXICON` object):
+- `please`: please, pls, plz. `thanks`: thanks, thank you, thx, ty, appreciate it. `sorry`: sorry, my bad.
+- `pushback`: "are you sure", "that's wrong", "that is wrong", "that's not right", "not what i asked",
+  "you're wrong", "incorrect", "doesn't work", "does not work", "still wrong", "still not", "try again",
+  and a message that starts with "no," or "no." or "wrong".
+- `delegate` (starts with, after an optional "can you"/"could you"/"please"): write, draft, rewrite, fix, make,
+  create, generate, summarize, translate, plan, edit, polish, reply, respond, build, code.
+- `explain`: starts with or contains: explain, why, how does, how do, what is, what are, help me understand, teach me.
+- `question`: ends with "?" or starts with what, why, how, when, where, who, which, is, are, can, could, should,
+  do, does, will, would.
+  `kind` priority: delegate > explain > question > other.
+- Topics (`cats`): health (sleep, insomnia, doctor, symptom, pain, anxiety, anxious, therapy, medication, diet,
+  workout, injury, sick), relationships (partner, boyfriend, girlfriend, husband, wife, dating, breakup, friend,
+  family, mom, dad, parents, wedding), money (salary, rent, budget, debt, loan, invest, tax, savings, mortgage,
+  price), work (job, boss, manager, interview, resume, promotion, coworker, career, meeting), code (code, bug,
+  error, python, javascript, sql, function, api, deploy, git), writing (email, essay, post, cover letter, caption,
+  message, draft), learning (learn, study, course, exam, explain, homework), travel (trip, flight, hotel, visa,
+  itinerary), food (recipe, cook, dinner, meal, restaurant). Word prefixes count ("invest" matches "investing").
+
+### Stats (pure: `usageStats(features, opts)` → the `usage` object)
+
+`opts.year` (default the year of the latest user message). Only messages in that year count. If the year has
+fewer than 20 user messages, use all messages and set `scope: 'all'`.
+
+```
+{
+  format: 'aidossier-usage/1', year, scope: 'year'|'all', assistants: ['chatgpt', ...],
+  totals: { conversations, userMessages, assistantMessages, userWords, assistantWords, activeDays,
+            longestStreak: { days, from, to }, busiestDay: { day, messages },
+            longestConversation: { title, messages, assistant }, models: [{ model, share }] (top 3) },
+  clock: { byHour: [24 counts], byWeekday: [7 counts], peakHour, lateShare },   // late = 00:00-04:59
+  repeat: { count, months, example, examples: [up to 3] } | null,
+  trust: { pushbackPer100, regens, edits, rerollsPer100, label: 'believer'|'checker'|'debater' },
+  manners: { pleasePer100, thanksPer100, sorryPer100, thanksByMonth: [12], dropped: bool },
+  night: [{ cat, nightShare, dayShare, nightCount, sensitive }],  // sorted by nightShare/dayShare
+  growth: { firstMonth, lastMonth, wordsFirst, wordsLast, delegateFirst, delegateLast,
+            byQuarter: [{ q, delegate, explain, question }] },
+  archetype: { id, label, why }
+}
+```
+
+- Per-100 rates are per 100 user messages, rounded to one decimal.
+- `longestStreak`: consecutive active days. `busiestDay`: most user messages.
+- `repeat`: question candidates (`kind` question or explain, 4–40 words). Token set = normalized words minus a
+  small stop list. Two candidates match when Jaccard ≥ 0.5 and they share ≥ 2 tokens (use an inverted index; at
+  most 5,000 candidates, the latest ones). Group by union-find. The biggest group with ≥ 3 members in ≥ 2
+  different conversations wins. `example` = its shortest member. `months` = distinct months. Else null.
+- `trust.label`: pushbackPer100 < 2 → believer; < 6 → checker; else debater. `rerollsPer100` = (regens+edits)/userMessages×100.
+- `manners.dropped`: true when the mean of the last 3 active months' thanks rate is under half of the first 3's,
+  and the first 3 average ≥ 5 per 100.
+- `night`: for each topic, share of night (00:00–04:59) user messages vs. day messages with that topic. Keep
+  topics with nightCount ≥ 3 and nightShare ≥ 1.5 × dayShare (dayShare may be 0). `sensitive` for health,
+  relationships, money. Top 3.
+- `growth`: words = median user words in the first and last active month; delegate = share of `delegate` kind.
+- `archetype`, first match wins: lateShare ≥ 0.2 → `confessor` "The 2 a.m. Confessor"; pushbackPer100 ≥ 6 →
+  `debater` "The Debater"; rerollsPer100 ≥ 8 → `perfectionist` "The Perfectionist"; delegateLast ≥ 0.5 →
+  `delegator` "The Delegator"; thanksPer100 ≥ 15 → `polite` "The Polite One"; else `pragmatist` "The Pragmatist".
+  `why` is one sentence with the number that decided it.
+
+### Wrapped cards (DOM)
+
+When `state.usage` exists, the story gets a part "You & your AI in 2026" after the claim cards and before
+"Your archetype". A card with no data is skipped.
+1. **Your AI clock**: a 24-bar chart (no library; divs or inline SVG), peak hour, late-night share, busiest weekday.
+2. **The numbers**: conversations, your messages, your words vs. its words, active days, longest streak,
+   busiest day, longest conversation, top models.
+3. **The question you kept asking**: count and months; the example is behind a redaction bar ("Tap to reveal").
+4. **Trust meter**: pushback per 100, regenerations, edits, and the label.
+5. **Manners**: please and thanks per 100, and a 12-month thanks sparkline. If `dropped`: "You stopped saying thanks."
+6. **After midnight**: night-heavy topics. Sensitive topics are behind redaction bars.
+7. **From asking to delegating**: first vs. last month prompt length and delegate share, a 4-quarter bar.
+8. **Your AI habit**: the usage archetype with `why`.
+With only an export (no claims), the app still opens: the story is cover + usage cards, and the claim tabs show an
+empty state that offers the prompt. `go()` treats "has data" as claims or usage.
+
+Progress: reading a big export shows a toast with the share done ("Reading export… 40%").
+
+### Data
+
+`dossier.json` gains an optional `usage` (the object above). Export JSON and Copy JSON include it. Loading a
+`dossier.json` with `usage` shows it until an export is added in this tab; then usage is recomputed from the
+exports added in this tab. Python `Dossier` keeps `usage` as an opaque dict (round trip through `report`).
+The share card does not include usage. The fictional demo carries a `usage` object computed from a generated
+fictional 2026 export (`examples/demo/usage-export.json`, built by `scripts/make_demo_usage.py` with a fixed seed).
+
+### Privacy
+
+The export is read in the browser. Only the features above stay in memory; full message text is dropped after
+featurizing, except question candidates (160 characters), which stay only to show the repeat example. Nothing is
+sent anywhere.

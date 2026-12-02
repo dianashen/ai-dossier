@@ -90,6 +90,18 @@ To open the file again, drop `dossier.json` on the page, or run `python3 -m aido
 The page accepts the JSON in a Markdown code fence, with text before or after it. It also accepts a bare list of claims.
 
 
+## You & your AI in 2026
+
+You can also see how you use AI. AI Dossier counts your chats from an official export. It adds cards: your AI clock, the question you kept asking, trust, manners, and what you ask after midnight.
+
+1. Request your export.
+   - ChatGPT: **Settings → Data controls → Export data**. A link arrives by email.
+   - Claude: **Settings → Privacy → Export data**.
+2. Download the `.zip` file.
+3. Drop the `.zip` on the AI Dossier page. You can also drop `conversations.json`.
+
+Nothing is uploaded. The page reads the file in your browser. It keeps counts, not your messages. The demo shows this with a fictional person.
+
 ## Full audit
 
 This path reads your official data exports. It takes about 15 minutes. Python 3.11 or newer is the only need. There are no packages to install.

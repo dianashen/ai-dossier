@@ -379,6 +379,28 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .pick.is-on { border-color: var(--amber); background: rgba(232, 176, 75, 0.07); }
 .share__controls .btn { justify-self: start; margin-top: 4px; }
 
+/* ------------------------------------------------------------ usage cards (from an export) */
+.uh { font: 700 calc(var(--u) * 8.2)/1.05 var(--serif); letter-spacing: -0.02em; }
+.uwrap { display: grid; gap: calc(var(--u) * 1.2); }
+.uchart { display: flex; align-items: flex-end; gap: calc(var(--u) * 0.6); height: calc(var(--u) * 24); border-bottom: 1px solid var(--line-2); }
+.uchart__col { flex: 1; height: 100%; display: flex; align-items: flex-end; min-width: 0; }
+.uchart__bar { display: block; width: 100%; background: var(--ink); opacity: 0.85; }
+.uchart__bar.is-peak { background: var(--red); opacity: 1; }
+.uchart__bar.is-anim { transform-origin: bottom; animation: ugrow 0.6s ease-out both; }
+@keyframes ugrow { from { transform: scaleY(0); } }
+.uchart__axis { display: grid; font: 600 calc(var(--u) * 2.6)/1 var(--mono); color: var(--dim); }
+.ustats { display: grid; gap: calc(var(--u) * 2); }
+.ustats li { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--u) * 3); padding-bottom: calc(var(--u) * 1.6); border-bottom: 1px solid var(--line); }
+.ustats__k { font: 600 calc(var(--u) * 2.9)/1.2 var(--mono); letter-spacing: 0.08em; color: var(--dim); text-transform: uppercase; }
+.ustats__v { font: 600 calc(var(--u) * 4)/1.2 var(--serif); text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.utrust { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line-2); }
+.utrust__seg { padding: calc(var(--u) * 2.4) 0; text-align: center; font: 700 calc(var(--u) * 3)/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.utrust__seg.is-on { background: var(--red); color: var(--ink); }
+.ugrow { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 2); }
+.ugrow__col { display: grid; gap: calc(var(--u) * 1); }
+.ugrow__n { font: 700 calc(var(--u) * 6.5)/1 var(--serif); }
+.ugrow__arrow { font: 700 calc(var(--u) * 8)/1 var(--mono); color: var(--red); }
+
 /* ------------------------------------------------------------ motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

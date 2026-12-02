@@ -5,6 +5,7 @@ AI Dossier reads very personal data. This page explains what it reads, what it s
 ## What AI Dossier reads
 
 - Official exports that you give it: ChatGPT `.zip`, Claude `.zip`, or `conversations.json`.
+- The web app reads an export in your browser, never on a server. It keeps only counts (hours, words, topics), one chat title, and a 160-character copy of one repeated question. It drops the rest of your messages.
 - Memory text files that you paste from an AI memory settings page.
 - Prompt replies (`aidossier-prompt/1`) that you save from an AI.
 - Files only. It does not read your browser, your accounts, or other folders. The one exception is the optional bookmark (see below), which reads the code blocks on a chat page when you click it.

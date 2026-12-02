@@ -434,6 +434,23 @@ class EndToEndTests(unittest.TestCase):
         self.assertTrue(any(e['kind'] == 'inference' for e in d.graph['edges']))
 
 
+class UsageRoundTripTests(unittest.TestCase):
+    def test_usage_survives_round_trip_and_report(self):
+        from aidossier.schema import from_dict
+        usage = {'format': 'aidossier-usage/1', 'year': 2026, 'archetype': {'id': 'confessor', 'label': 'The 2 a.m. Confessor'}}
+        d = Dossier(generated_at='now', usage=usage)
+        back = from_dict(json.loads(json.dumps(to_dict(d))))
+        self.assertEqual(back.usage, usage)
+        html = report.render_html(d)
+        self.assertIn('aidossier-usage/1', html)
+
+    def test_no_usage_keeps_output_unchanged(self):
+        from aidossier.schema import from_dict
+        d = Dossier(generated_at='now')
+        self.assertNotIn('usage', to_dict(d))
+        self.assertIsNone(from_dict(to_dict(d)).usage)
+
+
 if __name__ == '__main__':
     unittest.main()
 
