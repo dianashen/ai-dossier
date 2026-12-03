@@ -175,12 +175,12 @@ def _write_report(data: dict, out: Path, open_it: bool) -> None:
 
 
 def cmd_prompt(args) -> int:
-    text = (PACKAGE_DIR / 'prompt.md').read_text(encoding='utf-8')
+    text = (PACKAGE_DIR / ('habits-prompt.md' if args.habits else 'prompt.md')).read_text(encoding='utf-8')
     if args.copy:
         for cmd in (['pbcopy'], ['xclip', '-selection', 'clipboard'], ['clip']):
             if shutil.which(cmd[0]):
                 subprocess.run(cmd, input=text.encode(), check=False)
-                print('Prompt copied to the clipboard.', file=sys.stderr)
+                print('Habits prompt copied to the clipboard.' if args.habits else 'Prompt copied to the clipboard.', file=sys.stderr)
                 return 0
         print('No clipboard tool found. Printing instead.', file=sys.stderr)
     print(text)
@@ -299,6 +299,7 @@ def make_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest='command', required=True)
     s = sub.add_parser('prompt', help='print the audit prompt')
     s.add_argument('--copy', action='store_true')
+    s.add_argument('--habits', action='store_true', help='print the habits prompt (a quick impression of how you use your AI)')
     s.set_defaults(func=cmd_prompt)
     s = sub.add_parser('build', help='build dossier.json from exports and replies')
     s.add_argument('input', nargs='+')

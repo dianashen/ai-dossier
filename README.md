@@ -102,6 +102,14 @@ You can also see how you use AI. AI Dossier counts your chats from an official e
 
 Nothing is uploaded. The page reads the file in your browser. It keeps counts, not your messages. The demo shows this with a fictional person.
 
+### No export? Get a quick impression
+
+1. Copy the habits prompt: click **Copy the habits prompt** on the AI Dossier page, or run `python3 -m aidossier prompt --habits`.
+2. Paste it into ChatGPT, Claude, or Gemini. Use the AI you talk to most.
+3. Add the reply to AI Dossier, the same way as the first reply.
+
+This is the AI's impression, not a count. The AI cannot count your messages, so it describes what it thinks your habits are. Every card says so. If you also add an export, one card compares the impression with the real count.
+
 ## Full audit
 
 This path reads your official data exports. It takes about 15 minutes. Python 3.11 or newer is the only need. There are no packages to install.

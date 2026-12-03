@@ -132,6 +132,7 @@ class Dossier:
     graph: dict[str, Any] = field(default_factory=dict)   # filled by aidossier.graph.build_graph
     profiles: list[dict] = field(default_factory=list)     # one personality read per assistant (aidossier.profile)
     usage: dict | None = None                              # opaque usage counts made by the web app from an export
+    impressions: list[dict] = field(default_factory=list)  # opaque habit impressions (web app, quick impression)
 
 
 # ---------- helpers shared by every module (mirrored in web/app.js) ----------
@@ -234,6 +235,8 @@ def to_dict(d: Dossier) -> dict[str, Any]:
     out = asdict(d)
     if out.get('usage') is None:
         out.pop('usage', None)   # keep output stable for files without usage
+    if not out.get('impressions'):
+        out.pop('impressions', None)   # same for impressions
     return {'format': out.pop('format'), 'generated_at': out.pop('generated_at'), **out}
 
 
@@ -261,4 +264,6 @@ def from_dict(data: dict[str, Any]) -> Dossier:
                 for p in data.get('profiles', []) if isinstance(p, dict)]
     return Dossier(sources=sources, claims=claims, generated_at=data.get('generated_at', ''),
                    graph=data.get('graph', {}), profiles=latest_per_assistant([p for p in profiles if p]),
-                   usage=data['usage'] if isinstance(data.get('usage'), dict) else None)
+                   usage=data['usage'] if isinstance(data.get('usage'), dict) else None,
+                   impressions=[i for i in data['impressions'] if isinstance(i, dict)]
+                   if isinstance(data.get('impressions'), list) else [])

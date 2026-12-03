@@ -1723,3 +1723,236 @@ test('topic words match real word endings only', () => {
   assert.ok(cats('I could not fall asleep again').includes('health'));
   assert.ok(cats('sleepless again').includes('health'));
 });
+
+// ---- quick impression (docs/SPEC.md "Quick impression")
+
+const habitsReply = (over = {}, extra = {}) => JSON.stringify(Object.assign({
+  format: 'aidossier-habits/1', assistant: 'claude',
+  habits: Object.assign({
+    clock: { when: 'late night', evidence: 'You write after dinner.', confidence: 0.7 },
+    trust: { label: 'checker', evidence: 'You ask it to redo things.', confidence: 0.6 },
+    manners: { label: 'polite', evidence: 'You say thanks.', confidence: 0.5 },
+    habit_label: { label: 'The Night Owl', why: 'You ask late.' },
+  }, over),
+}, extra));
+
+test('habits prompt equals the file and fits in an Open-in URL', () => {
+  const src = fs.readFileSync(path.join(root, 'aidossier/web/app.js'), 'utf8');
+  const md = fs.readFileSync(path.join(root, 'aidossier/habits-prompt.md'), 'utf8').trimEnd();
+  assert.ok(src.includes(JSON.stringify(md)));
+  assert.equal(A.HABITS_PROMPT, md);
+  assert.ok(encodeURIComponent(md).length < 6000);
+  const url = A.openInUrl({ base: 'https://claude.ai/new', param: 'q' }, A.HABITS_PROMPT);
+  assert.equal(decodeURIComponent(url.split('?q=')[1]), md);
+  assert.ok(url.length < 6100);
+  // The default is still the audit prompt.
+  assert.ok(decodeURIComponent(A.openInUrl({ base: 'https://chatgpt.com/', param: 'q' }).split('?q=')[1]).includes('aidossier-prompt/1'));
+});
+
+test('normalizeHabits: bad enums are dropped, sensitive unknown becomes other', () => {
+  const h = J(A.normalizeHabits({
+    clock: { when: 'teatime', evidence: 'x' },
+    trust: { label: 'Checker' },
+    manners: { label: 'rude' },
+    delegation: { trend: 'sideways' },
+    repeat: { topic: 'Sleep', example: 'e', sensitive: 'astrology' },
+    night_topics: [{ topic: 'Money', sensitive: 'finances' }, { topic: 'Cats', sensitive: 'whatever' }, { topic: 'Dogs' }],
+  }));
+  assert.equal(h.clock, undefined);
+  assert.equal(h.manners, undefined);
+  assert.equal(h.delegation, undefined);
+  assert.equal(h.trust.label, 'checker');
+  assert.equal(h.repeat.sensitive, 'other');
+  assert.deepEqual(h.night_topics.map((n) => n.sensitive), ['finances', 'other', 'other']);
+  for (const w of ['early morning', 'work hours', 'evening', 'late night', 'no clear pattern']) {
+    assert.equal(J(A.normalizeHabits({ clock: { when: w } })).clock.when, w);
+  }
+  assert.equal(J(A.normalizeHabits({ delegation: { trend: 'less', from: 'a', to: 'b' } })).delegation.trend, 'less');
+});
+
+test('normalizeHabits: confidence clamps, defaults to 0.5; texts trim and cut; null words become null', () => {
+  const h = J(A.normalizeHabits({
+    clock: { when: 'evening', evidence: '  ' + 'e'.repeat(300) + '  ', confidence: 7 },
+    trust: { label: 'believer', evidence: 'N/A', confidence: -2 },
+    manners: { label: 'blunt', evidence: 'null' },
+    repeat: { topic: 't'.repeat(100), example: Array.from({ length: 20 }, (_, i) => 'w' + i).join(' '), sensitive: 'none', confidence: '40%' },
+    style: 's'.repeat(250), blind_spot: 'b'.repeat(300),
+    habit_label: { label: 'Fun', why: 'w'.repeat(250) },
+  }));
+  assert.equal(h.clock.confidence, 1);
+  assert.equal(h.clock.evidence.length, 240);
+  assert.equal(h.trust.confidence, 0);
+  assert.equal(h.trust.evidence, null);
+  assert.equal(h.manners.confidence, 0.5);
+  assert.equal(h.manners.evidence, null);
+  assert.equal(h.repeat.topic.length, 80);
+  assert.equal(h.repeat.example.split(' ').length, 15);
+  assert.ok(h.repeat.example.length <= 120);
+  assert.equal(h.repeat.confidence, 0.4);
+  assert.equal(h.style.length, 200);
+  assert.equal(h.blind_spot.length, 240);
+  assert.equal(h.habit_label.why.length, 200);
+  assert.equal(J(A.normalizeHabits({ clock: { when: 'evening' }, style: '...' })).style, undefined);
+  assert.equal(J(A.normalizeHabits({ clock: { when: 'evening' }, blind_spot: 'none' })).blind_spot, undefined);
+});
+
+test('normalizeHabits: uses rescale and cap 5; night topics cap 3; null on empty', () => {
+  const h = J(A.normalizeHabits({
+    uses: [{ use: 'a', share: 2 }, { use: 'b', share: 1 }, { use: '', share: 1 }, { use: 'c', share: 1 }, { use: 'd', share: 0.5 }, { use: 'e', share: 0.5 }, { use: 'f', share: 9 }],
+    night_topics: [{ topic: 'a' }, { topic: '' }, { topic: 'b' }, { topic: 'c' }, { topic: 'd' }],
+  }));
+  assert.equal(h.uses.length, 5);
+  assert.deepEqual(h.uses.map((u) => u.use), ['a', 'b', 'c', 'd', 'e']);
+  assert.ok(Math.abs(h.uses.reduce((s, u) => s + u.share, 0) - 1) < 0.02);
+  assert.equal(h.uses[0].share, 0.25); // shares clamp to 1 first: 1,1,1,.5,.5
+  assert.deepEqual(h.night_topics.map((n) => n.topic), ['a', 'b', 'c']);
+  assert.equal(J(A.normalizeHabits({ uses: [{ use: 'x', share: 0 }] })).uses[0].share, 0);
+  assert.equal(A.normalizeHabits({}), null);
+  assert.equal(A.normalizeHabits(null), null);
+  assert.equal(A.normalizeHabits('x'), null);
+  assert.equal(A.normalizeHabits({ clock: { when: 'never' }, uses: [], night_topics: [] }), null);
+});
+
+test('parseHabitsReply: fenced reply, prose around it, and bad input', () => {
+  const body = habitsReply();
+  const a = J(A.parseHabitsReply('```json\n' + body + '\n```'));
+  assert.equal(a.ok, true);
+  assert.equal(a.assistant, 'claude');
+  assert.equal(a.habits.clock.when, 'late night');
+  const b = J(A.parseHabitsReply('Sure! Here is my impression:\n\n```json\n' + body + '\n```\nHope that helps.'));
+  assert.deepEqual(b, a);
+  const c = J(A.parseHabitsReply('Here you go: ' + body + ' Bye.'));
+  assert.equal(c.ok, true);
+  // A bare habits object without the format field works too.
+  const d = J(A.parseHabitsReply(JSON.stringify({ habits: { trust: { label: 'debater' } } })));
+  assert.equal(d.ok, true);
+  assert.equal(d.assistant, 'other');
+  assert.equal(A.parseHabitsReply('no json here').ok, false);
+  assert.equal(A.parseHabitsReply('{"claims": []}').ok, false);
+  assert.equal(A.parseHabitsReply(habitsReply({ clock: { when: 'never' }, trust: null, manners: null, habit_label: null })).ok, false);
+});
+
+test('parseHabitsReply: assistant comes from the reply, then the From value, then the label, then other', () => {
+  const noA = (a) => JSON.stringify({ format: 'aidossier-habits/1', assistant: a, habits: { trust: { label: 'checker' } } });
+  assert.equal(A.parseHabitsReply(noA('claude'), { assistant: 'gemini', label: 'chatgpt.txt' }).assistant, 'claude');
+  assert.equal(A.parseHabitsReply(noA('Anthropic'), { assistant: 'gemini' }).assistant, 'claude');
+  assert.equal(A.parseHabitsReply(noA(undefined), { assistant: 'gemini', label: 'chatgpt.txt' }).assistant, 'gemini');
+  assert.equal(A.parseHabitsReply(noA('other'), { assistant: 'gemini' }).assistant, 'gemini');
+  assert.equal(A.parseHabitsReply(noA(undefined), { label: 'my chatgpt reply' }).assistant, 'chatgpt');
+  assert.equal(A.parseHabitsReply(noA(undefined), { label: 'pasted reply' }).assistant, 'other');
+  // The unedited template value does not count.
+  assert.equal(A.parseHabitsReply(noA('chatgpt | claude | gemini | copilot | other'), { assistant: 'copilot' }).assistant, 'copilot');
+});
+
+test('parseInput returns kind habits, before the claims parser', () => {
+  const p = J(A.parseInput(habitsReply(), { nextSource: 3, label: 'pasted reply' }));
+  assert.equal(p.ok, true);
+  assert.equal(p.kind, 'habits');
+  assert.equal(p.habits.assistant, 'claude');
+  assert.equal(p.habits.trust.label, 'checker');
+  assert.deepEqual(p.claims, []);
+  assert.equal(A.parseInput(habitsReply(), { assistant: 'gemini' }).habits.assistant, 'claude');
+  const k = A.parseInput(JSON.stringify({ habits: { manners: { label: 'blunt' } } }), { assistant: 'gemini' });
+  assert.equal(k.kind, 'habits');
+  assert.equal(k.habits.assistant, 'gemini');
+  const bad = A.parseInput(JSON.stringify({ format: 'aidossier-habits/1', habits: { clock: { when: 'never' } } }));
+  assert.equal(bad.ok, false);
+  // A claims reply that merely uses the word "habits" as a category still parses as claims.
+  const claims = A.parseInput(JSON.stringify({ claims: [{ statement: 'You run daily.', object: 'run', category: 'habits' }] }));
+  assert.equal(claims.kind, 'reply');
+});
+
+test('compareImpression: every rule', () => {
+  const usage = (o = {}) => ({
+    clock: Object.assign({ byHour: [5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], peakHour: 0, lateShare: 0.2 }, o.clock),
+    trust: Object.assign({ label: 'checker' }, o.trust),
+    manners: Object.assign({ thanksPer100: 7.5 }, o.manners),
+    archetype: Object.assign({ id: 'confessor', label: 'The 2 a.m. Confessor' }, o.archetype),
+  });
+  const clock = (when, o) => J(A.compareImpression({ clock: { when } }, usage({ clock: o })))[0];
+  assert.equal(clock('late night', { lateShare: 0.15 }).agree, true);
+  assert.equal(clock('late night', { lateShare: 0.14 }).agree, false);
+  assert.equal(clock('early morning', { peakHour: 5 }).agree, true);
+  assert.equal(clock('early morning', { peakHour: 8 }).agree, true);
+  assert.equal(clock('early morning', { peakHour: 9 }).agree, false);
+  assert.equal(clock('work hours', { peakHour: 9 }).agree, true);
+  assert.equal(clock('work hours', { peakHour: 17 }).agree, true);
+  assert.equal(clock('work hours', { peakHour: 18 }).agree, false);
+  assert.equal(clock('evening', { peakHour: 18 }).agree, true);
+  assert.equal(clock('evening', { peakHour: 23 }).agree, true);
+  assert.equal(clock('evening', { peakHour: 4 }).agree, false);
+  assert.equal(clock('no clear pattern', { peakHour: 12, lateShare: 0 }).agree, false);
+  assert.equal(clock('no clear pattern', { peakHour: 20, lateShare: 0.9 }).agree, false);
+  const trust = (l) => J(A.compareImpression({ trust: { label: l } }, usage()))[0];
+  assert.equal(trust('checker').agree, true);
+  assert.equal(trust('believer').agree, false);
+  const manners = (l, t) => J(A.compareImpression({ manners: { label: l } }, usage({ manners: { thanksPer100: t } })))[0];
+  assert.equal(manners('polite', 10).agree, true);
+  assert.equal(manners('polite', 9.9).agree, false);
+  assert.equal(manners('neutral', 3).agree, true);
+  assert.equal(manners('neutral', 9.9).agree, true);
+  assert.equal(manners('neutral', 10).agree, false);
+  assert.equal(manners('neutral', 2.9).agree, false);
+  assert.equal(manners('blunt', 2.9).agree, true);
+  assert.equal(manners('blunt', 3).agree, false);
+  const habit = (l, arch) => J(A.compareImpression({ habit_label: { label: l } }, usage(arch ? { archetype: arch } : {})))[0];
+  assert.equal(habit('The 2 a.m. Confessor').agree, true);
+  assert.equal(habit('Night-Shift Confessor').agree, true);
+  assert.equal(habit('The Polite One').agree, false);
+  assert.equal(habit('The Polite One', { id: 'polite', label: 'The Polite One' }).agree, true);
+  // Rows exist only when both sides have data; the order is fixed.
+  assert.deepEqual(J(A.compareImpression({}, usage())), []);
+  assert.deepEqual(J(A.compareImpression({ trust: { label: 'checker' } }, { trust: null })), []);
+  const all = J(A.compareImpression({ clock: { when: 'late night' }, trust: { label: 'checker' }, manners: { label: 'neutral' }, habit_label: { label: 'The Confessor' } }, usage()));
+  assert.deepEqual(all.map((r) => r.key), ['clock', 'trust', 'manners', 'habit']);
+  assert.ok(all.every((r) => r.agree));
+});
+
+test('the bookmarklet picks a habits block', () => {
+  const href = A.bookmarkletHref('http://127.0.0.1:8777/');
+  const reply = '{"format": "aidossier-habits/1", "habits": {}}';
+  const r = runBookmarklet(href, ['print("hi")', reply, 'npm install']);
+  assert.deepEqual(r.alerts, []);
+  assert.deepEqual(r.copied, [reply]);
+  r.tick();
+  assert.deepEqual(J(r.posted[0].data), { type: 'aidossier-reply', text: reply });
+  assert.ok(A.relaySend.toString().includes('aidossier-habits'));
+});
+
+test('dossierJson and parseInput round-trip impressions; none changes nothing', () => {
+  const imp = J(A.parseHabitsReply(habitsReply()));
+  const one = Object.assign({ assistant: imp.assistant }, imp.habits);
+  const text = A.dossierJson([], [], {}, new Date(0), [], null, [one]);
+  const doc = JSON.parse(text);
+  assert.deepEqual(doc.impressions, [one]);
+  const p = A.parseInput(text, { nextSource: 1 });
+  assert.equal(p.ok, true);
+  assert.equal(p.kind, 'dossier');
+  assert.deepEqual(J(p.impressions), [one]);
+  assert.equal('impressions' in JSON.parse(A.dossierJson([], [], {}, new Date(0))), false);
+  assert.equal('impressions' in JSON.parse(A.dossierJson([], [], {}, new Date(0), [], null, [])), false);
+  assert.equal('impressions' in A.parseInput(A.dossierJson([], [], {}, new Date(0)), { nextSource: 1 }), false);
+  // Bad entries are dropped; one per assistant, the later one wins.
+  const dirty = Object.assign({}, doc, { impressions: ['x', {}, one, Object.assign({}, one, { trust: { label: 'debater' } })] });
+  const q = A.parseInput(JSON.stringify(dirty), { nextSource: 1 });
+  assert.equal(q.impressions.length, 1);
+  assert.equal(q.impressions[0].trust.label, 'debater');
+});
+
+test('the demo carries a fictional impression that agrees and disagrees with its usage', () => {
+  const src = fs.readFileSync(path.join(root, 'aidossier/web/app.js'), 'utf8');
+  const demo = JSON.parse(/^const DEMO_DOSSIER = (.*);$/m.exec(src)[1]);
+  const p = A.parseInput(JSON.stringify(demo), { nextSource: 1 });
+  assert.equal(p.impressions.length, 1);
+  assert.equal(p.impressions[0].assistant, 'chatgpt');
+  const rows = J(A.compareImpression(p.impressions[0], p.usage));
+  assert.ok(rows.some((r) => r.agree) && rows.some((r) => !r.agree));
+});
+
+test('impression code makes no network calls', () => {
+  const src = fs.readFileSync(path.join(root, 'aidossier/web/app.js'), 'utf8');
+  const a = src.indexOf('// ---- quick impression');
+  const b = src.indexOf('const API = {');
+  assert.ok(a > 0 && b > a);
+  for (const word of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket']) assert.equal(src.slice(a, b).includes(word), false, word);
+});

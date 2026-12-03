@@ -27,4 +27,4 @@ aidossier = "aidossier.cli:main"
 include = ["aidossier*"]
 
 [tool.setuptools.package-data]
-aidossier = ["prompt.md", "web/*"]
+aidossier = ["prompt.md", "habits-prompt.md", "web/*"]

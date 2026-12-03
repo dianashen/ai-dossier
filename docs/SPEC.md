@@ -596,3 +596,64 @@ fictional 2026 export (`examples/demo/usage-export.json`, built by `scripts/make
 The export is read in the browser. Only the features above stay in memory; full message text is dropped after
 featurizing, except question candidates (160 characters), which stay only to show the repeat example. Nothing is
 sent anywhere.
+
+## Quick impression: "your AI's impression of your habits" (web, pure + DOM)
+
+For people without an export. A second prompt, `aidossier/habits-prompt.md` (mirrored as `HABITS_PROMPT` in app.js,
+a test keeps them equal), asks the AI for its impression of how you use it. The reply format is
+`aidossier-habits/1` with a `habits` object (see the prompt). It is an impression, not a count, and every card says so.
+
+### Parse (pure)
+
+`parseHabitsReply(text, {assistant, label})` → `{ok, assistant, habits}` or `{ok: false, error}`. It uses the same
+tolerant JSON extraction as `parsePromptReply` and accepts `format === 'aidossier-habits/1'` or a top-level `habits`
+object. `normalizeHabits(raw)` cleans it:
+- `clock.when` ∈ {early morning, work hours, evening, late night, no clear pattern}, else dropped.
+- `trust.label` ∈ {believer, checker, debater}; `manners.label` ∈ {polite, neutral, blunt}; `delegation.trend` ∈
+  {more, same, less}; else the item is dropped.
+- `sensitive` ∈ {none, health, relationships, finances, other}; unknown → other.
+- Confidences clamp to 0..1 (missing → 0.5). Texts trim and cut: evidence 240, example 120 (15 words), topic 80,
+  style 200, why 200, blind_spot 240. "null", "none", "..." and "n/a" texts become null.
+- `uses`: up to 5, shares clamp 0..1 and rescale to sum 1 when the sum is over 0; empty names dropped.
+- `night_topics`: up to 3, empty dropped.
+- Returns null when nothing valid remains.
+The assistant comes from the reply's `assistant` field (via `guessAssistant`), else the chosen "From" value, else
+the label, else 'other'. One impression per assistant; a later one replaces an earlier one.
+
+`parseInput` tries `parseHabitsReply` when the text contains `aidossier-habits` or a `"habits"` key, before the
+claims reply parser, and returns `{ok: true, kind: 'habits', habits: {assistant, ...}}`. Pasting, dropping,
+the clipboard button, and the bookmark all go through it. The bookmark's block matcher also accepts
+`aidossier-habits`.
+
+### Cards (DOM)
+
+`state.impressions` (list, one per assistant). Shown in the Wrapped part "You & your AI in 2026":
+- **Without counted usage:** impression cards replace the counted cards. Each card has the stamp
+  "IMPRESSION · NOT COUNTED" and the footer "Your AI's impression. Drop your export for real counts."
+  Cards (skip any without data): **When you show up** (clock.when + evidence), **What you keep coming back to**
+  (topic; example behind a redaction bar; sensitive topics also redacted), **Trust meter** (same three-way scale,
+  marked as an impression), **Manners**, **After midnight** (night topics; sensitive ones redacted), **What you use it
+  for** (uses as bars) with delegation from → to, **Your AI habit** (habit_label + why, then style and blind_spot).
+- **With counted usage:** the counted cards stay, and one extra card **Your AI's impression vs. the count** compares
+  clock (impression `when` vs. counted peak hour and late share), trust label vs. counted label, manners label vs.
+  counted thanks rate, and habit label vs. counted archetype. Each row shows ✓ when they agree, ✗ when not.
+  Agreement rules (pure, `compareImpression(impression, usage)`): clock agrees when `late night` and lateShare ≥ 0.15,
+  `early morning` and peak 5–8, `work hours` and peak 9–17, `evening` and peak 18–23, `no clear pattern` never;
+  trust agrees when labels are equal; manners agrees when polite ↔ thanksPer100 ≥ 10, neutral ↔ 3–10, blunt ↔ < 3.
+  Habit agrees when the labels are equal, or the impression's label contains the counted archetype's key word
+  (confessor, debater, perfectionist, delegator, polite, pragmatist).
+- Several assistants: the cards use the first impression; the comparison card has a switch per assistant only if
+  that is simple, else first only.
+
+### Landing and Add
+
+The "You & your AI in 2026" landing block offers two paths: **Exact** (drop your export, with the request steps) and
+**Quick impression** (Copy the habits prompt, Open in ChatGPT / Claude / Gemini with the habits prompt, then add the
+reply the same way as the main reply). The habits prompt must fit in the Open-in URL (check its encoded length is
+under 6,000 characters; test it).
+
+### Data
+
+`dossier.json` gains an optional `impressions` list; Export / Copy JSON include it; parseInput of a dossier returns
+it. Python `Dossier` keeps `impressions` opaque (list of dicts), like `usage`. `aidossier prompt --habits` prints the
+habits prompt (`--copy` works too).

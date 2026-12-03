@@ -156,7 +156,7 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .drop__small { font-size: 12px; color: var(--dim); }
 .adder__row { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
 .adder__row .btn { grid-column: 1 / -1; }
-@media (min-width: 560px) { .adder__row { grid-template-columns: auto 160px 1fr; } .adder__row .btn { grid-column: auto; justify-self: end; } }
+@media (min-width: 560px) { .adder__row { grid-template-columns: auto minmax(170px, max-content) 1fr; } .adder__row .btn { grid-column: auto; justify-self: end; } }
 .panelpage { max-width: 640px; margin: 20px auto; display: grid; gap: 14px; }
 .panelpage__h { font: 700 30px/1.1 var(--serif); }
 .panelpage__foot { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
@@ -653,3 +653,39 @@ select.field { appearance: none; background-image: linear-gradient(45deg, transp
 .relaybar { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: 16px; max-width: 560px; margin: 0 auto; padding: 14px 16px; background: var(--paper-2); border: 1.5px solid var(--red); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
 .relaybar p { margin: 0 0 10px; }
 .relaybar__btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+/* ------------------------------------------------------------ impression cards (the AI's guess, not a count) */
+/* The stamp sits in the flow, above the text, so it never covers anything. */
+.card--imp .stamp--imp { align-self: flex-start; flex: none; margin: calc(var(--u) * 1.5) calc(var(--u) * 1.5) calc(var(--u) * 0.5); padding: calc(var(--u) * 1.2) calc(var(--u) * 2.4); font-size: calc(var(--u) * 2.8); transform: rotate(-3deg); max-width: 100%; }
+.card--imp .eyebrow { overflow-wrap: anywhere; }
+.card--imp .arch__name { font-size: calc(var(--u) * 10); overflow-wrap: anywhere; }
+.imp__foot { margin-top: auto; padding-top: calc(var(--u) * 1); border-top: 1px dotted var(--line-2); }
+.ubars { display: grid; gap: calc(var(--u) * 2.4); }
+.ubars li { display: grid; grid-template-columns: 30% 1fr auto; align-items: center; gap: calc(var(--u) * 2); }
+.ubars__k { font: 600 calc(var(--u) * 3.6)/1.15 var(--serif); min-width: 0; overflow-wrap: anywhere; }
+.ubars__track { display: block; height: calc(var(--u) * 2.6); background: rgba(235, 229, 208, 0.1); }
+.ubars__track i { display: block; height: 100%; background: var(--amber); }
+.ubars__v { font: 700 calc(var(--u) * 3)/1 var(--mono); color: var(--dim); }
+.ucmp { display: grid; gap: calc(var(--u) * 2.6); }
+.ucmp__row { display: grid; grid-template-columns: calc(var(--u) * 8) 1fr; gap: calc(var(--u) * 2); align-items: start; padding-bottom: calc(var(--u) * 2); border-bottom: 1px solid var(--line); }
+.ucmp__mark { font: 800 calc(var(--u) * 7)/1 var(--mono); text-align: center; }
+.ucmp__row.is-yes .ucmp__mark { color: var(--teal); }
+.ucmp__row.is-no .ucmp__mark { color: var(--red); }
+.ucmp__body { display: grid; gap: calc(var(--u) * 0.8); min-width: 0; font: 500 calc(var(--u) * 3.2)/1.3 var(--serif); overflow-wrap: anywhere; }
+.ucmp__k { font: 700 calc(var(--u) * 2.7)/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber); }
+
+/* ------------------------------------------------------------ landing: two ways to see your usage */
+.twoway { margin-top: 26px; padding: 18px 14px 20px; border: 1px solid var(--line); border-top: 3px solid var(--line-2); background: linear-gradient(180deg, rgba(235, 229, 208, 0.045), rgba(235, 229, 208, 0.02)); }
+.twoway__h { font: 700 22px/1.2 var(--serif); }
+.twoway__sub { margin-top: 6px; color: var(--dim); font-size: 14px; }
+.twoway__cols { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+@media (min-width: 640px) { .twoway__cols { grid-template-columns: 1fr 1fr; } }
+.twoway__col { min-width: 0; display: grid; gap: 10px; align-content: start; padding: 14px; border: 1px dashed var(--line-2); }
+.twoway__col h3 { font: 700 17px/1.25 var(--serif); }
+.twoway__col p, .twoway__steps { color: var(--dim); font-size: 14px; }
+.twoway__tag { justify-self: start; color: var(--amber); }
+.twoway__steps { margin: 0; padding-left: 1.3em; list-style: decimal; display: grid; gap: 6px; }
+.twoway__steps b { color: var(--ink); }
+.twoway__col .btn { justify-self: start; }
+.twoway__col .openin { margin: 0; }
+.twoway__note { font-size: var(--text-sm); }

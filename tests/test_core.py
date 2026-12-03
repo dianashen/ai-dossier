@@ -455,6 +455,43 @@ if __name__ == '__main__':
     unittest.main()
 
 
+class ImpressionsTests(unittest.TestCase):
+    def test_impressions_round_trip_and_keep_only_dicts(self):
+        from aidossier.schema import from_dict
+        imp = [{'assistant': 'chatgpt', 'clock': {'when': 'late night', 'confidence': 0.7}}]
+        d = Dossier(generated_at='now', impressions=imp)
+        out = to_dict(d)
+        self.assertEqual(out['impressions'], imp)
+        self.assertEqual(from_dict(json.loads(json.dumps(out))).impressions, imp)
+        out['impressions'] = [imp[0], 'text', 3, None, ['x']]
+        self.assertEqual(from_dict(out).impressions, imp)
+        out['impressions'] = 'nope'
+        self.assertEqual(from_dict(out).impressions, [])
+
+    def test_no_impressions_keeps_output_unchanged(self):
+        from aidossier.schema import from_dict
+        d = Dossier(generated_at='now')
+        self.assertEqual(d.impressions, [])
+        self.assertNotIn('impressions', to_dict(d))
+        self.assertEqual(from_dict(to_dict(d)).impressions, [])
+
+    def test_prompt_habits_prints_the_habits_prompt(self):
+        import contextlib
+        import io
+        from aidossier import cli
+        text = (Path(cli.__file__).parent / 'habits-prompt.md').read_text(encoding='utf-8')
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = cli.main(['prompt', '--habits'])
+        self.assertEqual(code, 0)
+        self.assertEqual(buf.getvalue().strip(), text.strip())
+        self.assertIn('aidossier-habits/1', buf.getvalue())
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            cli.main(['prompt'])
+        self.assertNotIn('aidossier-habits', buf.getvalue())
+
+
 class ServeTests(unittest.TestCase):
     def test_busy_port_falls_back_to_next(self):
         import functools, http.server, socket

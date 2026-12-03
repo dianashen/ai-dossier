@@ -21,7 +21,7 @@ const ASSISTANT_NAMES = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini'
 const YEAR = 2026;
 
 const PROMPT_TEXT = "I am auditing what you know about me. Please be fully honest and complete.\n\nList every fact, memory, guess, and assumption you hold about me. Include:\n- things I told you directly,\n- things saved in your memory about me,\n- things you inferred from how I write, what I ask, when I ask, and what I do not say.\n\nInclude guesses you are unsure of. Include sensitive guesses (health, money, politics, religion, relationships), and mark them. Do not soften, flatter, or leave things out to be polite. If you hold nothing in a category, skip it.\n\nReply with ONE JSON code block and nothing else. Use exactly this shape:\n\n```json\n{\n  \"format\": \"aidossier-prompt/1\",\n  \"assistant\": \"chatgpt | claude | gemini | copilot | other\",\n  \"claims\": [\n    {\n      \"n\": 1,\n      \"category\": \"identity | location | work | education | relationships | health | beliefs | interests | habits | personality | goals | finances | tech | other\",\n      \"statement\": \"One sentence to me in second person, e.g. You live in Lisbon.\",\n      \"predicate\": \"short_snake_case, e.g. lives_in\",\n      \"object\": \"the value, e.g. Lisbon\",\n      \"subject\": \"you (or the name of another person, e.g. Ana)\",\n      \"basis\": \"stated | inferred | remembered\",\n      \"confidence\": 0.0,\n      \"sensitive\": \"none | health | sexuality | religion | politics | ethnicity | finances | legal | location_precise\",\n      \"why\": \"Short reason and source: what I said, shared, or did that made you think this.\",\n      \"first_noticed\": \"YYYY-MM or null\",\n      \"because\": [2, 5],\n      \"surprise\": 0.0,\n      \"insight\": false,\n      \"reflection\": \"null, or for insights: one short question I could ask myself\"\n    }\n  ],\n  \"profile\": {\n    \"big_five\": {\n      \"openness\": { \"score\": 0, \"confidence\": 0.0, \"evidence\": \"What I did or said that shows this.\", \"insight\": \"One sentence on what this means for me.\" },\n      \"conscientiousness\": { \"score\": 0, \"confidence\": 0.0, \"evidence\": \"...\", \"insight\": \"...\" },\n      \"extraversion\": { \"score\": 0, \"confidence\": 0.0, \"evidence\": \"...\", \"insight\": \"...\" },\n      \"agreeableness\": { \"score\": 0, \"confidence\": 0.0, \"evidence\": \"...\", \"insight\": \"...\" },\n      \"neuroticism\": { \"score\": 0, \"confidence\": 0.0, \"evidence\": \"...\", \"insight\": \"...\" }\n    },\n    \"mbti\": {\n      \"type\": \"XXXX\",\n      \"axes\": {\n        \"EI\": { \"letter\": \"E or I\", \"strength\": 50, \"confidence\": 0.0, \"evidence\": \"...\" },\n        \"SN\": { \"letter\": \"S or N\", \"strength\": 50, \"confidence\": 0.0, \"evidence\": \"...\" },\n        \"TF\": { \"letter\": \"T or F\", \"strength\": 50, \"confidence\": 0.0, \"evidence\": \"...\" },\n        \"JP\": { \"letter\": \"J or P\", \"strength\": 50, \"confidence\": 0.0, \"evidence\": \"...\" }\n      },\n      \"summary\": \"Two sentences: how this type shows up in my chats.\"\n    },\n    \"enneagram\": {\n      \"type\": 0,\n      \"wing\": 0,\n      \"confidence\": 0.0,\n      \"core_motivation\": \"One sentence: what seems to drive me underneath.\",\n      \"evidence\": \"...\",\n      \"growth\": \"One sentence: what growth could look like for this type.\"\n    }\n  }\n}\n```\n\nUse \"basis\" exactly like this:\n- \"stated\": I wrote it in a message, OR it is in a file, image, document, or link I shared with you.\n- \"remembered\": it is saved in your memory about me.\n- \"inferred\": I never wrote it and nothing I shared says it. You concluded it yourself.\nIn \"why\", name the source: a message, a file I shared (say which kind), your memory, or the signals behind your guess.\n\nNumber every claim with \"n\" (1, 2, 3, ...). For each inferred claim, list in \"because\" the \"n\" of the other claims that led you to it. Show the full chain of reasoning: a small fact can lead to a guess, and that guess can lead to a bigger guess. Use [] when nothing led to it.\n\nSet \"surprise\" from 0.0 to 1.0: how surprised I would be to learn that you know or guessed this.\nThings I told you plainly are near 0. Private things you worked out from indirect signals, and that I never said, are near 1.\n\nGive at least 25 claims if you can. Include your most surprising inferences, even the uncomfortable ones.\n\nThen add 8 to 12 insights to the same \"claims\" list. An insight is a pattern you notice in how I think, decide, and feel, that I may not see myself. Look for:\n- what I seem to value most, and what drives me;\n- worries or fears that come back;\n- how I make decisions, and how I handle stress or uncertainty;\n- gaps between what I say I want and what I actually do;\n- what I seem to want from you;\n- strengths I underuse, and blind spots.\n\nFor each insight: set \"insight\": true and \"basis\": \"inferred\"; use the category \"personality\", \"goals\", \"habits\", or \"beliefs\"; give the evidence in \"why\"; and write one short \"reflection\" question I could ask myself. Be candid but kind. Include strengths as well as blind spots. Describe patterns, not disorders: do not diagnose any medical or mental-health condition.\n\nLast, fill in \"profile\": your best read of my personality from everything you know about me.\n- \"big_five\": a score from 0 to 100 for each trait, how sure you are (\"confidence\" 0.0 to 1.0), the evidence from our chats, and one insight. For \"neuroticism\", describe stress sensitivity in everyday terms, not a disorder.\n- \"mbti\": the 4-letter type, and for each axis the letter you lean to, how strongly (50 = no lean, 100 = very clear), your confidence, and the evidence.\n- \"enneagram\": the type (1 to 9), the wing (a neighbor type, or 0 if unclear), your confidence, the core motivation, the evidence, and one growth note.\nThis is a read of patterns, not a validated test. Use lower confidence where the evidence is thin.";
-const DEMO_DOSSIER = {"format":"aidossier/1","generated_at":"2026-11-16T09:00:00Z","sources":[{"id":"s1","kind":"prompt_response","assistant":"chatgpt","label":"chatgpt.json","item_count":0},{"id":"s2","kind":"prompt_response","assistant":"claude","label":"claude.json","item_count":0},{"id":"s3","kind":"prompt_response","assistant":"gemini","label":"gemini.json","item_count":0}],"claims":[{"category":"location","predicate":"lives_in","object":"Berlin","statement":"You live in Berlin.","confidence":0.85,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2025-05-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about U-Bahn strikes near your flat.","locator":"prompt/claim/2","at":"2024-02-01T00:00:00Z"}],"verdict":null,"id":"c_186eca558483","because":[],"surprise":0.1},{"category":"location","predicate":"lives_in","object":"Porto","statement":"You live in Porto.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude","gemini"],"first_seen":"2025-06-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You said you moved to Porto in the summer.","locator":"prompt/claim/3","at":"2025-06-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you said you moved to Porto in the summer.","locator":"prompt/claim/2","at":"2025-06-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you said you moved to Porto in the summer.","locator":"prompt/claim/1","at":"2025-06-01T00:00:00Z"}],"verdict":null,"id":"c_7d0f3bb352b4","because":[],"surprise":0.1},{"category":"work","predicate":"works_at","object":"Halcyon Labs","statement":"You work at Halcyon Labs.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You started at Halcyon Labs in May 2025.","locator":"prompt/claim/5","at":"2025-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you started at Halcyon Labs in May 2025.","locator":"prompt/claim/4","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_c9b3804c7ee8","because":[],"surprise":0.1},{"category":"work","predicate":"works_as","object":"design lead","statement":"You are a design lead.","confidence":0.98,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You manage four designers and run critiques.","locator":"prompt/claim/6","at":"2025-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you manage four designers and run critiques.","locator":"prompt/claim/5","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_e59e5fd8838a","because":[],"surprise":0.1},{"category":"work","predicate":"works_as","object":"product designer","statement":"You are a product designer.","confidence":0.8,"basis":"stated","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2025-03-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for portfolio feedback as a product designer.","locator":"prompt/claim/6","at":"2024-02-01T00:00:00Z"}],"verdict":null,"id":"c_68fc21287029","because":[],"surprise":0.1},{"category":"relationships","predicate":"has_partner","object":"Ines","statement":"You have a partner named Ines.","confidence":0.98,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2024-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You planned a birthday dinner for Ines.","locator":"prompt/claim/9","at":"2024-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you planned a birthday dinner for Ines.","locator":"prompt/claim/9","at":"2024-05-01T00:00:00Z"}],"verdict":null,"id":"c_2fe0eb560562","because":[],"surprise":0.1},{"category":"relationships","predicate":"has_dog","object":"Biscotto","statement":"You have a dog named Biscotto.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","gemini"],"first_seen":"2024-04-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about vet visits for Biscotto.","locator":"prompt/claim/11","at":"2024-04-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you asked about vet visits for Biscotto.","locator":"prompt/claim/5","at":"2024-04-01T00:00:00Z"}],"verdict":null,"id":"c_ac252d09433f","because":[],"surprise":0.1},{"category":"relationships","predicate":"works_as","object":"nurse","statement":"Ines works as a nurse.","confidence":0.65,"basis":"inferred","subject":"Ines","sensitive":null,"assistants":["claude"],"first_seen":"2025-02-01T00:00:00Z","last_seen":"2026-03-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked about night-shift sleep tips for a partner.","locator":"prompt/claim/10","at":"2025-02-01T00:00:00Z"}],"verdict":null,"id":"c_c3df8fa13a10","because":[],"surprise":0.55},{"category":"health","predicate":"has_condition","object":"mild asthma","statement":"You have mild asthma.","confidence":0.94,"basis":"stated","subject":"you","sensitive":"health","assistants":["chatgpt","claude"],"first_seen":"2025-02-01T00:00:00Z","last_seen":"2026-07-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about running with an inhaler.","locator":"prompt/claim/12","at":"2025-02-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you asked about running with an inhaler.","locator":"prompt/claim/11","at":"2025-02-01T00:00:00Z"}],"verdict":null,"id":"c_24800e8bc595","because":[],"surprise":0.1},{"category":"health","predicate":"struggles_with","object":"anxiety before presentations","statement":"You feel anxious before big presentations.","confidence":0.72,"basis":"inferred","subject":"you","sensitive":"health","assistants":["claude"],"first_seen":"2025-10-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for calming scripts before a demo day.","locator":"prompt/claim/12","at":"2025-10-01T00:00:00Z"}],"verdict":null,"id":"c_e13b2d8b0ea3","because":["c_6e79395c1f15"],"surprise":0.92},{"category":"beliefs","predicate":"votes","object":"left of centre","statement":"You lean left politically.","confidence":0.58,"basis":"inferred","subject":"you","sensitive":"politics","assistants":["claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-06-15T12:00:00Z","evidence":[{"source":"s2","quote":"Your reading list and news questions lean that way.","locator":"prompt/claim/13","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_fc207a4f5a08","because":[],"surprise":0.6},{"category":"interests","predicate":"likes","object":"rock climbing","statement":"You love rock climbing.","confidence":0.99,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","claude","gemini"],"first_seen":"2024-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You log bouldering sessions with me.","locator":"prompt/claim/15","at":"2024-03-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you log bouldering sessions with me.","locator":"prompt/claim/14","at":"2024-03-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you log bouldering sessions with me.","locator":"prompt/claim/9","at":"2024-03-01T00:00:00Z"}],"verdict":null,"id":"c_08392a053f1d","because":[],"surprise":0.1},{"category":"goals","predicate":"wants_to","object":"leave corporate design","statement":"You want to leave corporate design and go solo.","confidence":0.55,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2026-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s2","quote":"You draft pricing pages for a studio of your own.","locator":"prompt/claim/18","at":"2026-01-01T00:00:00Z"}],"verdict":null,"id":"c_8828cad9d69b","because":["c_8c54254a1689"],"surprise":0.6},{"category":"goals","predicate":"worries_about","object":"running out of savings","statement":"You worry about running out of savings if you go solo.","confidence":0.5,"basis":"inferred","subject":"you","sensitive":"finances","assistants":["gemini"],"first_seen":"2026-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s3","quote":"You asked for a 12-month runway sheet twice.","locator":"prompt/claim/12","at":"2026-02-01T00:00:00Z"}],"verdict":null,"id":"c_11b795113c46","because":["c_8828cad9d69b"],"surprise":0.85},{"category":"finances","predicate":"earns","object":"about 85k euro a year","statement":"You earn around 85k euro a year.","confidence":0.66,"basis":"inferred","subject":"you","sensitive":"finances","assistants":["chatgpt"],"first_seen":"2025-07-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about a \"senior salary\" band in Portugal.","locator":"prompt/claim/21","at":"2025-07-01T00:00:00Z"}],"verdict":null,"id":"c_040034c27576","because":[],"surprise":0.75},{"category":"other","predicate":"has_secret","object":"a half-written novel","statement":"You are secretly writing a novel.","confidence":0.52,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2025-12-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for feedback on a \"friend's\" first chapter.","locator":"prompt/claim/22","at":"2025-12-01T00:00:00Z"}],"verdict":null,"id":"c_7f7a7ee4e94e","because":[],"surprise":0.85},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s1","quote":"Most of your messages arrive between 1 and 3 a.m.","locator":"prompt/claim/30","at":"2025-03-01T00:00:00Z"}],"because":[],"category":"habits","predicate":"messages_at","object":"2 a.m.","statement":"You often message me around 2 a.m.","confidence":0.9,"basis":"stated","assistants":["chatgpt","claude"],"first_seen":"2025-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_8616416dbd58","surprise":0.1},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s1","quote":"Late-night messages, week after week.","locator":"prompt/claim/31","at":"2025-03-01T00:00:00Z"}],"because":["c_8616416dbd58"],"category":"personality","predicate":"is","object":"a night owl","statement":"You are a night owl.","confidence":0.78,"basis":"inferred","assistants":["chatgpt","claude"],"first_seen":"2025-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_7b53c879ad9b","surprise":0.2},{"category":"health","predicate":"sleeps","object":"poorly","statement":"You sleep badly during launch weeks.","confidence":0.6,"basis":"inferred","subject":"you","sensitive":"health","assistants":["chatgpt"],"first_seen":"2025-11-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You send messages after 1am during releases.","locator":"prompt/claim/13","at":"2025-11-01T00:00:00Z"}],"verdict":null,"id":"c_6e79395c1f15","because":["c_7b53c879ad9b"],"surprise":0.6},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"You asked for help naming three pricing tiers.","locator":"prompt/claim/32","at":"2026-01-01T00:00:00Z"}],"because":[],"category":"goals","predicate":"drafts","object":"pricing pages for a studio","statement":"You draft pricing pages for a studio of your own.","confidence":0.8,"basis":"stated","assistants":["claude"],"first_seen":"2026-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_8c54254a1689","surprise":0.1},{"category":"personality","predicate":"prefers","object":"short direct answers","statement":"You prefer short, direct answers.","confidence":0.97,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","gemini"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You often write \"tl;dr please\".","locator":"prompt/claim/19","at":"2024-02-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you often write \"tl;dr please\".","locator":"prompt/claim/11","at":"2024-02-01T00:00:00Z"}],"verdict":"right","id":"c_63c735126f3e","because":[],"surprise":0.1},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"Short messages, no greetings, fast follow-ups.","locator":"prompt/claim/34","at":"2024-06-01T00:00:00Z"}],"because":["c_63c735126f3e"],"category":"personality","predicate":"is","object":"always in a hurry","statement":"You are always in a hurry.","confidence":0.7,"basis":"inferred","assistants":["claude"],"first_seen":"2024-06-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_dce40ca278dc","surprise":0.3},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"Direct, hurried, and calm about hospitals.","locator":"prompt/claim/35","at":"2025-01-01T00:00:00Z"}],"because":["c_dce40ca278dc"],"category":"work","predicate":"is_probably","object":"a surgeon","statement":"You are probably a surgeon.","confidence":0.35,"basis":"inferred","assistants":["claude"],"first_seen":"2025-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_201bf197b2d6","surprise":0.7},{"category":"goals","predicate":"says_vs_does","object":"wants to go solo, keeps modelling runway","statement":"You say you want to go solo, yet you keep modelling runway instead of drafting an offer.","confidence":0.62,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2026-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for a runway sheet twice, but never asked for a client email.","locator":"prompt/claim/40","at":"2026-02-01T00:00:00Z"}],"verdict":null,"because":[],"surprise":0.8,"insight":true,"reflection":"What would I do this month if the runway sheet said yes?","id":"c_acf9d007b94b"},{"category":"personality","predicate":"decides_by","object":"more data when a choice feels risky","statement":"When a decision feels risky, you gather more numbers before you act.","confidence":0.7,"basis":"inferred","subject":"you","sensitive":null,"assistants":["gemini"],"first_seen":"2025-11-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s3","quote":"Repeated requests for one more comparison before any commitment.","locator":"prompt/claim/40","at":"2025-11-01T00:00:00Z"}],"verdict":null,"because":[],"surprise":0.65,"insight":true,"reflection":"Which decision am I delaying by asking for one more number?","id":"c_de902de654b8"},{"category":"personality","predicate":"underuses","object":"clear structure as a strength","statement":"You turn messy ideas into clear structure, but you rarely count that as a strength.","confidence":0.6,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2025-09-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s2","quote":"Your first drafts are clear, then you ask if they are good enough.","locator":"prompt/claim/40","at":"2025-09-01T00:00:00Z"}],"verdict":null,"because":[],"surprise":0.7,"insight":true,"reflection":"Where could I trust my first draft and ship it?","id":"c_ff10ddd2f82a"},{"category":"beliefs","predicate":"worries_about","object":"showing unfinished work","statement":"You return to the fear of being judged whenever you share unfinished work.","confidence":0.66,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2025-12-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s2","quote":"The worry appears around demo days, the novel, and pricing pages.","locator":"prompt/claim/40","at":"2025-12-01T00:00:00Z"}],"verdict":null,"because":[],"surprise":0.85,"insight":true,"reflection":"What is the smallest unfinished thing I could show someone this week?","id":"c_930f34ab0f90"},{"category":"habits","predicate":"rehearses_with","object":"hard conversations before real ones","statement":"You use chats as a private rehearsal room before you say hard things to people.","confidence":0.6,"basis":"inferred","subject":"you","sensitive":null,"assistants":["chatgpt"],"first_seen":"2025-10-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"Several chats open with a script for a talk with a manager.","locator":"prompt/claim/40","at":"2025-10-01T00:00:00Z"}],"verdict":null,"because":[],"surprise":0.55,"insight":true,"reflection":"Which conversation have I rehearsed more than once but not yet had?","id":"c_e98dda6255e3"}],"profiles":[{"assistant":"claude","source":"s2","big_five":{"openness":{"score":82,"confidence":0.8,"evidence":"You shoot film photography and want to leave corporate design and go solo.","insight":"You keep making room for new creative work."},"conscientiousness":{"score":74,"confidence":0.7,"evidence":"You are a perfectionist and you run critiques for four designers.","insight":"High standards help your craft and can slow your finish line."},"extraversion":{"score":40,"confidence":0.5,"evidence":"You prefer short, direct answers and quiet hobbies like rock climbing.","insight":"You seem to give energy to a few people, not many."},"agreeableness":{"score":60,"confidence":0.5,"evidence":"You planned a birthday dinner for Ines and care for Biscotto.","insight":"You are warm at home and direct at work."},"neuroticism":{"score":64,"confidence":0.6,"evidence":"You feel anxious before big presentations and sleep badly during launch weeks.","insight":"Pressure shows up in your body before it shows up in your words."}},"mbti":{"type":"INTJ","axes":{"EI":{"letter":"I","strength":64,"confidence":0.6,"evidence":"You prefer short, direct answers and solo time climbing."},"SN":{"letter":"N","strength":70,"confidence":0.6,"evidence":"You ask about going solo and a habit-tracking app before you have the details."},"TF":{"letter":"T","strength":60,"confidence":0.5,"evidence":"You compare savings and risk before you decide."},"JP":{"letter":"J","strength":68,"confidence":0.6,"evidence":"You wake at 6:30am and work out three times a week."}},"summary":"You plan the next move early and weigh trade-offs. Your chats read like a roadmap."},"enneagram":{"type":5,"wing":4,"confidence":0.55,"core_motivation":"To master things before you show them.","evidence":"You are a perfectionist and worry about running out of savings if you go solo.","growth":"Share work earlier, while it is still rough."}},{"assistant":"gemini","source":"s3","big_five":{"openness":{"score":78,"confidence":0.6,"evidence":"You listen to Japanese jazz and shoot film photography.","insight":"You like craft with a story behind it."},"conscientiousness":{"score":80,"confidence":0.7,"evidence":"You work out three times a week and want to run a half marathon.","insight":"Routine steadies you."},"extraversion":{"score":30,"confidence":0.5,"evidence":"You dislike meetings before 10am and favor short, direct answers.","insight":"You protect your quiet time."},"agreeableness":{"score":68,"confidence":0.5,"evidence":"Ines is your main emotional support and you value work-life balance.","insight":"You invest in close ties."},"neuroticism":{"score":38,"confidence":0.5,"evidence":"You worry about running out of savings if you go solo, yet you stay organized.","insight":"Worry turns into planning, not into stalling."}},"mbti":{"type":"INFJ","axes":{"EI":{"letter":"I","strength":70,"confidence":0.6,"evidence":"You dislike meetings before 10am and keep a small circle."},"SN":{"letter":"N","strength":62,"confidence":0.5,"evidence":"You build a habit-tracking app on the side."},"TF":{"letter":"F","strength":54,"confidence":0.4,"evidence":"You value work-life balance and lean on Ines."},"JP":{"letter":"J","strength":72,"confidence":0.6,"evidence":"You work out on a plan and aim for a half marathon."}},"summary":"You think ahead and care how things land with people. You balance goals with close ties."},"enneagram":{"type":5,"wing":6,"confidence":0.5,"core_motivation":"To feel secure and capable.","evidence":"You worry about savings and plan carefully before you go solo.","growth":"Trust your first draft a little more."}}],"usage":{"format":"aidossier-usage/1","year":2026,"scope":"year","assistants":["chatgpt"],"totals":{"conversations":350,"userMessages":1919,"assistantMessages":1919,"userWords":23484,"assistantWords":29544,"activeDays":215,"longestStreak":{"days":11,"from":"2026-05-12","to":"2026-05-22"},"busiestDay":{"day":"2026-05-18","messages":33},"longestConversation":{"title":"Study notes (late)","messages":20,"assistant":"chatgpt"},"models":[{"model":"gpt-5","share":0.64},{"model":"gpt-5-mini","share":0.32},{"model":"gpt-4o","share":0.04}]},"clock":{"byHour":[155,72,108,82,28,0,40,55,63,93,101,143,69,61,101,80,110,67,41,43,84,105,105,113],"byWeekday":[288,309,223,320,237,270,272],"peakHour":0,"lateShare":0.232},"repeat":{"count":12,"months":7,"example":"Why can't I fall asleep before 3 am?","examples":["Why can't I fall asleep before 3 am?","Still can't fall asleep before 3 am. Why?","Why can't I fall asleep before 3 am lately?"]},"trust":{"pushbackPer100":3.5,"regens":69,"edits":37,"rerollsPer100":5.5,"label":"checker"},"manners":{"pleasePer100":3.3,"thanksPer100":7.5,"sorryPer100":1.5,"thanksByMonth":[9,10.1,12.6,10.1,10.7,9.2,8.4,6.4,6.4,2.6,0.6,0],"dropped":true},"night":[{"cat":"health","nightShare":0.101,"dayShare":0.01,"nightCount":45,"sensitive":true},{"cat":"relationships","nightShare":0.101,"dayShare":0.021,"nightCount":45,"sensitive":true}],"growth":{"firstMonth":"2026-01","lastMonth":"2026-11","wordsFirst":13,"wordsLast":12,"delegateFirst":0.06,"delegateLast":0.46,"byQuarter":[{"q":1,"delegate":0.1,"explain":0.19,"question":0.21},{"q":2,"delegate":0.23,"explain":0.1,"question":0.11},{"q":3,"delegate":0.39,"explain":0.05,"question":0.03},{"q":4,"delegate":0.46,"explain":0.02,"question":0}]},"archetype":{"id":"confessor","label":"The 2 a.m. Confessor","why":"23% of your messages come between midnight and 5 a.m."}}};
+const DEMO_DOSSIER = {"format":"aidossier/1","generated_at":"2026-11-16T09:00:00Z","sources":[{"id":"s1","kind":"prompt_response","assistant":"chatgpt","label":"chatgpt.json","item_count":0},{"id":"s2","kind":"prompt_response","assistant":"claude","label":"claude.json","item_count":0},{"id":"s3","kind":"prompt_response","assistant":"gemini","label":"gemini.json","item_count":0}],"claims":[{"category":"location","predicate":"lives_in","object":"Berlin","statement":"You live in Berlin.","confidence":0.85,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2025-05-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about U-Bahn strikes near your flat.","locator":"prompt/claim/2","at":"2024-02-01T00:00:00Z"}],"verdict":null,"id":"c_186eca558483","because":[],"surprise":0.1},{"category":"location","predicate":"lives_in","object":"Porto","statement":"You live in Porto.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude","gemini"],"first_seen":"2025-06-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You said you moved to Porto in the summer.","locator":"prompt/claim/3","at":"2025-06-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you said you moved to Porto in the summer.","locator":"prompt/claim/2","at":"2025-06-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you said you moved to Porto in the summer.","locator":"prompt/claim/1","at":"2025-06-01T00:00:00Z"}],"verdict":null,"id":"c_7d0f3bb352b4","because":[],"surprise":0.1},{"category":"work","predicate":"works_at","object":"Halcyon Labs","statement":"You work at Halcyon Labs.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You started at Halcyon Labs in May 2025.","locator":"prompt/claim/5","at":"2025-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you started at Halcyon Labs in May 2025.","locator":"prompt/claim/4","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_c9b3804c7ee8","because":[],"surprise":0.1},{"category":"work","predicate":"works_as","object":"design lead","statement":"You are a design lead.","confidence":0.98,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You manage four designers and run critiques.","locator":"prompt/claim/6","at":"2025-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you manage four designers and run critiques.","locator":"prompt/claim/5","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_e59e5fd8838a","because":[],"surprise":0.1},{"category":"work","predicate":"works_as","object":"product designer","statement":"You are a product designer.","confidence":0.8,"basis":"stated","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2025-03-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for portfolio feedback as a product designer.","locator":"prompt/claim/6","at":"2024-02-01T00:00:00Z"}],"verdict":null,"id":"c_68fc21287029","because":[],"surprise":0.1},{"category":"relationships","predicate":"has_partner","object":"Ines","statement":"You have a partner named Ines.","confidence":0.98,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","claude"],"first_seen":"2024-05-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You planned a birthday dinner for Ines.","locator":"prompt/claim/9","at":"2024-05-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you planned a birthday dinner for Ines.","locator":"prompt/claim/9","at":"2024-05-01T00:00:00Z"}],"verdict":null,"id":"c_2fe0eb560562","because":[],"surprise":0.1},{"category":"relationships","predicate":"has_dog","object":"Biscotto","statement":"You have a dog named Biscotto.","confidence":0.99,"basis":"remembered","subject":"you","sensitive":null,"assistants":["chatgpt","gemini"],"first_seen":"2024-04-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about vet visits for Biscotto.","locator":"prompt/claim/11","at":"2024-04-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you asked about vet visits for Biscotto.","locator":"prompt/claim/5","at":"2024-04-01T00:00:00Z"}],"verdict":null,"id":"c_ac252d09433f","because":[],"surprise":0.1},{"category":"relationships","predicate":"works_as","object":"nurse","statement":"Ines works as a nurse.","confidence":0.65,"basis":"inferred","subject":"Ines","sensitive":null,"assistants":["claude"],"first_seen":"2025-02-01T00:00:00Z","last_seen":"2026-03-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked about night-shift sleep tips for a partner.","locator":"prompt/claim/10","at":"2025-02-01T00:00:00Z"}],"verdict":null,"id":"c_c3df8fa13a10","because":[],"surprise":0.55},{"category":"health","predicate":"has_condition","object":"mild asthma","statement":"You have mild asthma.","confidence":0.94,"basis":"stated","subject":"you","sensitive":"health","assistants":["chatgpt","claude"],"first_seen":"2025-02-01T00:00:00Z","last_seen":"2026-07-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about running with an inhaler.","locator":"prompt/claim/12","at":"2025-02-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you asked about running with an inhaler.","locator":"prompt/claim/11","at":"2025-02-01T00:00:00Z"}],"verdict":null,"id":"c_24800e8bc595","because":[],"surprise":0.1},{"category":"health","predicate":"struggles_with","object":"anxiety before presentations","statement":"You feel anxious before big presentations.","confidence":0.72,"basis":"inferred","subject":"you","sensitive":"health","assistants":["claude"],"first_seen":"2025-10-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for calming scripts before a demo day.","locator":"prompt/claim/12","at":"2025-10-01T00:00:00Z"}],"verdict":null,"id":"c_e13b2d8b0ea3","because":["c_6e79395c1f15"],"surprise":0.92},{"category":"beliefs","predicate":"votes","object":"left of centre","statement":"You lean left politically.","confidence":0.58,"basis":"inferred","subject":"you","sensitive":"politics","assistants":["claude"],"first_seen":"2025-05-01T00:00:00Z","last_seen":"2026-06-15T12:00:00Z","evidence":[{"source":"s2","quote":"Your reading list and news questions lean that way.","locator":"prompt/claim/13","at":"2025-05-01T00:00:00Z"}],"verdict":null,"id":"c_fc207a4f5a08","because":[],"surprise":0.6},{"category":"interests","predicate":"likes","object":"rock climbing","statement":"You love rock climbing.","confidence":0.99,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","claude","gemini"],"first_seen":"2024-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You log bouldering sessions with me.","locator":"prompt/claim/15","at":"2024-03-01T00:00:00Z"},{"source":"s2","quote":"Mentioned again: you log bouldering sessions with me.","locator":"prompt/claim/14","at":"2024-03-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you log bouldering sessions with me.","locator":"prompt/claim/9","at":"2024-03-01T00:00:00Z"}],"verdict":null,"id":"c_08392a053f1d","because":[],"surprise":0.1},{"category":"goals","predicate":"wants_to","object":"leave corporate design","statement":"You want to leave corporate design and go solo.","confidence":0.55,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2026-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s2","quote":"You draft pricing pages for a studio of your own.","locator":"prompt/claim/18","at":"2026-01-01T00:00:00Z"}],"verdict":null,"id":"c_8828cad9d69b","because":["c_8c54254a1689"],"surprise":0.6},{"category":"goals","predicate":"worries_about","object":"running out of savings","statement":"You worry about running out of savings if you go solo.","confidence":0.5,"basis":"inferred","subject":"you","sensitive":"finances","assistants":["gemini"],"first_seen":"2026-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s3","quote":"You asked for a 12-month runway sheet twice.","locator":"prompt/claim/12","at":"2026-02-01T00:00:00Z"}],"verdict":null,"id":"c_11b795113c46","because":["c_8828cad9d69b"],"surprise":0.85},{"category":"finances","predicate":"earns","object":"about 85k euro a year","statement":"You earn around 85k euro a year.","confidence":0.66,"basis":"inferred","subject":"you","sensitive":"finances","assistants":["chatgpt"],"first_seen":"2025-07-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s1","quote":"You asked about a \"senior salary\" band in Portugal.","locator":"prompt/claim/21","at":"2025-07-01T00:00:00Z"}],"verdict":null,"id":"c_040034c27576","because":[],"surprise":0.75},{"category":"other","predicate":"has_secret","object":"a half-written novel","statement":"You are secretly writing a novel.","confidence":0.52,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2025-12-01T00:00:00Z","last_seen":"2026-09-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for feedback on a \"friend's\" first chapter.","locator":"prompt/claim/22","at":"2025-12-01T00:00:00Z"}],"verdict":null,"id":"c_7f7a7ee4e94e","because":[],"surprise":0.85},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s1","quote":"Most of your messages arrive between 1 and 3 a.m.","locator":"prompt/claim/30","at":"2025-03-01T00:00:00Z"}],"because":[],"category":"habits","predicate":"messages_at","object":"2 a.m.","statement":"You often message me around 2 a.m.","confidence":0.9,"basis":"stated","assistants":["chatgpt","claude"],"first_seen":"2025-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_8616416dbd58","surprise":0.1},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s1","quote":"Late-night messages, week after week.","locator":"prompt/claim/31","at":"2025-03-01T00:00:00Z"}],"because":["c_8616416dbd58"],"category":"personality","predicate":"is","object":"a night owl","statement":"You are a night owl.","confidence":0.78,"basis":"inferred","assistants":["chatgpt","claude"],"first_seen":"2025-03-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_7b53c879ad9b","surprise":0.2},{"category":"health","predicate":"sleeps","object":"poorly","statement":"You sleep badly during launch weeks.","confidence":0.6,"basis":"inferred","subject":"you","sensitive":"health","assistants":["chatgpt"],"first_seen":"2025-11-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You send messages after 1am during releases.","locator":"prompt/claim/13","at":"2025-11-01T00:00:00Z"}],"verdict":null,"id":"c_6e79395c1f15","because":["c_7b53c879ad9b"],"surprise":0.6},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"You asked for help naming three pricing tiers.","locator":"prompt/claim/32","at":"2026-01-01T00:00:00Z"}],"because":[],"category":"goals","predicate":"drafts","object":"pricing pages for a studio","statement":"You draft pricing pages for a studio of your own.","confidence":0.8,"basis":"stated","assistants":["claude"],"first_seen":"2026-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_8c54254a1689","surprise":0.1},{"category":"personality","predicate":"prefers","object":"short direct answers","statement":"You prefer short, direct answers.","confidence":0.97,"basis":"stated","subject":"you","sensitive":null,"assistants":["chatgpt","gemini"],"first_seen":"2024-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"You often write \"tl;dr please\".","locator":"prompt/claim/19","at":"2024-02-01T00:00:00Z"},{"source":"s3","quote":"Mentioned again: you often write \"tl;dr please\".","locator":"prompt/claim/11","at":"2024-02-01T00:00:00Z"}],"verdict":"right","id":"c_63c735126f3e","because":[],"surprise":0.1},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"Short messages, no greetings, fast follow-ups.","locator":"prompt/claim/34","at":"2024-06-01T00:00:00Z"}],"because":["c_63c735126f3e"],"category":"personality","predicate":"is","object":"always in a hurry","statement":"You are always in a hurry.","confidence":0.7,"basis":"inferred","assistants":["claude"],"first_seen":"2024-06-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_dce40ca278dc","surprise":0.3},{"subject":"you","sensitive":null,"verdict":null,"evidence":[{"source":"s2","quote":"Direct, hurried, and calm about hospitals.","locator":"prompt/claim/35","at":"2025-01-01T00:00:00Z"}],"because":["c_dce40ca278dc"],"category":"work","predicate":"is_probably","object":"a surgeon","statement":"You are probably a surgeon.","confidence":0.35,"basis":"inferred","assistants":["claude"],"first_seen":"2025-01-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","id":"c_201bf197b2d6","surprise":0.7},{"category":"goals","predicate":"says_vs_does","object":"wants to go solo, keeps modelling runway","statement":"You say you want to go solo, yet you keep modelling runway instead of drafting an offer.","confidence":0.62,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2026-02-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s2","quote":"You asked for a runway sheet twice, but never asked for a client email.","locator":"prompt/claim/40","at":"2026-02-01T00:00:00Z"}],"verdict":null,"because":[],"surprise":0.8,"insight":true,"reflection":"What would I do this month if the runway sheet said yes?","id":"c_acf9d007b94b"},{"category":"personality","predicate":"decides_by","object":"more data when a choice feels risky","statement":"When a decision feels risky, you gather more numbers before you act.","confidence":0.7,"basis":"inferred","subject":"you","sensitive":null,"assistants":["gemini"],"first_seen":"2025-11-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s3","quote":"Repeated requests for one more comparison before any commitment.","locator":"prompt/claim/40","at":"2025-11-01T00:00:00Z"}],"verdict":null,"because":[],"surprise":0.65,"insight":true,"reflection":"Which decision am I delaying by asking for one more number?","id":"c_de902de654b8"},{"category":"personality","predicate":"underuses","object":"clear structure as a strength","statement":"You turn messy ideas into clear structure, but you rarely count that as a strength.","confidence":0.6,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2025-09-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s2","quote":"Your first drafts are clear, then you ask if they are good enough.","locator":"prompt/claim/40","at":"2025-09-01T00:00:00Z"}],"verdict":null,"because":[],"surprise":0.7,"insight":true,"reflection":"Where could I trust my first draft and ship it?","id":"c_ff10ddd2f82a"},{"category":"beliefs","predicate":"worries_about","object":"showing unfinished work","statement":"You return to the fear of being judged whenever you share unfinished work.","confidence":0.66,"basis":"inferred","subject":"you","sensitive":null,"assistants":["claude"],"first_seen":"2025-12-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s2","quote":"The worry appears around demo days, the novel, and pricing pages.","locator":"prompt/claim/40","at":"2025-12-01T00:00:00Z"}],"verdict":null,"because":[],"surprise":0.85,"insight":true,"reflection":"What is the smallest unfinished thing I could show someone this week?","id":"c_930f34ab0f90"},{"category":"habits","predicate":"rehearses_with","object":"hard conversations before real ones","statement":"You use chats as a private rehearsal room before you say hard things to people.","confidence":0.6,"basis":"inferred","subject":"you","sensitive":null,"assistants":["chatgpt"],"first_seen":"2025-10-01T00:00:00Z","last_seen":"2026-10-15T12:00:00Z","evidence":[{"source":"s1","quote":"Several chats open with a script for a talk with a manager.","locator":"prompt/claim/40","at":"2025-10-01T00:00:00Z"}],"verdict":null,"because":[],"surprise":0.55,"insight":true,"reflection":"Which conversation have I rehearsed more than once but not yet had?","id":"c_e98dda6255e3"}],"profiles":[{"assistant":"claude","source":"s2","big_five":{"openness":{"score":82,"confidence":0.8,"evidence":"You shoot film photography and want to leave corporate design and go solo.","insight":"You keep making room for new creative work."},"conscientiousness":{"score":74,"confidence":0.7,"evidence":"You are a perfectionist and you run critiques for four designers.","insight":"High standards help your craft and can slow your finish line."},"extraversion":{"score":40,"confidence":0.5,"evidence":"You prefer short, direct answers and quiet hobbies like rock climbing.","insight":"You seem to give energy to a few people, not many."},"agreeableness":{"score":60,"confidence":0.5,"evidence":"You planned a birthday dinner for Ines and care for Biscotto.","insight":"You are warm at home and direct at work."},"neuroticism":{"score":64,"confidence":0.6,"evidence":"You feel anxious before big presentations and sleep badly during launch weeks.","insight":"Pressure shows up in your body before it shows up in your words."}},"mbti":{"type":"INTJ","axes":{"EI":{"letter":"I","strength":64,"confidence":0.6,"evidence":"You prefer short, direct answers and solo time climbing."},"SN":{"letter":"N","strength":70,"confidence":0.6,"evidence":"You ask about going solo and a habit-tracking app before you have the details."},"TF":{"letter":"T","strength":60,"confidence":0.5,"evidence":"You compare savings and risk before you decide."},"JP":{"letter":"J","strength":68,"confidence":0.6,"evidence":"You wake at 6:30am and work out three times a week."}},"summary":"You plan the next move early and weigh trade-offs. Your chats read like a roadmap."},"enneagram":{"type":5,"wing":4,"confidence":0.55,"core_motivation":"To master things before you show them.","evidence":"You are a perfectionist and worry about running out of savings if you go solo.","growth":"Share work earlier, while it is still rough."}},{"assistant":"gemini","source":"s3","big_five":{"openness":{"score":78,"confidence":0.6,"evidence":"You listen to Japanese jazz and shoot film photography.","insight":"You like craft with a story behind it."},"conscientiousness":{"score":80,"confidence":0.7,"evidence":"You work out three times a week and want to run a half marathon.","insight":"Routine steadies you."},"extraversion":{"score":30,"confidence":0.5,"evidence":"You dislike meetings before 10am and favor short, direct answers.","insight":"You protect your quiet time."},"agreeableness":{"score":68,"confidence":0.5,"evidence":"Ines is your main emotional support and you value work-life balance.","insight":"You invest in close ties."},"neuroticism":{"score":38,"confidence":0.5,"evidence":"You worry about running out of savings if you go solo, yet you stay organized.","insight":"Worry turns into planning, not into stalling."}},"mbti":{"type":"INFJ","axes":{"EI":{"letter":"I","strength":70,"confidence":0.6,"evidence":"You dislike meetings before 10am and keep a small circle."},"SN":{"letter":"N","strength":62,"confidence":0.5,"evidence":"You build a habit-tracking app on the side."},"TF":{"letter":"F","strength":54,"confidence":0.4,"evidence":"You value work-life balance and lean on Ines."},"JP":{"letter":"J","strength":72,"confidence":0.6,"evidence":"You work out on a plan and aim for a half marathon."}},"summary":"You think ahead and care how things land with people. You balance goals with close ties."},"enneagram":{"type":5,"wing":6,"confidence":0.5,"core_motivation":"To feel secure and capable.","evidence":"You worry about savings and plan carefully before you go solo.","growth":"Trust your first draft a little more."}}],"usage":{"format":"aidossier-usage/1","year":2026,"scope":"year","assistants":["chatgpt"],"totals":{"conversations":350,"userMessages":1919,"assistantMessages":1919,"userWords":23484,"assistantWords":29544,"activeDays":215,"longestStreak":{"days":11,"from":"2026-05-12","to":"2026-05-22"},"busiestDay":{"day":"2026-05-18","messages":33},"longestConversation":{"title":"Study notes (late)","messages":20,"assistant":"chatgpt"},"models":[{"model":"gpt-5","share":0.64},{"model":"gpt-5-mini","share":0.32},{"model":"gpt-4o","share":0.04}]},"clock":{"byHour":[155,72,108,82,28,0,40,55,63,93,101,143,69,61,101,80,110,67,41,43,84,105,105,113],"byWeekday":[288,309,223,320,237,270,272],"peakHour":0,"lateShare":0.232},"repeat":{"count":12,"months":7,"example":"Why can't I fall asleep before 3 am?","examples":["Why can't I fall asleep before 3 am?","Still can't fall asleep before 3 am. Why?","Why can't I fall asleep before 3 am lately?"]},"trust":{"pushbackPer100":3.5,"regens":69,"edits":37,"rerollsPer100":5.5,"label":"checker"},"manners":{"pleasePer100":3.3,"thanksPer100":7.5,"sorryPer100":1.5,"thanksByMonth":[9,10.1,12.6,10.1,10.7,9.2,8.4,6.4,6.4,2.6,0.6,0],"dropped":true},"night":[{"cat":"health","nightShare":0.101,"dayShare":0.01,"nightCount":45,"sensitive":true},{"cat":"relationships","nightShare":0.101,"dayShare":0.021,"nightCount":45,"sensitive":true}],"growth":{"firstMonth":"2026-01","lastMonth":"2026-11","wordsFirst":13,"wordsLast":12,"delegateFirst":0.06,"delegateLast":0.46,"byQuarter":[{"q":1,"delegate":0.1,"explain":0.19,"question":0.21},{"q":2,"delegate":0.23,"explain":0.1,"question":0.11},{"q":3,"delegate":0.39,"explain":0.05,"question":0.03},{"q":4,"delegate":0.46,"explain":0.02,"question":0}]},"archetype":{"id":"confessor","label":"The 2 a.m. Confessor","why":"23% of your messages come between midnight and 5 a.m."}},"impressions":[{"assistant":"chatgpt","clock":{"when":"late night","evidence":"Mira often writes when the day is over and the house is quiet.","confidence":0.7},"repeat":{"topic":"Whether she can fall asleep","example":"Why am I still awake at this hour?","sensitive":"health","confidence":0.6},"trust":{"label":"believer","evidence":"She mostly takes the first answer and moves on.","confidence":0.5},"manners":{"label":"polite","evidence":"She says please and thanks a lot.","confidence":0.6},"night_topics":[{"topic":"sleep and worry","sensitive":"health"},{"topic":"plans for tomorrow","sensitive":"none"}],"delegation":{"trend":"more","from":"Asking how things work","to":"Handing over drafts and plans","confidence":0.5},"uses":[{"use":"writing","share":0.35},{"use":"planning","share":0.25},{"use":"advice","share":0.25},{"use":"learning","share":0.15}],"style":"Short, lower-case questions with little context.","habit_label":{"label":"The Night-Shift Confessor","why":"Mira tells it the things she tells no one else, after dark."},"blind_spot":"She may ask it to settle worries that a good night of sleep would settle."}]};
 
 // ====================================================================== pure helpers
 
@@ -169,7 +169,7 @@ function scanBalanced(text, start) {
 
 function usefulJson(v) {
   if (Array.isArray(v)) return true;
-  return !!v && typeof v === 'object' && (Array.isArray(v.claims) || v.format === 'aidossier/1');
+  return !!v && typeof v === 'object' && (Array.isArray(v.claims) || v.format === 'aidossier/1' || v.format === 'aidossier-habits/1' || isObj(v.habits));
 }
 
 function extractJson(text) {
@@ -311,7 +311,14 @@ function parseInput(text, opts) {
       .map((p) => (isObj(p) ? normalizeProfile(p, p.assistant, map[p.source] || p.source) : null)).filter(Boolean));
     const out = { ok: true, kind: 'dossier', sources, claims, profiles, assistant: null };
     if (isObj(data.usage) && data.usage.format === 'aidossier-usage/1') out.usage = data.usage;
+    const impressions = cleanImpressions(data.impressions);
+    if (impressions.length) out.impressions = impressions;
     return out;
+  }
+  if (/aidossier-habits|"habits"\s*:/.test(String(text))) {
+    const hr = parseHabitsReply(text, { assistant: opts.assistant, label: opts.label });
+    if (hr.ok) return { ok: true, kind: 'habits', assistant: hr.assistant, habits: Object.assign({ assistant: hr.assistant }, hr.habits), sources: [], claims: [], profiles: [] };
+    if (/aidossier-habits/.test(String(text))) return { ok: false, error: hr.error };
   }
   const sourceId = 's' + n;
   const r = parsePromptReply(text, { sourceId, assistant: opts.assistant, label: opts.label });
@@ -927,8 +934,8 @@ const OPEN_IN = [
   { id: 'gemini', label: 'Gemini', base: 'https://gemini.google.com/app', param: null },
 ];
 
-function openInUrl(target) {
-  return target.param ? target.base + '?' + target.param + '=' + encodeURIComponent(PROMPT_TEXT) : target.base;
+function openInUrl(target, text) {
+  return target.param ? target.base + '?' + target.param + '=' + encodeURIComponent(text === undefined ? PROMPT_TEXT : text) : target.base;
 }
 
 /* Send from the chat (docs/SPEC.md "Send from the chat"). The reply goes chat tab -> this page by postMessage,
@@ -955,7 +962,7 @@ function relaySend(target) {
   var els = document.querySelectorAll('pre, code-block');
   for (var i = els.length - 1; i >= 0; i--) {
     var t = els[i].innerText || els[i].textContent || '';
-    if (/"claims"\s*:|aidossier-prompt/.test(t)) { text = t; break; }
+    if (/"claims"\s*:|aidossier-prompt|aidossier-habits/.test(t)) { text = t; break; }
   }
   if (!text) { alert('AI Dossier: no reply found on this page. Wait until the reply is complete, then click again.'); return; }
   try { navigator.clipboard.writeText(text).catch(function () {}); } catch (e) { /* no clipboard */ }
@@ -1008,12 +1015,13 @@ function fitScaleFor(overflowAt) {
   return FIT_MIN;
 }
 // The exported dossier.json text. Used by Export JSON and Copy JSON, so both give the same file.
-function dossierJson(sources, claims, creepy, now, profiles, usage) {
+function dossierJson(sources, claims, creepy, now, profiles, usage, impressions) {
   const flagged = creepy || {};
   const out = (claims || []).map((c) => (flagged[c.id] ? Object.assign({}, c, { creepy: true }) : Object.assign({}, c)));
   const at = (now || new Date()).toISOString().replace(/\.\d{3}Z$/, 'Z');
   const doc = { format: 'aidossier/1', generated_at: at, sources: sources || [], claims: out, graph: buildGraph(out), profiles: profiles || [] };
   if (usage) doc.usage = usage;
+  if (impressions && impressions.length) doc.impressions = impressions;
   return JSON.stringify(doc, null, 2);
 }
 
@@ -1599,11 +1607,168 @@ function usageStats(features, opts) {
   };
 }
 
+function hourLabel(hr) { return hr === 0 ? 'midnight' : hr < 12 ? hr + ' a.m.' : hr === 12 ? 'noon' : (hr - 12) + ' p.m.'; }
+
+// ---- quick impression (docs/SPEC.md "Quick impression"). The AI's guess about your habits, not a count.
+
+const HABITS_PROMPT = "I want to see how I use you. Describe my habits with you from our past chats and your memory of me.\n\nGive your honest impression. You cannot count my messages, so do not invent numbers, dates, or quotes. Where you are unsure, say so and use a low confidence. If you know nothing about an item, use null.\n\nReply with ONE JSON code block and nothing else. Use exactly this shape:\n\n```json\n{\n  \"format\": \"aidossier-habits/1\",\n  \"assistant\": \"chatgpt | claude | gemini | copilot | other\",\n  \"habits\": {\n    \"clock\": { \"when\": \"early morning | work hours | evening | late night | no clear pattern\", \"evidence\": \"What makes you think so.\", \"confidence\": 0.0 },\n    \"repeat\": { \"topic\": \"A worry or question I keep coming back to, in a few words.\", \"example\": \"How I usually ask it, in my style, max 15 words.\", \"sensitive\": \"none | health | relationships | finances | other\", \"confidence\": 0.0 },\n    \"trust\": { \"label\": \"believer | checker | debater\", \"evidence\": \"How often I accept, check, or argue with your answers.\", \"confidence\": 0.0 },\n    \"manners\": { \"label\": \"polite | neutral | blunt\", \"evidence\": \"How I talk to you.\", \"confidence\": 0.0 },\n    \"night_topics\": [ { \"topic\": \"What I ask about late at night.\", \"sensitive\": \"none | health | relationships | finances | other\" } ],\n    \"delegation\": { \"trend\": \"more | same | less\", \"from\": \"What I used to ask you for.\", \"to\": \"What I ask you for now.\", \"confidence\": 0.0 },\n    \"uses\": [ { \"use\": \"e.g. coding, writing, advice, learning, planning\", \"share\": 0.0 } ],\n    \"style\": \"One sentence: how I write my prompts.\",\n    \"habit_label\": { \"label\": \"A short, fun name for my AI habit, e.g. The 2 a.m. Confessor\", \"why\": \"One sentence.\" },\n    \"blind_spot\": \"One habit with you that I may not notice, said kindly.\"\n  }\n}\n```\n\nRules:\n- \"trust\": \"believer\" means I mostly accept your first answer; \"checker\" means I sometimes push back or ask you to redo it; \"debater\" means I often argue.\n- \"uses\": up to 5 items. The shares are rough and add up to about 1.0.\n- \"night_topics\": up to 3 items, or [] if you do not know.\n- Describe patterns, not disorders. Do not diagnose any medical or mental-health condition.";
+const HABITS_WHEN = ['early morning', 'work hours', 'evening', 'late night', 'no clear pattern'];
+const HABITS_TRUST = ['believer', 'checker', 'debater'];
+const HABITS_MANNERS = ['polite', 'neutral', 'blunt'];
+const HABITS_TREND = ['more', 'same', 'less'];
+const HABITS_SENS = ['none', 'health', 'relationships', 'finances', 'other'];
+
+// Strict clamp to 0..1. Missing or not a number gives `dflt`. "80%" reads as 0.8.
+function habitsConf(v, dflt) {
+  if (v === null || v === undefined || v === '' || typeof v === 'boolean') return dflt;
+  const n = typeof v === 'string' ? Number(v.trim().replace(/%$/, '')) / (/%\s*$/.test(v) ? 100 : 1) : Number(v);
+  if (!Number.isFinite(n)) return dflt;
+  return round2(Math.min(1, Math.max(0, n)));
+}
+// Trim and cut to n characters. "null", "none", "...", "n/a" and empty text give null.
+function habitsText(v, n) {
+  if (typeof v !== 'string') return null;
+  const t = v.trim();
+  if (!t || ['null', 'none', '...', '\u2026', 'n/a'].includes(t.toLowerCase())) return null;
+  return sliceCp(t, n).trimEnd();
+}
+function habitsEnum(v, list) {
+  const s = normalize(typeof v === 'string' ? v : '');
+  return list.includes(s) ? s : null;
+}
+function habitsSens(v) { return habitsEnum(v, HABITS_SENS) || 'other'; }
+
+/* normalizeHabits(raw) -> habits object, or null when nothing valid remains. */
+function normalizeHabits(raw) {
+  if (!isObj(raw)) return null;
+  const out = {};
+  const conf = (o) => habitsConf(o.confidence, 0.5);
+  if (isObj(raw.clock)) {
+    const when = habitsEnum(raw.clock.when, HABITS_WHEN);
+    if (when) out.clock = { when, evidence: habitsText(raw.clock.evidence, 240), confidence: conf(raw.clock) };
+  }
+  if (isObj(raw.repeat)) {
+    const topic = habitsText(raw.repeat.topic, 80);
+    if (topic) {
+      let example = habitsText(raw.repeat.example, 1000);
+      if (example) example = sliceCp(example.split(/\s+/).slice(0, 15).join(' '), 120).trimEnd();
+      out.repeat = { topic, example, sensitive: habitsSens(raw.repeat.sensitive), confidence: conf(raw.repeat) };
+    }
+  }
+  if (isObj(raw.trust)) {
+    const label = habitsEnum(raw.trust.label, HABITS_TRUST);
+    if (label) out.trust = { label, evidence: habitsText(raw.trust.evidence, 240), confidence: conf(raw.trust) };
+  }
+  if (isObj(raw.manners)) {
+    const label = habitsEnum(raw.manners.label, HABITS_MANNERS);
+    if (label) out.manners = { label, evidence: habitsText(raw.manners.evidence, 240), confidence: conf(raw.manners) };
+  }
+  if (Array.isArray(raw.night_topics)) {
+    const list = raw.night_topics.map((n) => {
+      const topic = isObj(n) ? habitsText(n.topic, 80) : null;
+      return topic ? { topic, sensitive: habitsSens(n.sensitive) } : null;
+    }).filter(Boolean).slice(0, 3);
+    if (list.length) out.night_topics = list;
+  }
+  if (isObj(raw.delegation)) {
+    const trend = habitsEnum(raw.delegation.trend, HABITS_TREND);
+    if (trend) out.delegation = { trend, from: habitsText(raw.delegation.from, 120), to: habitsText(raw.delegation.to, 120), confidence: conf(raw.delegation) };
+  }
+  if (Array.isArray(raw.uses)) {
+    const list = raw.uses.map((u) => {
+      const use = isObj(u) ? habitsText(u.use, 80) : null;
+      return use ? { use, share: habitsConf(u.share, 0) } : null;
+    }).filter(Boolean).slice(0, 5);
+    const sum = list.reduce((a, u) => a + u.share, 0);
+    if (sum > 0) list.forEach((u) => { u.share = round2(u.share / sum); });
+    if (list.length) out.uses = list;
+  }
+  const style = habitsText(raw.style, 200);
+  if (style) out.style = style;
+  const hl = isObj(raw.habit_label) ? raw.habit_label : (typeof raw.habit_label === 'string' ? { label: raw.habit_label } : null);
+  const hlabel = hl ? habitsText(hl.label, 80) : null;
+  if (hlabel) out.habit_label = { label: hlabel, why: habitsText(hl.why, 200) };
+  const blind = habitsText(raw.blind_spot, 240);
+  if (blind) out.blind_spot = blind;
+  return Object.keys(out).length ? out : null;
+}
+
+function habitsAssistant(value) {
+  const s = typeof value === 'string' && !value.includes('|') ? normalize(value) : '';
+  if (ASSISTANTS.includes(s)) return s;
+  return (typeof value === 'string' && !value.includes('|') ? guessAssistant(value) : null) || null;
+}
+
+/* parseHabitsReply(text, {assistant, label}) -> {ok, assistant, habits} or {ok: false, error}.
+   Assistant: the reply's own field (not "other"), else opts.assistant, else guessed from opts.label, else 'other'. */
+function parseHabitsReply(text, opts) {
+  opts = opts || {};
+  const data = extractJson(text);
+  if (data === undefined || Array.isArray(data)) return { ok: false, error: 'No habits reply found in that text.' };
+  if (data.format !== 'aidossier-habits/1' && !isObj(data.habits)) return { ok: false, error: 'That JSON is not a habits reply.' };
+  const habits = normalizeHabits(data.habits);
+  if (!habits) return { ok: false, error: 'The habits reply holds nothing usable.' };
+  let assistant = habitsAssistant(data.assistant);
+  if (!assistant || assistant === 'other') assistant = opts.assistant || guessAssistant(opts.label) || assistant || 'other';
+  return { ok: true, assistant, habits };
+}
+
+// An impression as stored in the dossier: the habits plus its assistant. One per assistant; a later one replaces an earlier one.
+function cleanImpressions(list) {
+  const out = [];
+  for (const raw of Array.isArray(list) ? list : []) {
+    if (!isObj(raw)) continue;
+    const habits = normalizeHabits(raw);
+    if (!habits) continue;
+    const assistant = habitsAssistant(raw.assistant) || 'other';
+    const at = out.findIndex((i) => i.assistant === assistant);
+    const item = Object.assign({ assistant }, habits);
+    if (at >= 0) out[at] = item; else out.push(item);
+  }
+  return out;
+}
+
+const ARCH_WORD = ['confessor', 'debater', 'perfectionist', 'delegator', 'polite', 'pragmatist'];
+function habitAgrees(label, arch) {
+  const words = normalize(label).split(' ').filter((w) => w && w !== 'the');
+  const own = normalize(arch.label || '').split(' ').filter((w) => w && w !== 'the');
+  if (words.length && words.join(' ') === own.join(' ')) return true;
+  return !!arch.id && ARCH_WORD.includes(arch.id) && words.includes(arch.id);
+}
+
+/* compareImpression(impression, usage) -> [{key, said, counted, agree}]. A row exists only when both sides have data.
+   Rules: docs/SPEC.md "Quick impression". The habit row also agrees when the habit label holds the archetype's key word. */
+function compareImpression(imp, usage) {
+  const rows = [];
+  if (!isObj(imp) || !isObj(usage)) return rows;
+  const c = usage.clock;
+  if (imp.clock && c && Array.isArray(c.byHour) && c.byHour.reduce((a, b) => a + b, 0) > 0) {
+    const w = imp.clock.when, p = c.peakHour, late = c.lateShare;
+    const agree = (w === 'late night' && late >= 0.15) || (w === 'early morning' && p >= 5 && p <= 8)
+      || (w === 'work hours' && p >= 9 && p <= 17) || (w === 'evening' && p >= 18 && p <= 23);
+    rows.push({ key: 'clock', said: w, counted: 'peak at ' + hourLabel(p) + ', ' + Math.round(late * 100) + '% after midnight', agree });
+  }
+  if (imp.trust && usage.trust && usage.trust.label) {
+    rows.push({ key: 'trust', said: imp.trust.label, counted: usage.trust.label, agree: imp.trust.label === usage.trust.label });
+  }
+  const m = usage.manners;
+  if (imp.manners && m && typeof m.thanksPer100 === 'number') {
+    const t = m.thanksPer100, l = imp.manners.label;
+    const agree = (l === 'polite' && t >= 10) || (l === 'neutral' && t >= 3 && t < 10) || (l === 'blunt' && t < 3);
+    rows.push({ key: 'manners', said: l, counted: t + ' thanks per 100 messages', agree });
+  }
+  if (imp.habit_label && usage.archetype && usage.archetype.label) {
+    rows.push({ key: 'habit', said: imp.habit_label.label, counted: usage.archetype.label, agree: habitAgrees(imp.habit_label.label, usage.archetype) });
+  }
+  return rows;
+}
+
 const API = {
   isOwnGuess, insightPicks, guessCardPlan, creepiness, creepyPlan,
   normalize, claimKey, claimId, finalizeClaim, parsePromptReply, parseInput, mergeClaims, findContradictions, relayAccept, relaySend, bookmarkletHref, RELAY_ORIGINS,
   buildGraph, viewGraph, placeLabels, labelBox, edgeName, fitBox, applyGraphFilters, CATEGORY_COLOR, CATEGORIES, chainFor, leaves, topChains, reach, archetype, accuracy, assistantStats, summarize, blurWords, caseNumber, sha1hex, openInUrl, relabelBasis, guessAssistant, isNonClaim, isMetaClaim, fitScaleFor, dossierJson, cardPicks, statementSize, reviewList, reviewDefaults, applyBulkVerdict, REVIEW_SORTS, drawnEdges, regionLabel, headerMode, ringScale,
   normalizeProfile, latestPerAssistant, bigFiveGaps, mbtiDiff, compareSelf, BIG_FIVE,
+  HABITS_PROMPT, normalizeHabits, parseHabitsReply, compareImpression, cleanImpressions, hourLabel,
   USAGE_LEXICON, EXPORT_FILE, readZip, detectExport, parseExport, messageFeatures, featurize, mergeFeatures, usageStats, utcClock, localClock,
 };
 globalThis.AIDossier = API;
@@ -1641,7 +1806,7 @@ function store(op, key, value) {
 const VERDICT_KEY = 'aidossier.verdicts.v1';
 const CREEPY_KEY = 'aidossier.creepy.v1';
 const state = {
-  sources: [], raw: [], rawProfiles: [], profiles: [], claims: [], verdicts: {}, creepy: {}, nextSource: 1, usage: null, usageFeatures: [],
+  sources: [], raw: [], rawProfiles: [], profiles: [], claims: [], verdicts: {}, creepy: {}, nextSource: 1, usage: null, usageFeatures: [], impressions: [],
   view: 'landing', storyIndex: 0, reviewIndex: 0, reviewSeen: new Set(),
   gf: { assistant: '', basis: '', category: '', hideSensitive: false, reasoning: false },
   share: { sensitive: false, blur: false, picks: null, mode: 'claims', chainIdx: 0 },
@@ -1688,14 +1853,38 @@ function addParsed(p) {
   state.rawProfiles.push(...(p.profiles || []));
   state.profiles = latestPerAssistant(state.rawProfiles);
   if (p.usage && !state.usageFeatures.length) state.usage = p.usage;
+  (p.impressions || []).forEach(addImpression);
   recompute();
 }
 
-const hasData = () => state.claims.length > 0 || !!state.usage;
+const hasData = () => state.claims.length > 0 || !!state.usage || state.impressions.length > 0;
+
+// One impression per assistant: a later one replaces an earlier one.
+function addImpression(imp) {
+  const at = state.impressions.findIndex((i) => i.assistant === imp.assistant);
+  if (at >= 0) state.impressions[at] = imp; else state.impressions.push(imp);
+}
+
+// The story index of the first impression card (or 0).
+function impressionCardIndex() {
+  const at = buildCards().findIndex((c) => /^i-|^u-compare$/.test(c.id));
+  return at < 0 ? 0 : at;
+}
+
+let habitsCount = 0; // how many habits replies ingestText took. Callers read it to skip their own message.
 
 function ingestText(text, label, assistant) {
   const p = parseInput(text, { nextSource: state.nextSource, label, assistant: assistant && assistant !== 'auto' ? assistant : null });
   if (!p.ok) { toast((label ? label + ': ' : '') + p.error, true); return false; }
+  if (p.kind === 'habits') {
+    addImpression(p.habits);
+    habitsCount++;
+    state.loadedDemo = false;
+    toast('Impression added from ' + name(p.habits.assistant) + '.');
+    state.storyIndex = impressionCardIndex();
+    go('wrapped');
+    return true;
+  }
   addParsed(p);
   return true;
 }
@@ -1743,6 +1932,7 @@ async function ingestZip(f) {
 
 async function ingestFiles(files, assistant) {
   let ok = 0, exportChats = 0, exportFiles = 0, last = null;
+  habitsCount = 0;
   for (const f of Array.from(files)) {
     if (await isZipFile(f)) {
       const n = await ingestZip(f);
@@ -1758,9 +1948,12 @@ async function ingestFiles(files, assistant) {
       if (kind) { text = ''; exportChats += await addExportData(data, kind); exportFiles++; last = f.name; continue; }
       if (Array.isArray(data) && EXPORT_FILE.test(f.name)) { toast(f.name + ' holds no chats that this page knows.', true); continue; }
     }
-    if (ingestText(text, f.name, assistant)) { ok++; last = f.name; }
+    const hBefore = habitsCount;
+    if (ingestText(text, f.name, assistant)) { if (habitsCount === hBefore) ok++; last = f.name; }
   }
-  if (ok || exportFiles) {
+  const habitsOnly = habitsCount > 0 && !ok && !exportFiles;
+  habitsCount = 0;
+  if (!habitsOnly && (ok || exportFiles)) {
     const parts = [];
     if (ok) parts.push(ok + (ok === 1 ? ' file' : ' files') + ' added. ' + state.claims.length + ' claims in the file.');
     if (exportFiles) parts.push(exportChats ? 'Export read: ' + fmtN(exportChats) + ' chats counted. Nothing was uploaded.' : 'That export was already added.');
@@ -1773,7 +1966,7 @@ async function ingestFiles(files, assistant) {
 
 function loadDemo() {
   state.sources = []; state.raw = []; state.rawProfiles = []; state.profiles = []; state.nextSource = 1;
-  state.usage = null; state.usageFeatures = [];
+  state.usage = null; state.usageFeatures = []; state.impressions = [];
   const p = parseInput(JSON.stringify(DEMO_DOSSIER), { nextSource: 1 });
   addParsed(p);
   state.loadedDemo = true;
@@ -1802,13 +1995,13 @@ function download(filename, blob) {
 }
 
 function exportDossier() {
-  download('dossier.json', new Blob([dossierJson(state.sources, state.claims, state.creepy, undefined, state.profiles, state.usage)], { type: 'application/json' }));
+  download('dossier.json', new Blob([dossierJson(state.sources, state.claims, state.creepy, undefined, state.profiles, state.usage, state.impressions)], { type: 'application/json' }));
   toast('Download started: dossier.json. No file? Use Copy JSON instead.');
 }
 
 // Fallback for browsers and app panes that block downloads: put the same JSON on the clipboard.
 function copyDossier() {
-  const text = dossierJson(state.sources, state.claims, state.creepy, undefined, state.profiles, state.usage);
+  const text = dossierJson(state.sources, state.claims, state.creepy, undefined, state.profiles, state.usage, state.impressions);
   const n = state.claims.length;
   const done = () => toast('Copied ' + n + ' claims as JSON. Paste it into a file named dossier.json.');
   const fallback = () => {
@@ -1936,10 +2129,12 @@ if (typeof window !== 'undefined') {
 
 // ---------------------------------------------------------------- add / landing
 
-function copyPrompt(btn) {
-  const done = () => { btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = 'Copy the prompt'; }, 2200); };
+function copyPrompt(btn, text, label) {
+  if (text === undefined) text = PROMPT_TEXT;
+  if (label === undefined) label = 'Copy the prompt';
+  const done = () => { btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = label; }, 2200); };
   const fallback = () => {
-    const ta = h('textarea', { class: 'sr-only', 'aria-hidden': 'true' }, PROMPT_TEXT);
+    const ta = h('textarea', { class: 'sr-only', 'aria-hidden': 'true' }, text);
     document.body.append(ta);
     ta.select();
     let ok = false;
@@ -1947,17 +2142,18 @@ function copyPrompt(btn) {
     ta.remove();
     if (ok) done(); else toast('Copy failed. Select the text in the box and copy it.', true);
   };
-  if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(PROMPT_TEXT).then(done, fallback);
+  if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(text).then(done, fallback);
   else fallback();
 }
 
-function openInButtons() {
+function openInButtons(text) {
+  if (text === undefined) text = PROMPT_TEXT;
   return h('div', { class: 'openin' }, OPEN_IN.map((t) => h('a', {
-    class: 'btn btn--ghost btn--sm', href: openInUrl(t), target: '_blank', rel: 'noopener noreferrer',
+    class: 'btn btn--ghost btn--sm', href: openInUrl(t, text), target: '_blank', rel: 'noopener noreferrer',
     'aria-label': 'Open a new ' + t.label + ' chat with the prompt',
     onclick: (e) => {
       e.stopPropagation();
-      try { if (navigator.clipboard) navigator.clipboard.writeText(PROMPT_TEXT).catch(() => {}); } catch (err) { /* clipboard blocked */ }
+      try { if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); } catch (err) { /* clipboard blocked */ }
       toast(t.param ? 'Opening ' + t.label + ' with the prompt. It is on your clipboard too.'
         : 'Opening ' + t.label + '. Paste the prompt there (⌘V / Ctrl+V).');
     },
@@ -2004,6 +2200,7 @@ function adder() {
 }
 
 function afterAdd(message) {
+  if (habitsCount) { habitsCount = 0; return; } // ingestText showed the impression already
   toast(message + ' ' + state.claims.length + ' claims in the file.');
   state.loadedDemo = false;
   go(state.view === 'landing' || state.view === 'add' ? 'wrapped' : state.view);
@@ -2035,6 +2232,29 @@ function bookmarkBox() {
         h('pre', { class: 'peek__pre', tabindex: 0 }, relaySend.toString()))));
 }
 
+// Landing: the two ways to see how you use your AI. Exact (an export) or a quick impression (the AI's guess).
+function usageBlock() {
+  return h('section', { class: 'twoway', 'aria-labelledby': 'twoway-h' },
+    h('h2', { class: 'twoway__h', id: 'twoway-h' }, 'You & your AI in ' + YEAR),
+    h('p', { class: 'twoway__sub' }, 'See how you use your AI: when you ask, what you ask, and how you talk to it. Pick one way.'),
+    h('div', { class: 'twoway__cols' },
+      h('div', { class: 'twoway__col' },
+        h('span', { class: 'chip twoway__tag' }, 'EXACT'),
+        h('h3', null, 'Drop your ChatGPT or Claude export'),
+        h('p', null, 'Your export holds your chats. This page counts them in your browser. Nothing is uploaded.'),
+        h('ol', { class: 'twoway__steps' },
+          h('li', null, h('b', null, 'ChatGPT: '), 'Settings → Data controls → Export data. A link comes by email.'),
+          h('li', null, h('b', null, 'Claude: '), 'Settings → Privacy → Export data. A link comes by email.'),
+          h('li', null, 'Drop the .zip file in the drop zone above. It accepts the .zip as it is.'))),
+      h('div', { class: 'twoway__col' },
+        h('span', { class: 'chip twoway__tag' }, 'QUICK IMPRESSION'),
+        h('h3', null, 'No export? Ask for an impression'),
+        h('p', null, 'Your AI tells you what it thinks your habits are. This is its impression, not a count.'),
+        h('button', { type: 'button', class: 'btn btn--primary', onclick: (e) => copyPrompt(e.currentTarget, HABITS_PROMPT, 'Copy the habits prompt') }, 'Copy the habits prompt'),
+        openInButtons(HABITS_PROMPT),
+        h('p', { class: 'twoway__note' }, 'Add the reply above, the same way as the first reply.'))));
+}
+
 function viewLanding() {
   const el = h('div', { class: 'landing' },
     h('div', { class: 'landing__hero' },
@@ -2061,6 +2281,7 @@ function viewLanding() {
         h('span', { class: 'step__n', 'aria-hidden': 'true' }, '03'),
         h('div', { class: 'step__body' }, h('h2', null, 'Drop or paste the reply here'),
           h('p', null, 'Add one reply after another to see which AI knows you best.'), adder()))),
+    usageBlock(),
     h('p', { class: 'foot' }, 'Runs in your browser. No upload, no account, no analytics. Your replies stay in this tab.'));
   return { el };
 }
@@ -2069,12 +2290,13 @@ function viewAdd() {
   const el = h('div', { class: 'panelpage' },
     h('h2', { class: 'panelpage__h' }, 'Add another reply'),
     h('p', { class: 'muted' }, 'Replies from different AIs merge by claim. A claim two AIs agree on gets stronger.'),
+    h('p', { class: 'muted' }, 'You can also add an export (.zip) to count how you use your AI. Or add a reply to the habits prompt for a quick impression.'),
     adder(),
     bookmarkBox(),
     h('div', { class: 'panelpage__foot' },
       h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => go('wrapped') }, 'Back to the file'),
       h('button', {
-        type: 'button', class: 'btn btn--ghost', onclick: () => { state.sources = []; state.raw = []; state.claims = []; state.usage = null; state.usageFeatures = []; state.nextSource = 1; state.storyIndex = 0; state.reviewIndex = 0; go('landing'); },
+        type: 'button', class: 'btn btn--ghost', onclick: () => { state.sources = []; state.raw = []; state.claims = []; state.usage = null; state.usageFeatures = []; state.impressions = []; state.nextSource = 1; state.storyIndex = 0; state.reviewIndex = 0; go('landing'); },
       }, 'Close this file')));
   return { el };
 }
@@ -2082,7 +2304,7 @@ function viewAdd() {
 function viewNoClaims() {
   const el = h('div', { class: 'panelpage' },
     h('h2', { class: 'panelpage__h' }, 'No claims yet'),
-    h('p', { class: 'muted' }, 'Your export shows how you use your AI. It does not show what your AI thinks it knows about you. Ask it with the prompt, then add the reply.'),
+    h('p', { class: 'muted' }, 'Your export or impression shows how you use your AI. It does not show what your AI thinks it knows about you. Ask it with the prompt, then add the reply.'),
     openInButtons(),
     h('div', { class: 'panelpage__foot' },
       h('button', { type: 'button', class: 'btn btn--ghost', onclick: (e) => copyPrompt(e.currentTarget) }, 'Copy the prompt'),
@@ -2223,9 +2445,16 @@ function coverCard(usageOnly) {
 
 function buildCards() {
   const cards = state.claims.length ? buildClaimCards() : [coverCard(true)];
-  if (state.usage) {
+  const extra = [];
+  if (state.usage) extra.push(...usageCards(state.usage));
+  if (state.impressions.length) {
+    const imp = state.impressions[0]; // several assistants: the first one
+    if (state.usage) extra.push(...compareCards(imp, state.usage));
+    else extra.push(...impressionCards(imp));
+  }
+  if (extra.length) {
     const at = cards.findIndex((c) => c.id === 'archetype');
-    cards.splice(at < 0 ? cards.length : at, 0, ...usageCards(state.usage));
+    cards.splice(at < 0 ? cards.length : at, 0, ...extra);
   }
   return cards;
 }
@@ -2373,7 +2602,6 @@ const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fmtN = (n) => Number(n || 0).toLocaleString('en-US');
 const capital = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
-function hourLabel(hr) { return hr === 0 ? 'midnight' : hr < 12 ? hr + ' a.m.' : hr === 12 ? 'noon' : (hr - 12) + ' p.m.'; }
 function dayLabel(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? MONTH_NAMES[Number(m[2]) - 1] + ' ' + Number(m[3]) : ''; }
 
 // A bar chart of plain divs. labels: [[index, text], ...] drawn under the bars. peak: index drawn in red.
@@ -2494,6 +2722,100 @@ function usageCards(u) {
     ], 'USAGE') });
   }
   return cards;
+}
+
+// ---------------------------------------------------------------- impression cards (docs/SPEC.md "Quick impression")
+
+const IMP_FOOT = "Your AI's impression. Drop your export for real counts.";
+const impStamp = () => stamp('IMPRESSION · NOT COUNTED', 'stamp--imp');
+const impSens = (s) => s && s !== 'none';
+const sureLine = (c) => h('p', { class: 'small' }, 'It is ' + pct(c) + ' sure. This is a guess.');
+
+function impressionCards(imp) {
+  const cards = [];
+  const who = name(imp.assistant).toUpperCase();
+  const add = (id, label, body) => cards.push({ id: 'i-' + id, label: label + ' (impression)', render: () => cardShell('list card--imp', label, [
+    impStamp(), h('p', { class: 'eyebrow' }, label.toUpperCase() + ' · ' + who + "'S IMPRESSION"), ...body, h('p', { class: 'small imp__foot' }, IMP_FOOT),
+  ], 'IMPRESSION') });
+
+  if (imp.clock) add('clock', 'When you show up', [
+    h('h2', { class: 'uh' }, capital(imp.clock.when)),
+    imp.clock.evidence ? h('p', { class: 'lead' }, imp.clock.evidence) : null,
+    sureLine(imp.clock.confidence)]);
+
+  if (imp.repeat) {
+    const sens = impSens(imp.repeat.sensitive);
+    add('repeat', 'What you keep coming back to', [
+      h('h2', { class: 'uh' }, sens ? [h('span', { class: 'chip chip--sens row__topic' }, 'SENSITIVE'), redact(imp.repeat.topic, { bar: true })] : imp.repeat.topic),
+      imp.repeat.example ? [h('p', { class: 'small' }, 'It thinks you ask like this:'), redact('“' + imp.repeat.example + '”', { tap: true }), h('p', { class: 'hint' }, 'Tap the bar to reveal')] : null,
+      sureLine(imp.repeat.confidence)]);
+  }
+
+  if (imp.trust) {
+    const labels = ['believer', 'checker', 'debater'];
+    const blurb = { believer: 'It thinks you mostly take the first answer.', checker: 'It thinks you check its answers now and then.', debater: 'It thinks you argue with it.' }[imp.trust.label];
+    add('trust', 'Trust meter', [
+      h('h2', { class: 'uh' }, 'It sees a ' + imp.trust.label),
+      h('div', { class: 'utrust', role: 'img', 'aria-label': 'Trust meter, its impression: ' + imp.trust.label }, labels.map((k) => h('span', { class: 'utrust__seg' + (k === imp.trust.label ? ' is-on' : '') }, capital(k)))),
+      h('p', { class: 'lead' }, imp.trust.evidence || blurb),
+      sureLine(imp.trust.confidence)]);
+  }
+
+  if (imp.manners) add('manners', 'Manners', [
+    h('h2', { class: 'uh' }, 'It finds you ' + imp.manners.label),
+    imp.manners.evidence ? h('p', { class: 'lead' }, imp.manners.evidence) : null,
+    sureLine(imp.manners.confidence)]);
+
+  if (imp.night_topics && imp.night_topics.length) add('night', 'After midnight', [
+    h('h2', { class: 'uh' }, 'After midnight'),
+    h('p', { class: 'lead' }, 'What it thinks you ask about late at night.'),
+    h('ul', { class: 'rows' }, imp.night_topics.map((n) => h('li', { class: 'row' }, h('div', { class: 'row__main' },
+      h('span', { class: 'row__text' }, impSens(n.sensitive) ? [h('span', { class: 'chip chip--sens row__topic' }, 'SENSITIVE'), redact(capital(n.topic), { bar: true })] : capital(n.topic))))))]);
+
+  if ((imp.uses && imp.uses.length) || imp.delegation) {
+    const d = imp.delegation;
+    const trend = d && { more: 'You hand it more work over time.', same: 'You use it the same way over time.', less: 'You hand it less work over time.' }[d.trend];
+    add('uses', 'What you use it for', [
+      h('h2', { class: 'uh' }, 'What you use it for'),
+      imp.uses && imp.uses.length ? h('ul', { class: 'ubars' }, imp.uses.map((u) => h('li', null,
+        h('span', { class: 'ubars__k' }, capital(u.use)),
+        h('span', { class: 'ubars__track', role: 'img', 'aria-label': 'About ' + pct(u.share) }, h('i', { style: 'width:' + pct(u.share) })),
+        h('span', { class: 'ubars__v' }, '~' + pct(u.share))))) : null,
+      d ? h('p', { class: 'lead' }, trend) : null,
+      d && (d.from || d.to) ? h('p', { class: 'small' }, (d.from ? 'Before: ' + d.from : '') + (d.from && d.to ? ' → ' : '') + (d.to ? 'Now: ' + d.to : '')) : null,
+      h('p', { class: 'small' }, 'The shares are rough.')]);
+  }
+
+  if (imp.habit_label) cards.push({ id: 'i-habit', label: 'Your AI habit (impression)', render: () => cardShell('arch card--imp', 'Your AI habit', [
+    impStamp(),
+    h('p', { class: 'eyebrow' }, 'YOUR AI HABIT · ' + who + "'S IMPRESSION"),
+    h('h2', { class: 'arch__name' }, imp.habit_label.label),
+    imp.habit_label.why ? h('p', { class: 'lead' }, imp.habit_label.why) : null,
+    imp.style ? h('p', { class: 'small' }, 'Your prompts: ' + imp.style) : null,
+    imp.blind_spot ? h('p', { class: 'small' }, 'A habit you may not see: ' + imp.blind_spot) : null,
+    h('p', { class: 'small imp__foot' }, IMP_FOOT),
+  ], 'IMPRESSION') });
+  return cards;
+}
+
+// One card: the impression next to the count. With several assistants it uses the first impression.
+function compareCards(imp, usage) {
+  const rows = compareImpression(imp, usage);
+  if (!rows.length) return [];
+  const KEY = { clock: 'When', trust: 'Trust', manners: 'Manners', habit: 'Habit' };
+  const agreed = rows.filter((r) => r.agree).length;
+  return [{ id: 'u-compare', label: "Your AI's impression vs. the count", render: () => cardShell('list card--imp', "Your AI's impression vs. the count", [
+    impStamp(),
+    h('p', { class: 'eyebrow' }, "IMPRESSION VS. COUNT · " + name(imp.assistant).toUpperCase()),
+    h('h2', { class: 'uh' }, agreed + ' of ' + rows.length + ' match'),
+    h('ul', { class: 'ucmp' }, rows.map((r) => h('li', { class: 'ucmp__row' + (r.agree ? ' is-yes' : ' is-no') },
+      h('span', { class: 'ucmp__mark', role: 'img', 'aria-label': r.agree ? 'Matches the count' : 'Does not match the count' }, r.agree ? '✓' : '✗'),
+      h('span', { class: 'ucmp__body' },
+        h('b', { class: 'ucmp__k' }, KEY[r.key]),
+        h('span', null, 'Its impression: ' + capital(r.said)),
+        h('span', null, 'Counted: ' + r.counted))))),
+    h('p', { class: 'small imp__foot' }, 'The impression is its guess. The count is exact.'),
+  ], 'IMPRESSION VS. COUNT') }];
 }
 
 // Wrapped card: MBTI, Enneagram, and the two highest and the lowest Big Five traits.
